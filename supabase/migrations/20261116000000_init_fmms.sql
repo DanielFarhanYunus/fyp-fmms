@@ -18,7 +18,7 @@ drop table if exists equipment cascade;
 drop table if exists users cascade;
 
 -- 1. USERS
-create table if costly_exists users (
+create table if not exists users (
   id uuid primary key default gen_random_uuid(),
   email text unique not null,
   full_name text not null,
@@ -28,7 +28,7 @@ create table if costly_exists users (
 );
 
 -- 2. EQUIPMENT
-create table if costly_exists equipment (
+create table if not exists equipment (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   equipment_type text not null,
@@ -39,7 +39,7 @@ create table if costly_exists equipment (
 );
 
 -- 3. MAINTENANCE_REQUESTS
-create table if costly_exists maintenance_requests (
+create table if not exists maintenance_requests (
   id uuid primary key default gen_random_uuid(),
   reporter_id uuid not null references users(id) on delete restrict,
   equipment_id uuid not null references equipment(id) on delete restrict,
@@ -51,7 +51,7 @@ create table if costly_exists maintenance_requests (
 );
 
 -- 4. WORK_ORDERS (Corrective only)
-create table if costly_exists work_orders (
+create table if not exists work_orders (
   id uuid primary key default gen_random_uuid(),
   request_id uuid unique references maintenance_requests(id) on delete set null,
   equipment_id uuid not null references equipment(id) on delete restrict,
@@ -67,7 +67,7 @@ create table if costly_exists work_orders (
 );
 
 -- 5. PREVENTIVE_SCHEDULES (Separate table from Corrective)
-create table if costly_exists preventive_schedules (
+create table if not exists preventive_schedules (
   id uuid primary key default gen_random_uuid(),
   equipment_id uuid not null references equipment(id) on delete restrict,
   assigned_to uuid not null references users(id) on delete restrict,
@@ -81,7 +81,7 @@ create table if costly_exists preventive_schedules (
 );
 
 -- 6. MAINTENANCE_HISTORY
-create table if costly_exists maintenance_history (
+create table if not exists maintenance_history (
   id uuid primary key default gen_random_uuid(),
   equipment_id uuid not null references equipment(id) on delete cascade,
   work_order_id uuid references work_orders(id) on delete set null,
@@ -92,7 +92,7 @@ create table if costly_exists maintenance_history (
 );
 
 -- 7. REQUEST_IMAGES
-create table if costly_exists request_images (
+create table if not exists request_images (
   id uuid primary key default gen_random_uuid(),
   request_id uuid references maintenance_requests(id) on delete cascade,
   work_order_id uuid references work_orders(id) on delete cascade,
@@ -105,7 +105,7 @@ create table if costly_exists request_images (
 );
 
 -- 8. NOTIFICATIONS (In-app only)
-create table if costly_exists notifications (
+create table if not exists notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users(id) on delete cascade,
   type text not null check (type in ('before_maintenance', 'after_maintenance', 'work_order_assigned', 'status_changed')),
@@ -118,7 +118,7 @@ create table if costly_exists notifications (
 );
 
 -- 9. WORK_ORDER_STATUS_LOG (Audit trail - mandatory)
-create table if costly_exists work_order_status_log (
+create table if not exists work_order_status_log (
   id uuid primary key default gen_random_uuid(),
   work_order_id uuid not null references work_orders(id) on delete cascade,
   changed_by uuid not null references users(id) on delete restrict,
