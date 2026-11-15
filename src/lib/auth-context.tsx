@@ -63,14 +63,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (found) {
       setUser(found);
-      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(found));
-      setIsLoading(false);
-      // Redirect based on role
-      if (found.role === 'supervisor') {
-        router.push('/dashboard/supervisor');
-      } else {
-        router.push('/dashboard/engineer');
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(found));
+        const dest = found.role === 'supervisor' ? '/dashboard/supervisor' : '/dashboard/engineer';
+        window.location.href = dest;
       }
+      setIsLoading(false);
       return true;
     }
     setIsLoading(false);
@@ -82,19 +80,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const chosen = candidates[index] || candidates[0];
     if (chosen) {
       setUser(chosen);
-      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(chosen));
-      if (chosen.role === 'supervisor') {
-        router.push('/dashboard/supervisor');
-      } else {
-        router.push('/dashboard/engineer');
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(chosen));
+        const dest = chosen.role === 'supervisor' ? '/dashboard/supervisor' : '/dashboard/engineer';
+        window.location.href = dest;
       }
     }
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem(AUTH_USER_KEY);
-    router.push('/login');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(AUTH_USER_KEY);
+      window.location.href = '/login';
+    }
   };
 
   const isSupervisor = user?.role === 'supervisor';

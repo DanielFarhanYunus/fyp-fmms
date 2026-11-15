@@ -9,11 +9,9 @@ export function formatDate(dateString?: string | null): string {
   if (!dateString) return "—";
   try {
     const d = new Date(dateString);
-    return d.toLocaleDateString("en-MY", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+    if (isNaN(d.getTime())) return dateString;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
   } catch {
     return dateString;
   }
@@ -23,13 +21,11 @@ export function formatDateTime(dateString?: string | null): string {
   if (!dateString) return "—";
   try {
     const d = new Date(dateString);
-    return d.toLocaleDateString("en-MY", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    if (isNaN(d.getTime())) return dateString;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const hours = String(d.getHours()).padStart(2, '0');
+    const mins = String(d.getMinutes()).padStart(2, '0');
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${hours}:${mins}`;
   } catch {
     return dateString;
   }
