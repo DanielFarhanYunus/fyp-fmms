@@ -1,0 +1,157 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '@/lib/auth-context';
+import { dataProvider } from '@/lib/data-provider';
+import { Notification } from '@/types';
+import { Bell, CheckCheck, Clock, ExternalLink } from 'lucide-react';
+import Link from 'next/link';
+import { formatDateTime } from '@/lib/utils';
+
+export function NotificationMenu() {
+  const { user } = useAuth();
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const loadNotifications = async () => {
+    if (!user) return;
+    const notifs = await dataProvider.getNotifications(user.id);
+    setNotifications(notifs);
+  };
+
+  useEffect(() => {
+    loadNotifications();
+    const interval = setInterval(loadNotifications, 5000);
+    return () => clearInterval(interval);
+  }, [user]);
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  const handleMarkAsRead = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    await dataProvider.markNotificationAsRead(id);
+    await loadNotifications();
+  };
+
+  const handleMarkAllRead = async () => {
+    if (!user) return;
+    await dataProvider.markAllNotificationsAsRead(user.id);
+    await loadNotifications();
+  };
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition"
+        title="In-app Notifications"
+      >
+        <Bell className="w-5 h-5" />
+        {unreadCount > 0 && (
+          <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow-sm animate-pulse">
+            {unreadCount > 9 ? '9+' : unreadCount}
+          </span>
+        )}
+      </button>
+
+      {isOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setIsOpen(false)}
+          />
+          <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white shadow-2xl border border-slate-200 z-50 overflow-hidden">
+            <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-slate-800 text-sm">Notifications</span>
+                {unreadCount > 0 && (
+                  <span className="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full font-bold">
+                    {unreadCount} unread
+                  </span>
+                )}
+              </div>
+              {unreadCount > 0 && (
+                <button
+                  onClick={handleMarkAllRead}
+                  className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1"
+                >
+                  <CheckCheck className="w-3.5 h-3.5" />
+                  Mark all read
+                </button>
+              )}
+            </div>
+
+            <div className="max-h-96 overflow-y-auto divide-y divide-slate-100">
+              {notifications.length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-500">
+                  No notifications recorded yet.
+                </div>
+              ) : (
+                notifications.slice(0, 8).map((n) => (
+                  <div
+                    key={n.id}
+                    className={`p-3.5 transition hover:bg-slate-50 ${
+                      !n.is_read ? 'bg-emerald-50/40 border-l-4 border-emerald-600' : ''
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-xs font-semibold text-slate-900 leading-snug">
+                        {n.title}
+                      </h4>
+                      {!n.is_read && (
+                        <button
+                          onClick={(e) => handleMarkAsRead(n.id, e)}
+                          title="Mark as read"
+                          className="text-slate-400 hover:text-emerald-700 p-0.5"
+                        >
+                          <CheckCheck className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                      {n.message}
+                    </p>
+                    <div className="flex items-center justify-between mt-2 pt-1 border-t border-slate-100/60">
+                      <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {formatDateTime(n.created_at)}
+                      </span>
+                      {n.related_work_order_id && (
+                        <Link
+                          href={`/work-orders/${n.related_work_order_id}`}
+                          onClick={() => setIsOpen(false)}
+                          className="text-[11px] font-semibold text-emerald-700 hover:underline flex items-center gap-0.5"
+                        >
+                          View Work Order <ExternalLink className="w-2.5 h-2.5" />
+                        </Link>
+                      )}
+                      {n.related_schedule_id && (
+                        <Link
+                          href={`/preventive`}
+                          onClick={() => setIsOpen(false)}
+                          className="text-[11px] font-semibold text-emerald-700 hover:underline flex items-center gap-0.5"
+                        >
+                          View PM Schedule <ExternalLink className="w-2.5 h-2.5" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="p-2.5 bg-slate-50 border-t border-slate-200 text-center">
+              <Link
+                href="/notifications"
+                onClick={() => setIsOpen(false)}
+                className="text-xs font-semibold text-emerald-800 hover:text-emerald-950 block py-1"
+              >
+                View all notifications &rarr;
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,197 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useAuth } from '@/lib/auth-context';
+import { DEMO_CREDENTIALS } from '@/lib/mock-data';
+import { Shield, Wrench, Lock, Mail, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+
+export default function LoginPage() {
+  const { login, quickLogin, isLoading } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!email) {
+      setError('Please provide an email address.');
+      return;
+    }
+    setSubmitting(true);
+    const ok = await login(email, password);
+    if (!ok) {
+      setError('Invalid demo credentials or inactive account. Please select one of the demo accounts below.');
+    }
+    setSubmitting(false);
+  };
+
+  const handleSelectDemo = (credEmail: string, credPass: string) => {
+    setEmail(credEmail);
+    setPassword(credPass);
+    setError(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8 text-slate-100 relative overflow-hidden">
+      {/* Semiconductor circuit subtle backdrop accent */}
+      <div className="absolute inset-0 opacity-5 pointer-events-none bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px]" />
+
+      <div className="sm:mx-auto sm:w-full sm:max-w-xl z-10">
+        {/* Branding */}
+        <div className="text-center">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-600 shadow-xl shadow-emerald-950/50 mb-3 text-white font-extrabold text-2xl border border-emerald-400/30">
+            AK
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            AMKOR TECHNOLOGY MALAYSIA
+          </h2>
+          <p className="mt-1 text-sm font-medium text-emerald-400">
+            Jabatan Fasiliti / Maintenance — Telok Panglima Garang, Selangor
+          </p>
+          <div className="mt-2 inline-flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1 rounded-full text-xs text-slate-300">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Facility Maintenance Management System (FMMS)</span>
+            <span className="badge-demo text-[9px] py-0">DEMO READY</span>
+          </div>
+        </div>
+
+        {/* Login Box */}
+        <div className="mt-6 bg-white py-8 px-6 shadow-2xl rounded-2xl sm:px-10 text-slate-900 border border-slate-100">
+          <div className="border-b border-slate-100 pb-4 mb-5">
+            <h3 className="text-base font-bold text-slate-900">Sign in to your account</h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Strict RBAC: Accounts are created and provisioned only by Supervisors. No public registration.
+            </p>
+          </div>
+
+          {error && (
+            <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-lg p-3 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Work Email
+              </label>
+              <div className="mt-1 relative rounded-lg shadow-xs">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@amkor-demo.my"
+                  required
+                  className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Password
+              </label>
+              <div className="mt-1 relative rounded-lg shadow-xs">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting || isLoading}
+              className="w-full mt-2 flex justify-center items-center gap-2 py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-600 transition disabled:opacity-50"
+            >
+              {submitting ? 'Authenticating...' : 'Sign In'}
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
+
+          {/* Stakeholder Demo Accounts Quick-Select */}
+          <div className="mt-8 pt-6 border-t border-slate-200">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                Stakeholder 1-Click Demo Accounts
+              </span>
+              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">
+                Click any to login instantly
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {DEMO_CREDENTIALS.map((cred, idx) => (
+                <div
+                  key={cred.email}
+                  className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-emerald-50/50 hover:border-emerald-300 transition text-left flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 group"
+                >
+                  <div className="overflow-hidden">
+                    <div className="flex items-center gap-2">
+                      {cred.role === 'supervisor' ? (
+                        <Shield className="w-4 h-4 text-purple-700 flex-shrink-0" />
+                      ) : (
+                        <Wrench className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+                      )}
+                      <span className="font-bold text-xs text-slate-900 group-hover:text-emerald-900">
+                        {cred.name}
+                      </span>
+                      <span
+                        className={`text-[9px] uppercase font-bold px-1.5 py-0.2 rounded ${
+                          cred.role === 'supervisor'
+                            ? 'bg-purple-100 text-purple-800'
+                            : 'bg-emerald-100 text-emerald-800'
+                        }`}
+                      >
+                        {cred.role}
+                      </span>
+                    </div>
+                    <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+                      {cred.email} &bull; <span className="text-slate-400">Pass:</span> {cred.password}
+                    </div>
+                    <p className="text-[10px] text-slate-500 mt-1 line-clamp-1">
+                      {cred.description}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 self-end sm:self-center flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectDemo(cred.email, cred.password)}
+                      className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-2 py-1 rounded shadow-xs"
+                    >
+                      Fill Form
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => quickLogin(cred.role, cred.role === 'engineer' ? idx - 1 : 0)}
+                      className="text-[11px] font-bold text-white bg-emerald-700 hover:bg-emerald-800 px-2.5 py-1 rounded shadow-xs transition flex items-center gap-1"
+                    >
+                      Login Now <ArrowRight className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 text-center text-xs text-slate-400 font-mono">
+          Final Year Project &bull; BITS UMP &bull; AMKOR Technology Malaysia FMMS v1.3
+        </div>
+      </div>
+    </div>
+  );
+}
