@@ -21,7 +21,6 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
           <h1 className="text-xl font-bold text-slate-900 tracking-tight">
             {title || 'Facility Maintenance Management System'}
           </h1>
-          <span className="badge-demo text-[10px]">DEMO</span>
         </div>
         {subtitle && (
           <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
@@ -46,7 +45,7 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
           )}
           <div>
             <div className="font-semibold text-slate-800 leading-none">
-              {user?.full_name?.replace('[DEMO] ', '') || 'Demo User'}
+              {user?.full_name?.replace('[DEMO] ', '') || 'Kakitangan FMMS'}
             </div>
             <div className="text-[10px] text-slate-500 font-mono uppercase mt-0.5">
               Role: {user?.role || 'Guest'}

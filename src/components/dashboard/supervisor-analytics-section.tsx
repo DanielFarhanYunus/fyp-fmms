@@ -81,7 +81,9 @@ export function SupervisorAnalyticsSection() {
             <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
               Data Visualization & Maintenance Analytics
             </h2>
-            <span className="badge-demo text-[10px]">SECTION 2.6.2</span>
+            <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+              SECTION 2.6.2
+            </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
             Visual maintenance trends and equipment downtime tracking from empirical service records.

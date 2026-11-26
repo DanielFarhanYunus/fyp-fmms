@@ -104,7 +104,9 @@ export default function SupervisorDashboardPage() {
               </p>
             </div>
           </div>
-          <span className="badge-demo text-[10px]">FACTORY CLEANROOM</span>
+          <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+            FACTORY CLEANROOM
+          </span>
         </div>
 
         {/* METRICS ROW 1: Corrective Maintenance (Work Orders) */}

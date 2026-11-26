@@ -109,7 +109,9 @@ function PreventiveScheduleContent() {
               </p>
             </div>
           </div>
-          <span className="badge-demo text-[10px]">PREVENTIVE TABLE</span>
+          <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+            PREVENTIVE TABLE
+          </span>
         </div>
 
         {/* Filters and Search */}
@@ -203,7 +205,6 @@ function PreventiveScheduleContent() {
                         <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
                           {ps.frequency}
                         </span>
-                        <span className="badge-demo text-[9px]">DEMO</span>
                       </div>
 
                       <h4 className="text-sm font-bold text-slate-900">{ps.title}</h4>

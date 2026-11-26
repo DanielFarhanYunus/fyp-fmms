@@ -83,7 +83,9 @@ export default function EngineerDashboardPage() {
               </p>
             </div>
           </div>
-          <span className="badge-demo text-[10px]">ENGINEER SCOPE</span>
+          <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+            ENGINEER SCOPE
+          </span>
         </div>
 
         {/* STATS OVERVIEW */}

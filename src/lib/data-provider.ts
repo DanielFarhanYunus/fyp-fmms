@@ -52,12 +52,34 @@ const STORAGE_KEYS = {
   IMAGES: 'amkor_fmms_images',
 };
 
-// Safe LocalStorage helpers
+// Safe LocalStorage helpers with automatic string sanitization
+function sanitizeStoreData<T>(data: T): T {
+  if (!data) return data;
+  try {
+    const raw = JSON.stringify(data);
+    if (raw.includes('[DEMO]') || raw.includes('@amkor-demo.my')) {
+      const cleaned = raw
+        .replace(/\[DEMO\]\s*/g, '')
+        .replace(/@amkor-demo\.my/g, '@amkor.my');
+      return JSON.parse(cleaned);
+    }
+  } catch {
+    // fallback
+  }
+  return data;
+}
+
 function loadFromStorage<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') return fallback;
   try {
     const item = window.localStorage.getItem(key);
-    return item ? JSON.parse(item) : fallback;
+    if (!item) return fallback;
+    const parsed = JSON.parse(item);
+    const sanitized = sanitizeStoreData(parsed);
+    if (item.includes('[DEMO]') || item.includes('@amkor-demo.my')) {
+      window.localStorage.setItem(key, JSON.stringify(sanitized));
+    }
+    return sanitized;
   } catch {
     return fallback;
   }
@@ -87,8 +109,8 @@ class DataProvider {
     };
   }
 
-  // Reset to initial demo seed
-  public resetToDemoSeed(): void {
+  // Reset to initial seed
+  public resetToInitialSeed(): void {
     if (typeof window === 'undefined') return;
     window.localStorage.removeItem(STORAGE_KEYS.USERS);
     window.localStorage.removeItem(STORAGE_KEYS.EQUIPMENT);
@@ -99,6 +121,11 @@ class DataProvider {
     window.localStorage.removeItem(STORAGE_KEYS.HISTORY);
     window.localStorage.removeItem(STORAGE_KEYS.NOTIFICATIONS);
     window.localStorage.removeItem(STORAGE_KEYS.IMAGES);
+  }
+
+  // Backwards compatibility alias
+  public resetToDemoSeed(): void {
+    this.resetToInitialSeed();
   }
 
   // --- USERS ---
@@ -279,7 +306,7 @@ class DataProvider {
       await this.createNotification({
         user_id: sup.id,
         type: 'status_changed',
-        title: '[DEMO] New Maintenance Request Submitted',
+        title: 'New Maintenance Request Submitted',
         message: `New request: ${newReq.title} (${newReq.priority.toUpperCase()} priority).`,
         related_work_order_id: null,
         related_schedule_id: null,
@@ -352,7 +379,7 @@ class DataProvider {
       changed_by: creatorId,
       old_status: null,
       new_status: 'pending',
-      note: '[DEMO] Work order created and assigned.',
+      note: 'Work order created and assigned.',
       changed_at: new Date().toISOString(),
     };
     saveToStorage(STORAGE_KEYS.STATUS_LOGS, [log, ...store.statusLogs]);
@@ -369,7 +396,7 @@ class DataProvider {
     await this.createNotification({
       user_id: newWo.assigned_to,
       type: 'work_order_assigned',
-      title: '[DEMO] New Work Order Assigned',
+      title: 'New Work Order Assigned',
       message: `You have been assigned to Corrective Work Order: ${newWo.title}. Due date: ${new Date(newWo.due_date).toLocaleDateString()}.`,
       related_work_order_id: newWo.id,
       related_schedule_id: null,
@@ -411,7 +438,7 @@ class DataProvider {
       changed_by: changedByUserId,
       old_status: oldStatus,
       new_status: newStatus,
-      note: note || `[DEMO] Status transition: ${oldStatus} -> ${newStatus}`,
+      note: note || `Status transition: ${oldStatus} -> ${newStatus}`,
       changed_at: new Date().toISOString(),
     };
     const updatedLogs = [log, ...store.statusLogs];
@@ -425,7 +452,7 @@ class DataProvider {
         work_order_id: order.id,
         preventive_schedule_id: null,
         performed_by: changedByUserId,
-        notes: `[DEMO] Corrective Maintenance Completed: ${order.title}. ${note || ''}`,
+        notes: `Corrective Maintenance Completed: ${order.title}. ${note || ''}`,
         performed_at: new Date().toISOString(),
       };
       saveToStorage(STORAGE_KEYS.HISTORY, [historyEntry, ...store.history]);
@@ -444,7 +471,7 @@ class DataProvider {
         await this.createNotification({
           user_id: sup.id,
           type: 'after_maintenance',
-          title: '[DEMO] Work Order Completed',
+          title: 'Work Order Completed',
           message: `Work Order "${order.title}" has been marked as Completed.`,
           related_work_order_id: order.id,
           related_schedule_id: null,
@@ -455,7 +482,7 @@ class DataProvider {
       await this.createNotification({
         user_id: order.assigned_to,
         type: 'after_maintenance',
-        title: '[DEMO] Work Order Marked Completed',
+        title: 'Work Order Marked Completed',
         message: `Work Order "${order.title}" successfully closed.`,
         related_work_order_id: order.id,
         related_schedule_id: null,
@@ -465,7 +492,7 @@ class DataProvider {
       await this.createNotification({
         user_id: order.assigned_to,
         type: 'status_changed',
-        title: '[DEMO] Work Order Status Updated',
+        title: 'Work Order Status Updated',
         message: `Work Order "${order.title}" status changed to ${newStatus.toUpperCase()}.${note ? ` Note: ${note}` : ''}`,
         related_work_order_id: order.id,
         related_schedule_id: null,
@@ -516,7 +543,7 @@ class DataProvider {
     await this.createNotification({
       user_id: newPs.assigned_to,
       type: 'before_maintenance',
-      title: '[DEMO] New Preventive Schedule Created',
+      title: 'New Preventive Schedule Created',
       message: `You are assigned to PM Schedule "${newPs.title}" (${newPs.frequency.toUpperCase()}). Due: ${newPs.next_due_date}`,
       related_work_order_id: null,
       related_schedule_id: newPs.id,
@@ -546,7 +573,7 @@ class DataProvider {
         work_order_id: null,
         preventive_schedule_id: existing.id,
         performed_by: performerUserId || existing.assigned_to,
-        notes: `[DEMO] Preventive Maintenance Completed: ${existing.title} (${existing.frequency.toUpperCase()}).`,
+        notes: `Preventive Maintenance Completed: ${existing.title} (${existing.frequency.toUpperCase()}).`,
         performed_at: new Date().toISOString(),
       };
       saveToStorage(STORAGE_KEYS.HISTORY, [historyEntry, ...store.history]);
@@ -557,7 +584,7 @@ class DataProvider {
         await this.createNotification({
           user_id: sup.id,
           type: 'after_maintenance',
-          title: '[DEMO] Preventive Schedule Completed',
+          title: 'Preventive Schedule Completed',
           message: `Preventive schedule "${existing.title}" completed.`,
           related_work_order_id: null,
           related_schedule_id: existing.id,
@@ -825,7 +852,7 @@ class DataProvider {
         const eq = equipmentMap.get(eqId);
         return {
           equipmentId: eqId,
-          name: eq?.name.replace('[DEMO] ', '') || 'Unknown Machine',
+          name: eq?.name || 'Unknown Machine',
           equipmentType: eq?.equipment_type || 'General',
           location: eq?.location || 'Cleanroom',
           count,

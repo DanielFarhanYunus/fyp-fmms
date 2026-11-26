@@ -110,8 +110,8 @@ export function AnalyticsFilters({
         <span className="text-[11px] text-slate-500">
           Showing <strong>{totalRecords}</strong> maintenance records evaluated
         </span>
-        <span className="badge-demo text-[9px] py-0.5">
-          DYNAMIC RECHARTS
+        <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wide font-mono">
+          LIVE ANALYTICS
         </span>
       </div>
     </div>

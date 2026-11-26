@@ -120,7 +120,7 @@ export function exportWorkOrderSummaryPDF(
       doc.setFontSize(8);
       doc.setTextColor(148, 163, 184);
       doc.text(
-        'AMKOR FMMS — Confidential Maintenance Report — For Stakeholder Demonstration Only',
+        'AMKOR FMMS — Confidential Maintenance Report — Facility Operations',
         margin,
         pageHeight - 20
       );
@@ -228,7 +228,7 @@ export function exportPreventiveCompliancePDF(
       doc.setFontSize(8);
       doc.setTextColor(148, 163, 184);
       doc.text(
-        'AMKOR FMMS — Confidential Maintenance Report — For Stakeholder Demonstration Only',
+        'AMKOR FMMS — Confidential Maintenance Report — Facility Operations',
         margin,
         pageHeight - 20
       );
@@ -331,7 +331,7 @@ export function exportEquipmentConditionPDF(
       doc.setFontSize(8);
       doc.setTextColor(148, 163, 184);
       doc.text(
-        'AMKOR FMMS — Semiconductor Equipment Health Audit — For Stakeholder Demo',
+        'AMKOR FMMS — Semiconductor Equipment Health Audit — Cleanroom Operations',
         margin,
         pageHeight - 20
       );

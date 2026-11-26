@@ -41,14 +41,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const saved = localStorage.getItem(AUTH_USER_KEY);
     if (saved) {
       try {
-        const parsed = JSON.parse(saved) as User;
+        let parsed = JSON.parse(saved) as User;
+        if (parsed.full_name?.includes('[DEMO]') || parsed.email?.includes('@amkor-demo.my')) {
+          parsed = {
+            ...parsed,
+            full_name: parsed.full_name.replace(/\[DEMO\]\s*/g, ''),
+            email: parsed.email.replace('@amkor-demo.my', '@amkor.my'),
+          };
+          localStorage.setItem(AUTH_USER_KEY, JSON.stringify(parsed));
+        }
         setUser(parsed);
       } catch {
         // Fallback to supervisor default
         setUser(INITIAL_USERS[0]);
       }
     } else {
-      // Default initial login for effortless stakeholder demo: Supervisor
+      // Default initial login: Supervisor
       setUser(INITIAL_USERS[0]);
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(INITIAL_USERS[0]));
     }

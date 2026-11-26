@@ -72,7 +72,7 @@ function NewWorkOrderContent() {
           request_id: prefilledRequestId || null,
           equipment_id: equipmentId,
           assigned_to: assignedTo,
-          title: `[DEMO] ${title.trim()}`,
+          title: title.trim(),
           description: description.trim() || null,
           due_date: new Date(dueDate).toISOString(),
         },

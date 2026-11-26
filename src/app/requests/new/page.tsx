@@ -77,7 +77,7 @@ export default function NewMaintenanceRequestPage() {
         {
           reporter_id: user.id,
           equipment_id: equipmentId,
-          title: `[DEMO] ${title.trim()}`,
+          title: title.trim(),
           description: description.trim(),
           priority,
         },

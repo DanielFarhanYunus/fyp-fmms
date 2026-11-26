@@ -83,7 +83,7 @@ export function Sidebar() {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-bold text-base tracking-wide text-white">AMKOR FMMS</span>
-              <span className="badge-demo text-[9px] px-1 py-0 font-bold">DEMO</span>
+              <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-mono font-medium">v1.3</span>
             </div>
             <p className="text-[11px] text-slate-400 font-mono tracking-tight leading-none mt-0.5">
               Telok Panglima Garang

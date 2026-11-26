@@ -52,7 +52,7 @@ export default function NewEquipmentPage() {
     setSubmitting(true);
     try {
       const created = await dataProvider.createEquipment({
-        name: `[DEMO] ${name.trim()}`,
+        name: name.trim(),
         equipment_type: equipmentType,
         location: location.trim(),
         condition,

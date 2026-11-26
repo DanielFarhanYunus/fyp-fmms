@@ -13,13 +13,17 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Instant 1-click deterministic login for demo accounts
+  // Instant 1-click deterministic login for staff accounts
   const handleDirectLogin = (targetEmail: string) => {
     setError(null);
     setSubmitting(true);
+    const normalized = targetEmail.toLowerCase().replace('@amkor-demo.my', '@amkor.my');
     const target =
-      INITIAL_USERS.find((u) => u.email.toLowerCase() === targetEmail.toLowerCase()) ||
-      INITIAL_USERS[0];
+      INITIAL_USERS.find(
+        (u) =>
+          u.email.toLowerCase() === normalized ||
+          u.email.toLowerCase() === targetEmail.toLowerCase()
+      ) || INITIAL_USERS[0];
 
     try {
       if (typeof window !== 'undefined') {
@@ -37,15 +41,18 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     const cleanEmail = email.trim().toLowerCase();
+    const normalizedEmail = cleanEmail.replace('@amkor-demo.my', '@amkor.my');
     if (!cleanEmail) {
       setError('Sila masukkan alamat emel kerja.');
       return;
     }
     setSubmitting(true);
 
-    // 1. Direct match with initial demo users
+    // 1. Direct match with initial users
     const matched = INITIAL_USERS.find(
-      (u) => u.email.toLowerCase() === cleanEmail && u.is_active
+      (u) =>
+        (u.email.toLowerCase() === normalizedEmail || u.email.toLowerCase() === cleanEmail) &&
+        u.is_active
     );
     if (matched) {
       if (typeof window !== 'undefined') {
@@ -59,7 +66,11 @@ export default function LoginPage() {
     // 2. Fallback check with data provider (for any newly created accounts)
     try {
       const users = await dataProvider.getUsers();
-      const dyn = users.find((u) => u.email.toLowerCase() === cleanEmail && u.is_active);
+      const dyn = users.find(
+        (u) =>
+          (u.email.toLowerCase() === normalizedEmail || u.email.toLowerCase() === cleanEmail) &&
+          u.is_active
+      );
       if (dyn) {
         if (typeof window !== 'undefined') {
           localStorage.setItem('amkor_fmms_active_user', JSON.stringify(dyn));
@@ -73,9 +84,9 @@ export default function LoginPage() {
     }
 
     // 3. Fallback to auth-context login
-    const ok = await login(cleanEmail, password);
+    const ok = await login(normalizedEmail, password) || await login(cleanEmail, password);
     if (!ok) {
-      setError('Emel tidak dijumpai atau akaun tidak aktif. Sila gunakan akaun demo di bawah.');
+      setError('Emel tidak dijumpai atau akaun tidak aktif. Sila gunakan akaun kakitangan di bawah.');
       setSubmitting(false);
     }
   };
@@ -106,7 +117,9 @@ export default function LoginPage() {
           <div className="mt-2 inline-flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1 rounded-full text-xs text-slate-300">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>Facility Maintenance Management System (FMMS)</span>
-            <span className="badge-demo text-[9px] py-0">DEMO READY</span>
+            <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-mono font-medium">
+              SISTEM OPERASI AKTIF
+            </span>
           </div>
         </div>
 
@@ -139,7 +152,7 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="supervisor@amkor-demo.my"
+                  placeholder="supervisor@amkor.my"
                   required
                   className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition"
                 />
@@ -174,14 +187,14 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Stakeholder Demo Accounts Quick-Select */}
+          {/* Stakeholder Accounts Quick-Select */}
           <div className="mt-8 pt-6 border-t border-slate-200">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                Pilihan Segera: 1-Click Demo Accounts
+                Pilihan Segera: Akses Pantas Kakitangan
               </span>
               <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">
-                Tekan untuk log masuk serta-merta
+                Pilih peranan untuk log masuk
               </span>
             </div>
 

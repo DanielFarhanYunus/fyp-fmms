@@ -82,7 +82,9 @@ export default function NotificationsPage() {
               </p>
             </div>
           </div>
-          <span className="badge-demo text-[10px]">IN-APP ONLY</span>
+          <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+            IN-APP ONLY
+          </span>
         </div>
 
         {/* Notifications List */}

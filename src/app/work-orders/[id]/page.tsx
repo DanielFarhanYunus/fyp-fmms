@@ -144,7 +144,9 @@ export default function WorkOrderDetailPage() {
                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
                   CORRECTIVE ONLY
                 </span>
-                <span className="badge-demo text-[9px]">AMKOR DEMO</span>
+                <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wide font-mono">
+                  AMKOR WO
+                </span>
               </div>
               <h2 className="text-xl font-bold text-slate-900">{order.title}</h2>
               <p className="text-xs text-slate-400 mt-0.5">

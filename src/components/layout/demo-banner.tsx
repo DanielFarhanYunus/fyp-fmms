@@ -3,60 +3,61 @@
 import React from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { dataProvider } from '@/lib/data-provider';
-import { AlertTriangle, RefreshCw, UserCheck } from 'lucide-react';
+import { Building2, RefreshCw, UserCheck } from 'lucide-react';
 
 export function DemoBanner() {
-  const { user, quickLogin, logout } = useAuth();
+  const { user, quickLogin } = useAuth();
 
   const handleResetData = () => {
-    if (confirm('Reset all demo data back to initial seed?')) {
-      dataProvider.resetToDemoSeed();
+    if (confirm('Set semula rekod data sistem kepada konfigurasi asal?')) {
+      dataProvider.resetToInitialSeed();
       window.location.reload();
     }
   };
 
   return (
-    <div className="bg-amber-500 text-amber-950 px-4 py-1.5 text-xs font-medium border-b border-amber-600 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+    <div className="bg-slate-900 text-slate-200 px-4 py-1.5 text-xs font-medium border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shadow-xs">
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1 font-bold tracking-wide uppercase bg-amber-950 text-amber-200 px-1.5 py-0.5 rounded text-[10px]">
-          <AlertTriangle className="w-3 h-3 text-amber-400" />
-          FYP DEMO
+        <span className="inline-flex items-center gap-1.5 font-bold tracking-wide uppercase bg-emerald-950 text-emerald-400 border border-emerald-800/80 px-2 py-0.5 rounded text-[10px]">
+          <Building2 className="w-3 h-3 text-emerald-400" />
+          AMKOR TPG
         </span>
-        <span>
-          Facility Maintenance Management System for <strong>AMKOR Technology Malaysia</strong> (Telok Panglima Garang). All records are simulated <strong>DEMO</strong> data.
+        <span className="text-slate-300">
+          Facility Maintenance Management System (FMMS) &bull;{' '}
+          <span className="text-slate-400">Cleanroom &amp; Semiconductor Operations</span>
         </span>
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1.5 bg-amber-400/60 px-2 py-0.5 rounded">
-          <UserCheck className="w-3 h-3 text-amber-900" />
-          <span className="text-[11px]">Quick Switch:</span>
+        <div className="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700/80 px-2 py-0.5 rounded-md">
+          <UserCheck className="w-3 h-3 text-emerald-400" />
+          <span className="text-[11px] text-slate-400">Akses Pantas:</span>
           <button
             onClick={() => quickLogin('supervisor')}
-            className={`px-1.5 py-0.5 rounded text-[11px] font-semibold transition ${
+            className={`px-2 py-0.5 rounded text-[11px] font-semibold transition cursor-pointer ${
               user?.role === 'supervisor'
-                ? 'bg-amber-950 text-white'
-                : 'bg-white/80 hover:bg-white text-amber-950'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-slate-700/70 hover:bg-slate-700 text-slate-200'
             }`}
           >
             Supervisor
           </button>
           <button
             onClick={() => quickLogin('engineer', 0)}
-            className={`px-1.5 py-0.5 rounded text-[11px] font-semibold transition ${
-              user?.role === 'engineer' && user.email.includes('engineer1')
-                ? 'bg-amber-950 text-white'
-                : 'bg-white/80 hover:bg-white text-amber-950'
+            className={`px-2 py-0.5 rounded text-[11px] font-semibold transition cursor-pointer ${
+              user?.role === 'engineer' && (user.email.includes('engineer1') || user.email.includes('tan'))
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-slate-700/70 hover:bg-slate-700 text-slate-200'
             }`}
           >
             Eng. Tan
           </button>
           <button
             onClick={() => quickLogin('engineer', 1)}
-            className={`px-1.5 py-0.5 rounded text-[11px] font-semibold transition ${
-              user?.role === 'engineer' && user.email.includes('engineer2')
-                ? 'bg-amber-950 text-white'
-                : 'bg-white/80 hover:bg-white text-amber-950'
+            className={`px-2 py-0.5 rounded text-[11px] font-semibold transition cursor-pointer ${
+              user?.role === 'engineer' && (user.email.includes('engineer2') || user.email.includes('siti'))
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-slate-700/70 hover:bg-slate-700 text-slate-200'
             }`}
           >
             Eng. Siti
@@ -65,11 +66,11 @@ export function DemoBanner() {
 
         <button
           onClick={handleResetData}
-          title="Reset database store to default seed"
-          className="flex items-center gap-1 bg-amber-950/10 hover:bg-amber-950/20 px-2 py-0.5 rounded transition text-amber-950 font-semibold"
+          title="Set semula data sistem kepada konfigurasi asal"
+          className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-0.5 rounded-md transition text-slate-300 hover:text-white font-medium text-[11px] cursor-pointer"
         >
-          <RefreshCw className="w-3 h-3" />
-          Reset Demo Data
+          <RefreshCw className="w-3 h-3 text-slate-400" />
+          Reset Data Store
         </button>
       </div>
     </div>

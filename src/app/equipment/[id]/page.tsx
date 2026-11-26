@@ -138,7 +138,9 @@ export default function EquipmentDetailPage() {
                 >
                   Condition: {formatStatusLabel(equipment.condition)}
                 </span>
-                <span className="badge-demo text-[9px]">AMKOR ASSET</span>
+                <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wide font-mono">
+                  AMKOR ASSET
+                </span>
               </div>
               <h2 className="text-xl font-bold text-slate-900">{equipment.name}</h2>
               <div className="text-xs text-slate-500 flex items-center gap-2 mt-1">

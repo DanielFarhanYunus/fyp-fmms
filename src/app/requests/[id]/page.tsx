@@ -106,7 +106,9 @@ export default function MaintenanceRequestDetailPage() {
                 >
                   {request.priority.toUpperCase()} PRIORITY
                 </span>
-                <span className="badge-demo text-[9px]">DEMO INCIDENT</span>
+                <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wide font-mono">
+                  INCIDENT REPORT
+                </span>
               </div>
               <h2 className="text-lg font-bold text-slate-900">{request.title}</h2>
               <p className="text-xs text-slate-400 mt-0.5">

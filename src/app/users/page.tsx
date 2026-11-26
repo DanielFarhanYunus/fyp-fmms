@@ -91,14 +91,14 @@ export default function UserManagementPage() {
     try {
       if (editingUser) {
         await dataProvider.updateUser(editingUser.id, {
-          full_name: `[DEMO] ${fullName.trim()}`,
+          full_name: fullName.trim(),
           email: email.trim().toLowerCase(),
           role,
           is_active: isActive,
         });
       } else {
         await dataProvider.createUser({
-          full_name: `[DEMO] ${fullName.trim()}`,
+          full_name: fullName.trim(),
           email: email.trim().toLowerCase(),
           role,
           is_active: isActive,
@@ -153,7 +153,9 @@ export default function UserManagementPage() {
               </p>
             </div>
           </div>
-          <span className="badge-demo text-[10px]">SECURITY ENFORCED</span>
+          <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+            SECURITY ENFORCED
+          </span>
         </div>
 
         {/* Filter and Search Bar */}
@@ -303,7 +305,7 @@ export default function UserManagementPage() {
                 </label>
                 <input
                   type="email"
-                  placeholder="name@amkor-demo.my"
+                  placeholder="name@amkor.my"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required

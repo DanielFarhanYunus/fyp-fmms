@@ -89,7 +89,9 @@ function WorkOrdersContent() {
         {/* Work Order Rule Reminder */}
         <div className="bg-slate-100 border border-slate-200 p-3.5 rounded-xl text-xs text-slate-700 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="badge-demo text-[9px]">CORRECTIVE ONLY</span>
+            <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wide font-mono">
+              CORRECTIVE ONLY
+            </span>
             <span>
               Allowed statuses: <strong>Pending &bull; In Progress &bull; Completed</strong>. Statuses can jump and revert in any direction. Every transition is permanently logged.
             </span>

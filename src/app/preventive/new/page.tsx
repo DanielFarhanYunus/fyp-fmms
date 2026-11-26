@@ -68,7 +68,7 @@ export default function NewPreventiveSchedulePage() {
         equipment_id: equipmentId,
         assigned_to: assignedTo,
         created_by: user.id,
-        title: `[DEMO] ${title.trim()}`,
+        title: title.trim(),
         description: description.trim() || null,
         frequency,
         next_due_date: nextDueDate,

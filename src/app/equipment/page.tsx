@@ -90,7 +90,9 @@ function EquipmentContent() {
               </p>
             </div>
           </div>
-          <span className="badge-demo text-[10px]">AMKOR PRODUCTION</span>
+          <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+            AMKOR PRODUCTION
+          </span>
         </div>
 
         {/* Filter and Search Bar */}
@@ -192,7 +194,9 @@ function EquipmentContent() {
                   >
                     Maintenance History &rarr;
                   </Link>
-                  <span className="badge-demo text-[8px]">ACTIVE</span>
+                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold px-1.5 py-0.5 rounded font-mono">
+                    ACTIVE
+                  </span>
                 </div>
               </div>
             ))
