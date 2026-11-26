@@ -159,3 +159,85 @@ export interface DashboardMetrics {
   };
   openRequests: number;
 }
+
+export type AnalyticsPeriod = '30d' | '6m' | 'all';
+
+export interface AnalyticsFilterParams {
+  period?: AnalyticsPeriod;
+  equipmentType?: string; // 'all' or specific type
+  assignedTo?: string; // For engineer scoping
+}
+
+export interface StatusSlice {
+  name: string;
+  status: WorkOrderStatus;
+  count: number;
+  color: string;
+  percentage: number;
+}
+
+export interface TrendPoint {
+  month: string; // e.g. "Jun 2026"
+  monthKey: string; // "2026-06"
+  corrective: number;
+  preventive: number;
+  total: number;
+}
+
+export interface DowntimeEquipment {
+  equipmentId: string;
+  name: string;
+  equipmentType: string;
+  location: string;
+  count: number; // Maintenance activity / incident count
+  condition: EquipmentCondition;
+}
+
+export interface EquipmentTypeWorkCount {
+  type: string;
+  count: number;
+  completed: number;
+  active: number;
+}
+
+export interface PriorityCount {
+  priority: RequestPriority;
+  name: string;
+  count: number;
+  color: string;
+  percentage: number;
+}
+
+export interface PreventiveComplianceSlice {
+  name: string;
+  status: ScheduleStatus;
+  count: number;
+  color: string;
+}
+
+export interface DashboardAnalyticsData {
+  workOrdersByStatus: StatusSlice[];
+  maintenanceTrends: TrendPoint[];
+  topDowntimeEquipment: DowntimeEquipment[];
+  workOrdersByType: EquipmentTypeWorkCount[];
+  workOrdersByPriority: PriorityCount[];
+  preventiveCompliance: PreventiveComplianceSlice[];
+  totalWorkOrders: number;
+  totalPreventive: number;
+  overallComplianceRate: number;
+  filterSummary: {
+    period: AnalyticsPeriod;
+    equipmentType: string;
+    totalRecordsEvaluated: number;
+  };
+}
+
+export interface EngineerAnalyticsData {
+  myWorkByStatus: StatusSlice[];
+  myWorkTrend: { month: string; monthKey: string; completed: number; total: number }[];
+  totalAssignedWorkOrders: number;
+  completedCount: number;
+  pendingCount: number;
+  inProgressCount: number;
+  completionRate: number;
+}

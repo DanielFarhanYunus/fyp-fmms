@@ -20,6 +20,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
+import { EngineerAnalyticsSection } from '@/components/dashboard/engineer-analytics-section';
 
 export default function EngineerDashboardPage() {
   const { user } = useAuth();
@@ -135,6 +136,14 @@ export default function EngineerDashboardPage() {
             </div>
           </div>
         </div>
+
+        {/* Section 2.6.2: Engineer Scoped Performance & Maintenance Analytics */}
+        {user && (
+          <EngineerAnalyticsSection
+            engineerId={user.id}
+            engineerName={user.full_name?.replace('[DEMO] ', '')}
+          />
+        )}
 
         {/* TWO COLUMNS: My Corrective Work Orders & My Preventive Schedules */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

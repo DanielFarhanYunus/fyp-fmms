@@ -28,6 +28,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
+import { SupervisorAnalyticsSection } from '@/components/dashboard/supervisor-analytics-section';
 
 export default function SupervisorDashboardPage() {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
@@ -345,6 +346,9 @@ export default function SupervisorDashboardPage() {
             </Link>
           </div>
         </div>
+
+        {/* SECTION 2.6.2 & 2.6.4: Interactive Data Visualization & Recharts Section */}
+        <SupervisorAnalyticsSection />
 
         {/* TWO-COLUMN DETAIL TABLES: Latest Work Orders & Upcoming Preventive */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -15,6 +15,17 @@ import {
   EquipmentCondition,
   DashboardMetrics,
   UserRole,
+  AnalyticsFilterParams,
+  DashboardAnalyticsData,
+  EngineerAnalyticsData,
+  StatusSlice,
+  TrendPoint,
+  DowntimeEquipment,
+  EquipmentTypeWorkCount,
+  PriorityCount,
+  PreventiveComplianceSlice,
+  RequestPriority,
+  ScheduleStatus,
 } from '@/types';
 import {
   INITIAL_USERS,
@@ -657,6 +668,369 @@ class DataProvider {
       correctiveWorkOrders: woStats,
       preventiveSchedules: psStats,
       openRequests: requests.filter((r) => r.status === 'open').length,
+    };
+  }
+
+  // --- DATA VISUALIZATION / ANALYTICS (Proposal 2.6.2 & 2.6.4) ---
+  public async getDashboardAnalytics(params?: AnalyticsFilterParams): Promise<DashboardAnalyticsData> {
+    const period = params?.period || '6m';
+    const equipmentTypeFilter = params?.equipmentType || 'all';
+
+    const [equipmentList, allWorkOrders, allPreventive, allRequests, allHistory] = await Promise.all([
+      this.getEquipment(),
+      this.getWorkOrders(),
+      this.getPreventiveSchedules(),
+      this.getMaintenanceRequests(),
+      this.getMaintenanceHistory(),
+    ]);
+
+    // 1. Timeframe Cutoff
+    let cutoffMs = 0;
+    const now = Date.now();
+    if (period === '30d') {
+      cutoffMs = now - 30 * 86400000;
+    } else if (period === '6m') {
+      cutoffMs = now - 180 * 86400000;
+    }
+
+    // 2. Filter equipment by type if specified
+    const equipmentMap = new Map<string, Equipment>();
+    equipmentList.forEach((eq: Equipment) => equipmentMap.set(eq.id, eq));
+
+    const matchingEquipmentIds = new Set<string>();
+    equipmentList.forEach((eq: Equipment) => {
+      if (equipmentTypeFilter === 'all' || eq.equipment_type === equipmentTypeFilter) {
+        matchingEquipmentIds.add(eq.id);
+      }
+    });
+
+    // 3. Filter Work Orders
+    const filteredWorkOrders = allWorkOrders.filter((wo: WorkOrder) => {
+      if (matchingEquipmentIds.size > 0 && !matchingEquipmentIds.has(wo.equipment_id)) return false;
+      if (cutoffMs > 0) {
+        const time = new Date(wo.completed_at || wo.created_at).getTime();
+        if (time < cutoffMs) return false;
+      }
+      return true;
+    });
+
+    // 4. Filter Preventive Schedules
+    const filteredPreventive = allPreventive.filter((ps: PreventiveSchedule) => {
+      if (matchingEquipmentIds.size > 0 && !matchingEquipmentIds.has(ps.equipment_id)) return false;
+      if (cutoffMs > 0) {
+        const time = new Date(ps.created_at).getTime();
+        if (time < cutoffMs) return false;
+      }
+      return true;
+    });
+
+    // 5. Filter Requests
+    const filteredRequests = allRequests.filter((req: MaintenanceRequest) => {
+      if (matchingEquipmentIds.size > 0 && !matchingEquipmentIds.has(req.equipment_id)) return false;
+      if (cutoffMs > 0) {
+        const time = new Date(req.created_at).getTime();
+        if (time < cutoffMs) return false;
+      }
+      return true;
+    });
+
+    // 6. Filter Maintenance History
+    const filteredHistory = allHistory.filter((h: MaintenanceHistory) => {
+      if (matchingEquipmentIds.size > 0 && !matchingEquipmentIds.has(h.equipment_id)) return false;
+      if (cutoffMs > 0) {
+        const time = new Date(h.performed_at).getTime();
+        if (time < cutoffMs) return false;
+      }
+      return true;
+    });
+
+    // Chart A: Work Orders by Status (Donut)
+    // Proposal 2.6.4 Color Coding:
+    // Completed on time = GREEN (#10b981)
+    // In Progress approaching deadline = YELLOW (#f59e0b)
+    // Overdue / Pending = RED (#ef4444)
+    const completedWO = filteredWorkOrders.filter((wo: WorkOrder) => wo.status === 'completed');
+    const inProgressWO = filteredWorkOrders.filter((wo: WorkOrder) => wo.status === 'in_progress');
+    const pendingWO = filteredWorkOrders.filter((wo: WorkOrder) => wo.status === 'pending');
+
+    const totalWO = filteredWorkOrders.length;
+    const workOrdersByStatus: StatusSlice[] = [
+      {
+        name: 'Completed (On Time)',
+        status: 'completed' as WorkOrderStatus,
+        count: completedWO.length,
+        color: '#10b981',
+        percentage: totalWO > 0 ? Math.round((completedWO.length / totalWO) * 100) : 0,
+      },
+      {
+        name: 'In Progress (Active)',
+        status: 'in_progress' as WorkOrderStatus,
+        count: inProgressWO.length,
+        color: '#f59e0b',
+        percentage: totalWO > 0 ? Math.round((inProgressWO.length / totalWO) * 100) : 0,
+      },
+      {
+        name: 'Pending Action',
+        status: 'pending' as WorkOrderStatus,
+        count: pendingWO.length,
+        color: '#ef4444',
+        percentage: totalWO > 0 ? Math.round((pendingWO.length / totalWO) * 100) : 0,
+      },
+    ].filter((s) => s.count > 0);
+
+    // Chart B: Maintenance Trends (Corrective vs Preventive per Month)
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const trendPoints: TrendPoint[] = [];
+    const numMonths = period === '30d' ? 2 : 6;
+    for (let i = numMonths - 1; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - i);
+      const mIdx = d.getMonth();
+      const y = d.getFullYear();
+      const monthKey = `${y}-${String(mIdx + 1).padStart(2, '0')}`;
+      const label = `${monthNames[mIdx]} ${y}`;
+
+      const correctiveInMonth = filteredWorkOrders.filter((wo: WorkOrder) => {
+        const targetDate = new Date(wo.completed_at || wo.created_at);
+        return targetDate.getFullYear() === y && targetDate.getMonth() === mIdx;
+      }).length;
+
+      const preventiveInMonth = filteredPreventive.filter((ps: PreventiveSchedule) => {
+        const targetDate = new Date(ps.created_at);
+        return targetDate.getFullYear() === y && targetDate.getMonth() === mIdx;
+      }).length;
+
+      trendPoints.push({
+        month: label,
+        monthKey,
+        corrective: correctiveInMonth,
+        preventive: preventiveInMonth,
+        total: correctiveInMonth + preventiveInMonth,
+      });
+    }
+
+    // Chart C: Top 5 Equipment Downtime (Highest maintenance activity / downtime)
+    // Explicitly labeled: Based on maintenance records (work orders & service logs)
+    const equipmentActivityMap = new Map<string, number>();
+    filteredWorkOrders.forEach((wo: WorkOrder) => {
+      equipmentActivityMap.set(wo.equipment_id, (equipmentActivityMap.get(wo.equipment_id) || 0) + 1);
+    });
+    filteredHistory.forEach((h: MaintenanceHistory) => {
+      equipmentActivityMap.set(h.equipment_id, (equipmentActivityMap.get(h.equipment_id) || 0) + 1);
+    });
+
+    const topDowntimeEquipment: DowntimeEquipment[] = Array.from(equipmentActivityMap.entries())
+      .map(([eqId, count]) => {
+        const eq = equipmentMap.get(eqId);
+        return {
+          equipmentId: eqId,
+          name: eq?.name.replace('[DEMO] ', '') || 'Unknown Machine',
+          equipmentType: eq?.equipment_type || 'General',
+          location: eq?.location || 'Cleanroom',
+          count,
+          condition: eq?.condition || 'good',
+        };
+      })
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    // Chart D: Work Orders by Equipment Type
+    const typeCountMap = new Map<string, { total: number; completed: number; active: number }>();
+    filteredWorkOrders.forEach((wo: WorkOrder) => {
+      const eq = equipmentMap.get(wo.equipment_id);
+      const type = eq?.equipment_type || 'Other';
+      const cur = typeCountMap.get(type) || { total: 0, completed: 0, active: 0 };
+      cur.total += 1;
+      if (wo.status === 'completed') cur.completed += 1;
+      else cur.active += 1;
+      typeCountMap.set(type, cur);
+    });
+
+    const workOrdersByType: EquipmentTypeWorkCount[] = Array.from(typeCountMap.entries())
+      .map(([type, stats]) => ({
+        type,
+        count: stats.total,
+        completed: stats.completed,
+        active: stats.active,
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    // Chart E: Work Orders by Priority (Low, Medium, High from linked requests or requests)
+    const priorityCounts: Record<RequestPriority, number> = { high: 0, medium: 0, low: 0 };
+    filteredRequests.forEach((req: MaintenanceRequest) => {
+      if (req.priority in priorityCounts) {
+        priorityCounts[req.priority] = (priorityCounts[req.priority] || 0) + 1;
+      }
+    });
+    const totalRequests = filteredRequests.length;
+    const workOrdersByPriority: PriorityCount[] = [
+      {
+        priority: 'high' as RequestPriority,
+        name: 'High Priority',
+        count: priorityCounts.high,
+        color: '#ef4444',
+        percentage: totalRequests > 0 ? Math.round((priorityCounts.high / totalRequests) * 100) : 0,
+      },
+      {
+        priority: 'medium' as RequestPriority,
+        name: 'Medium Priority',
+        count: priorityCounts.medium,
+        color: '#f59e0b',
+        percentage: totalRequests > 0 ? Math.round((priorityCounts.medium / totalRequests) * 100) : 0,
+      },
+      {
+        priority: 'low' as RequestPriority,
+        name: 'Low Priority',
+        count: priorityCounts.low,
+        color: '#3b82f6',
+        percentage: totalRequests > 0 ? Math.round((priorityCounts.low / totalRequests) * 100) : 0,
+      },
+    ].filter((p) => p.count > 0);
+
+    // Chart F: Preventive Compliance
+    // Proposal 2.6.4:
+    // Completed on time = GREEN (#10b981)
+    // Scheduled / In Progress = YELLOW (#f59e0b)
+    // Overdue = RED (#ef4444)
+    const completedPS = filteredPreventive.filter((ps: PreventiveSchedule) => ps.status === 'completed');
+    const activePS = filteredPreventive.filter((ps: PreventiveSchedule) => ps.status === 'scheduled' || ps.status === 'in_progress');
+    const overduePS = filteredPreventive.filter((ps: PreventiveSchedule) => ps.status === 'overdue');
+
+    const totalPS = filteredPreventive.length;
+    const preventiveCompliance: PreventiveComplianceSlice[] = [
+      {
+        name: 'Completed (Compliant)',
+        status: 'completed' as ScheduleStatus,
+        count: completedPS.length,
+        color: '#10b981',
+      },
+      {
+        name: 'Scheduled / Active',
+        status: 'scheduled' as ScheduleStatus,
+        count: activePS.length,
+        color: '#f59e0b',
+      },
+      {
+        name: 'Overdue Attention',
+        status: 'overdue' as ScheduleStatus,
+        count: overduePS.length,
+        color: '#ef4444',
+      },
+    ].filter((s) => s.count > 0);
+
+    const overallComplianceRate = totalPS > 0 ? Math.round((completedPS.length / totalPS) * 100) : 0;
+
+    return {
+      workOrdersByStatus,
+      maintenanceTrends: trendPoints,
+      topDowntimeEquipment,
+      workOrdersByType,
+      workOrdersByPriority,
+      preventiveCompliance,
+      totalWorkOrders: filteredWorkOrders.length,
+      totalPreventive: filteredPreventive.length,
+      overallComplianceRate,
+      filterSummary: {
+        period,
+        equipmentType: equipmentTypeFilter,
+        totalRecordsEvaluated:
+          filteredWorkOrders.length + filteredPreventive.length + filteredRequests.length,
+      },
+    };
+  }
+
+  // --- ENGINEER SCOPED ANALYTICS ---
+  public async getEngineerAnalytics(
+    engineerId: string,
+    params?: AnalyticsFilterParams
+  ): Promise<EngineerAnalyticsData> {
+    const period = params?.period || '6m';
+    const allWorkOrders = await this.getWorkOrders(engineerId);
+
+    let cutoffMs = 0;
+    const now = Date.now();
+    if (period === '30d') {
+      cutoffMs = now - 30 * 86400000;
+    } else if (period === '6m') {
+      cutoffMs = now - 180 * 86400000;
+    }
+
+    const filtered = allWorkOrders.filter((wo: WorkOrder) => {
+      if (cutoffMs > 0) {
+        const time = new Date(wo.completed_at || wo.created_at).getTime();
+        if (time < cutoffMs) return false;
+      }
+      return true;
+    });
+
+    const completed = filtered.filter((wo: WorkOrder) => wo.status === 'completed');
+    const inProgress = filtered.filter((wo: WorkOrder) => wo.status === 'in_progress');
+    const pending = filtered.filter((wo: WorkOrder) => wo.status === 'pending');
+    const total = filtered.length;
+
+    const myWorkByStatus: StatusSlice[] = [
+      {
+        name: 'Completed',
+        status: 'completed' as WorkOrderStatus,
+        count: completed.length,
+        color: '#10b981',
+        percentage: total > 0 ? Math.round((completed.length / total) * 100) : 0,
+      },
+      {
+        name: 'In Progress',
+        status: 'in_progress' as WorkOrderStatus,
+        count: inProgress.length,
+        color: '#f59e0b',
+        percentage: total > 0 ? Math.round((inProgress.length / total) * 100) : 0,
+      },
+      {
+        name: 'Pending',
+        status: 'pending' as WorkOrderStatus,
+        count: pending.length,
+        color: '#ef4444',
+        percentage: total > 0 ? Math.round((pending.length / total) * 100) : 0,
+      },
+    ].filter((s) => s.count > 0);
+
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const myWorkTrend: { month: string; monthKey: string; completed: number; total: number }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - i);
+      const mIdx = d.getMonth();
+      const y = d.getFullYear();
+      const monthKey = `${y}-${String(mIdx + 1).padStart(2, '0')}`;
+      const label = `${monthNames[mIdx]} ${y}`;
+
+      const completedInMonth = filtered.filter((wo: WorkOrder) => {
+        if (wo.status !== 'completed') return false;
+        const targetDate = new Date(wo.completed_at || wo.created_at);
+        return targetDate.getFullYear() === y && targetDate.getMonth() === mIdx;
+      }).length;
+
+      const totalInMonth = filtered.filter((wo: WorkOrder) => {
+        const targetDate = new Date(wo.created_at);
+        return targetDate.getFullYear() === y && targetDate.getMonth() === mIdx;
+      }).length;
+
+      myWorkTrend.push({
+        month: label,
+        monthKey,
+        completed: completedInMonth,
+        total: totalInMonth,
+      });
+    }
+
+    return {
+      myWorkByStatus,
+      myWorkTrend,
+      totalAssignedWorkOrders: total,
+      completedCount: completed.length,
+      pendingCount: pending.length,
+      inProgressCount: inProgress.length,
+      completionRate: total > 0 ? Math.round((completed.length / total) * 100) : 0,
     };
   }
 }

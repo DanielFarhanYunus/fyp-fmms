@@ -111,10 +111,21 @@ BEGIN
     -- WO7: Completed (Assigned to Tan Wei Lun)
     (wo7, req9, eq_th1, u_eng1, u_sup, '[DEMO] Replace Pneumatic Solenoid on Handler Arm', 'Swapped SMC solenoid valve pack, tested 500 pick-and-place cycles without indexing lag.', 'corrective', 'completed', now() - interval '13 days', now() - interval '13 days', now() - interval '14 days'),
     -- WO8: Completed (Assigned to Suresh Kumar)
-    (wo8, req10, eq_ch01, u_eng3, u_sup, '[DEMO] Replace Chiller Refrigerant Filter Dryer Core', 'Isolated filter station, recovered trace gas, fitted Danfoss DCR core, performed helium leak check.', 'corrective', 'completed', now() - interval '19 days', now() - interval '19 days', now() - interval '20 days')
+    (wo8, req10, eq_ch01, u_eng3, u_sup, '[DEMO] Replace Chiller Refrigerant Filter Dryer Core', 'Isolated filter station, recovered trace gas, fitted Danfoss DCR core, performed helium leak check.', 'corrective', 'completed', now() - interval '19 days', now() - interval '19 days', now() - interval '20 days'),
+    -- Historical Completed Work Orders across past months (June - October 2026) for trend charts
+    (gen_random_uuid(), null, eq_wb12, u_eng1, u_sup, '[DEMO] Wire Bonder Capillary Alignment & Gold Wire Feed Repair', 'Realigned bond head guide clamp and replaced worn ceramic capillary tip.', 'corrective', 'completed', now() - interval '42 days', now() - interval '42 days', now() - interval '44 days'),
+    (gen_random_uuid(), null, eq_ov3, u_eng1, u_sup, '[DEMO] Curing Oven Zone 1 Thermocouple Drift Correction', 'Replaced thermal sensor in preheat stage and calibrated PID controller.', 'corrective', 'completed', now() - interval '49 days', now() - interval '49 days', now() - interval '51 days'),
+    (gen_random_uuid(), null, eq_da04, u_eng2, u_sup, '[DEMO] Die Attach Vacuum Ejector Pin Array Overhaul', 'Swapped ceramic ejector needles and tuned wafer table pickup height.', 'corrective', 'completed', now() - interval '72 days', now() - interval '72 days', now() - interval '74 days'),
+    (gen_random_uuid(), null, eq_th1, u_eng1, u_sup, '[DEMO] Test Handler High-Speed Arm Belt Tension Adjustment', 'Tensioned dual-timing belts and cleaned opto-coupler position encoder.', 'corrective', 'completed', now() - interval '79 days', now() - interval '79 days', now() - interval '81 days'),
+    (gen_random_uuid(), null, eq_mm02, u_eng2, u_sup, '[DEMO] Molding Machine Platen Heating Cartridge Replacement', 'Installed 2kW cartridge heaters on upper mold chase and verified clamp temperature.', 'corrective', 'completed', now() - interval '102 days', now() - interval '102 days', now() - interval '104 days'),
+    (gen_random_uuid(), null, eq_ch01, u_eng3, u_sup, '[DEMO] Central Chiller Condenser Pump Seal Kit Service', 'Replaced silicon carbide mechanical seal on secondary cooling loop pump.', 'corrective', 'completed', now() - interval '112 days', now() - interval '112 days', now() - interval '115 days'),
+    (gen_random_uuid(), null, eq_wb12, u_eng1, u_sup, '[DEMO] Wire Bonder Clamp Jaw Polishing and Torque Check', 'Polished micro-clamp jaws and calibrated bonding clamp pressure.', 'corrective', 'completed', now() - interval '134 days', now() - interval '134 days', now() - interval '136 days'),
+    (gen_random_uuid(), null, eq_pl01, u_eng3, u_sup, '[DEMO] Chemical Plating Line Rectifier Terminal Lugs Refurbishment', 'Cleaned copper oxidation and retorqued terminal lugs to 45 Nm.', 'corrective', 'completed', now() - interval '144 days', now() - interval '144 days', now() - interval '147 days'),
+    (gen_random_uuid(), null, eq_th1, u_eng1, u_sup, '[DEMO] Test Handler DUT Site Contact Array Precision Cleaning', 'Cleaned pogo pin array under cleanroom inspection scope.', 'corrective', 'completed', now() - interval '162 days', now() - interval '162 days', now() - interval '164 days'),
+    (gen_random_uuid(), null, eq_aoi5, u_eng2, u_sup, '[DEMO] AOI Machine Top Ring LED Illumination Array Replacement', 'Installed new 450nm white LED strobe module and balanced lux uniformity.', 'corrective', 'completed', now() - interval '172 days', now() - interval '172 days', now() - interval '175 days')
   on conflict (id) do nothing;
 
-  -- 5. SEED PREVENTIVE SCHEDULES (Separate table - 6 schedules)
+  -- 5. SEED PREVENTIVE SCHEDULES (Separate table)
   insert into preventive_schedules (id, equipment_id, assigned_to, created_by, title, description, frequency, next_due_date, status, created_at)
   values
     (ps1, eq_th1, u_eng1, u_sup, '[DEMO] Weekly Test Handler Vacuum Line & Arm Lubrication', 'Inspect air hoses, verify vacuum cups suction level (-85 kPa), apply cleanroom-rated grease to linear bearings.', 'weekly', current_date + 2, 'scheduled', now() - interval '14 days'),
@@ -122,7 +133,13 @@ BEGIN
     (ps3, eq_da04, u_eng2, u_sup, '[DEMO] Weekly Die Attach Wafer Table Indexing Check', 'Verify theta rotational accuracy, clean wafer ejector pins, check epoxy dispenser dispensing volume.', 'weekly', current_date + 1, 'in_progress', now() - interval '6 days'),
     (ps4, eq_pl01, u_eng3, u_sup, '[DEMO] Monthly Plating Line Rectifier & Busbar Servicing', 'Inspect copper busbars for thermal discoloration, tighten terminal torques, measure DC ripple voltage.', 'monthly', current_date - 3, 'overdue', now() - interval '35 days'),
     (ps5, eq_ch01, u_eng3, u_sup, '[DEMO] Quarterly Chiller Compressor Oil & Vibration Analysis', 'Sample oil for acid number and particulate count, check oil separator heater, record FFT vibration spectra.', 'quarterly', current_date + 14, 'scheduled', now() - interval '70 days'),
-    (ps6, eq_ov3, u_eng2, u_sup, '[DEMO] Monthly Curing Oven Exhaust Damper & HEPA Filter Check', 'Measure exhaust static pressure differential, certify cleanroom class 1000 laminar flow velocity.', 'monthly', current_date - 10, 'completed', now() - interval '40 days')
+    (ps6, eq_ov3, u_eng2, u_sup, '[DEMO] Monthly Curing Oven Exhaust Damper & HEPA Filter Check', 'Measure exhaust static pressure differential, certify cleanroom class 1000 laminar flow velocity.', 'monthly', current_date - 10, 'completed', now() - interval '40 days'),
+    -- Historical Completed Preventive Routines across past months
+    (gen_random_uuid(), eq_wb12, u_eng1, u_sup, '[DEMO] Monthly Wire Bonder Calibration & Clamp Inspection', 'Laser transducer audit and micro-wire clamp inspection completed.', 'monthly', current_date - 45, 'completed', now() - interval '60 days'),
+    (gen_random_uuid(), eq_ch01, u_eng3, u_sup, '[DEMO] Quarterly Chiller Secondary Refrigerant Oil Profiling', 'Spectroscopic oil analysis completed within standard ISO cleanroom limits.', 'quarterly', current_date - 76, 'completed', now() - interval '90 days'),
+    (gen_random_uuid(), eq_ov3, u_eng2, u_sup, '[DEMO] Monthly Curing Oven 9-Point Nitrogen Uniformity Audit', 'Thermal profiler test passed with maximum delta T < 2.5C across chamber.', 'monthly', current_date - 106, 'completed', now() - interval '120 days'),
+    (gen_random_uuid(), eq_pl01, u_eng3, u_sup, '[DEMO] Monthly Plating Line Acid Bath Titration & Sensor Recalibration', 'Chemical concentration levels adjusted to nominal spec and pH logged.', 'monthly', current_date - 136, 'completed', now() - interval '150 days'),
+    (gen_random_uuid(), eq_th1, u_eng1, u_sup, '[DEMO] Monthly Test Handler Pneumatic Line & Suction Filter Replacement', 'Main air supply filters renewed and pressure regulators re-zeroed.', 'monthly', current_date - 166, 'completed', now() - interval '180 days')
   on conflict (id) do nothing;
 
   -- 6. SEED WORK ORDER STATUS LOG (Mandatory audit trail)
