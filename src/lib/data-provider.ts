@@ -94,7 +94,41 @@ function saveToStorage<T>(key: string, value: T): void {
   }
 }
 
+function generateUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 class DataProvider {
+  private async fetchTable<T>(
+    table: string,
+    orderBy?: { column: string; ascending?: boolean }
+  ): Promise<T[] | null> {
+    if (!isSupabaseConfigured()) return null;
+    try {
+      const supabase = createClient();
+      const base = supabase.from(table).select('*');
+      const query = orderBy
+        ? base.order(orderBy.column, { ascending: orderBy.ascending ?? false })
+        : base;
+      const { data, error } = await query;
+      if (error) {
+        console.warn(`[FMMS Supabase] Fetch failed for ${table}:`, error.message);
+        return null;
+      }
+      return (data ?? []) as T[];
+    } catch (err) {
+      console.warn(`[FMMS Supabase] Error fetching ${table}:`, err);
+      return null;
+    }
+  }
+
   private getStore() {
     return {
       users: loadFromStorage<User[]>(STORAGE_KEYS.USERS, INITIAL_USERS),
@@ -130,15 +164,8 @@ class DataProvider {
 
   // --- USERS ---
   public async getUsers(): Promise<User[]> {
-    if (isSupabaseConfigured()) {
-      try {
-        const supabase = createClient();
-        const { data, error } = await supabase.from('users').select('*').order('created_at', { ascending: false });
-        if (!error && data && data.length > 0) return data as User[];
-      } catch (err) {
-        console.warn('Supabase fetch failed, falling back to local store:', err);
-      }
-    }
+    const remote = await this.fetchTable<User>('users', { column: 'created_at', ascending: false });
+    if (remote && remote.length > 0) return remote;
     return this.getStore().users;
   }
 
@@ -149,18 +176,18 @@ class DataProvider {
 
   public async createUser(userData: Omit<User, 'id' | 'created_at'>): Promise<User> {
     const newUser: User = {
-      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `u-${Date.now()}`,
+      id: generateUuid(),
       ...userData,
       created_at: new Date().toISOString(),
     };
 
     if (isSupabaseConfigured()) {
-      try {
-        const supabase = createClient();
-        await supabase.from('users').insert(newUser);
-      } catch (err) {
-        console.warn('Supabase insert failed, persisting locally:', err);
+      const supabase = createClient();
+      const { error } = await supabase.from('users').insert(newUser);
+      if (error) {
+        throw new Error(`Failed to create user in Supabase: ${error.message}`);
       }
+      return newUser;
     }
 
     const store = this.getStore();
@@ -170,18 +197,23 @@ class DataProvider {
   }
 
   public async updateUser(id: string, updates: Partial<User>): Promise<User> {
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('users')
+        .update(updates)
+        .eq('id', id)
+        .select('*')
+        .single();
+      if (error) {
+        throw new Error(`Failed to update user in Supabase: ${error.message}`);
+      }
+      return data as User;
+    }
+
     const store = this.getStore();
     const updated = store.users.map((u) => (u.id === id ? { ...u, ...updates } : u));
     saveToStorage(STORAGE_KEYS.USERS, updated);
-
-    if (isSupabaseConfigured()) {
-      try {
-        const supabase = createClient();
-        await supabase.from('users').update(updates).eq('id', id);
-      } catch (err) {
-        console.warn('Supabase update failed:', err);
-      }
-    }
 
     const found = updated.find((u) => u.id === id);
     if (!found) throw new Error('User not found');
@@ -190,15 +222,8 @@ class DataProvider {
 
   // --- EQUIPMENT ---
   public async getEquipment(): Promise<Equipment[]> {
-    if (isSupabaseConfigured()) {
-      try {
-        const supabase = createClient();
-        const { data, error } = await supabase.from('equipment').select('*').order('name');
-        if (!error && data && data.length > 0) return data as Equipment[];
-      } catch (err) {
-        console.warn('Supabase equipment fetch failed:', err);
-      }
-    }
+    const remote = await this.fetchTable<Equipment>('equipment', { column: 'name', ascending: true });
+    if (remote && remote.length > 0) return remote;
     return this.getStore().equipment;
   }
 
@@ -209,18 +234,18 @@ class DataProvider {
 
   public async createEquipment(equipmentData: Omit<Equipment, 'id' | 'created_at'>): Promise<Equipment> {
     const newEq: Equipment = {
-      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `e-${Date.now()}`,
+      id: generateUuid(),
       ...equipmentData,
       created_at: new Date().toISOString(),
     };
 
     if (isSupabaseConfigured()) {
-      try {
-        const supabase = createClient();
-        await supabase.from('equipment').insert(newEq);
-      } catch (err) {
-        console.warn('Supabase insert failed:', err);
+      const supabase = createClient();
+      const { error } = await supabase.from('equipment').insert(newEq);
+      if (error) {
+        throw new Error(`Failed to save equipment: ${error.message}`);
       }
+      return newEq;
     }
 
     const store = this.getStore();
@@ -230,18 +255,23 @@ class DataProvider {
   }
 
   public async updateEquipment(id: string, updates: Partial<Equipment>): Promise<Equipment> {
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('equipment')
+        .update(updates)
+        .eq('id', id)
+        .select('*')
+        .single();
+      if (error) {
+        throw new Error(`Failed to update equipment: ${error.message}`);
+      }
+      return data as Equipment;
+    }
+
     const store = this.getStore();
     const updated = store.equipment.map((e) => (e.id === id ? { ...e, ...updates } : e));
     saveToStorage(STORAGE_KEYS.EQUIPMENT, updated);
-
-    if (isSupabaseConfigured()) {
-      try {
-        const supabase = createClient();
-        await supabase.from('equipment').update(updates).eq('id', id);
-      } catch (err) {
-        console.warn('Supabase update failed:', err);
-      }
-    }
 
     const found = updated.find((e) => e.id === id);
     if (!found) throw new Error('Equipment not found');
@@ -250,13 +280,22 @@ class DataProvider {
 
   // --- MAINTENANCE REQUESTS ---
   public async getMaintenanceRequests(): Promise<MaintenanceRequest[]> {
-    const store = this.getStore();
-    const users = await this.getUsers();
-    const equipment = await this.getEquipment();
-    const images = store.images;
-    const workOrders = store.workOrders;
+    const [remoteReqs, remoteImgs, remoteOrders] = isSupabaseConfigured()
+      ? await Promise.all([
+          this.fetchTable<MaintenanceRequest>('maintenance_requests', { column: 'created_at', ascending: false }),
+          this.fetchTable<RequestImage>('request_images', { column: 'uploaded_at', ascending: false }),
+          this.fetchTable<WorkOrder>('work_orders', { column: 'created_at', ascending: false }),
+        ])
+      : [null, null, null];
 
-    return store.requests.map((req) => ({
+    const [users, equipment] = await Promise.all([this.getUsers(), this.getEquipment()]);
+    const store = this.getStore();
+
+    const requests = remoteReqs !== null ? remoteReqs : store.requests;
+    const images = remoteImgs !== null ? remoteImgs : store.images;
+    const workOrders = remoteOrders !== null ? remoteOrders : store.workOrders;
+
+    return requests.map((req) => ({
       ...req,
       reporter: users.find((u) => u.id === req.reporter_id),
       equipment: equipment.find((e) => e.id === req.equipment_id),
@@ -274,16 +313,53 @@ class DataProvider {
     data: Omit<MaintenanceRequest, 'id' | 'status' | 'created_at'>,
     imagePath?: string
   ): Promise<MaintenanceRequest> {
+    const now = new Date().toISOString();
     const newReq: MaintenanceRequest = {
-      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}`,
+      id: generateUuid(),
       reporter_id: data.reporter_id,
       equipment_id: data.equipment_id,
       title: data.title,
       description: data.description,
       priority: data.priority,
       status: 'open',
-      created_at: new Date().toISOString(),
+      created_at: now,
     };
+
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { error: reqError } = await supabase.from('maintenance_requests').insert(newReq);
+      if (reqError) {
+        throw new Error(`Failed to submit request to Supabase: ${reqError.message}`);
+      }
+
+      if (imagePath) {
+        const { error: imgError } = await supabase.from('request_images').insert({
+          id: generateUuid(),
+          request_id: newReq.id,
+          work_order_id: null,
+          storage_path: imagePath,
+          uploaded_at: now,
+        });
+        if (imgError) {
+          console.warn('[FMMS Supabase] Failed saving image reference:', imgError.message);
+        }
+      }
+
+      const allUsers = await this.getUsers();
+      const supervisors = allUsers.filter((u) => u.role === 'supervisor' && u.is_active);
+      for (const sup of supervisors) {
+        await this.createNotification({
+          user_id: sup.id,
+          type: 'status_changed',
+          title: 'New Maintenance Request Submitted',
+          message: `New request: ${newReq.title} (${newReq.priority.toUpperCase()} priority).`,
+          related_work_order_id: null,
+          related_schedule_id: null,
+        });
+      }
+
+      return newReq;
+    }
 
     const store = this.getStore();
     const updatedRequests = [newReq, ...store.requests];
@@ -291,16 +367,15 @@ class DataProvider {
 
     if (imagePath) {
       const newImg: RequestImage = {
-        id: `img-${Date.now()}`,
+        id: generateUuid(),
         request_id: newReq.id,
         work_order_id: null,
         storage_path: imagePath,
-        uploaded_at: new Date().toISOString(),
+        uploaded_at: now,
       };
       saveToStorage(STORAGE_KEYS.IMAGES, [newImg, ...store.images]);
     }
 
-    // In-app notification to supervisors
     const supervisors = store.users.filter((u) => u.role === 'supervisor');
     for (const sup of supervisors) {
       await this.createNotification({
@@ -318,14 +393,23 @@ class DataProvider {
 
   // --- WORK ORDERS (Corrective) ---
   public async getWorkOrders(assignedToUserId?: string): Promise<WorkOrder[]> {
-    const store = this.getStore();
-    const users = await this.getUsers();
-    const equipment = await this.getEquipment();
-    const requests = store.requests;
-    const images = store.images;
-    const logs = store.statusLogs;
+    const [remoteOrders, remoteRequests, remoteImages, remoteLogs] = isSupabaseConfigured()
+      ? await Promise.all([
+          this.fetchTable<WorkOrder>('work_orders', { column: 'created_at', ascending: false }),
+          this.fetchTable<MaintenanceRequest>('maintenance_requests', { column: 'created_at', ascending: false }),
+          this.fetchTable<RequestImage>('request_images', { column: 'uploaded_at', ascending: false }),
+          this.fetchTable<WorkOrderStatusLog>('work_order_status_log', { column: 'changed_at', ascending: false }),
+        ])
+      : [null, null, null, null];
 
-    let orders = store.workOrders;
+    const [users, equipment] = await Promise.all([this.getUsers(), this.getEquipment()]);
+    const store = this.getStore();
+
+    let orders = remoteOrders !== null ? remoteOrders : store.workOrders;
+    const requests = remoteRequests !== null ? remoteRequests : store.requests;
+    const images = remoteImages !== null ? remoteImages : store.images;
+    const logs = remoteLogs !== null ? remoteLogs : store.statusLogs;
+
     if (assignedToUserId) {
       orders = orders.filter((wo) => wo.assigned_to === assignedToUserId);
     }
@@ -353,8 +437,9 @@ class DataProvider {
     data: Omit<WorkOrder, 'id' | 'type' | 'status' | 'completed_at' | 'created_at' | 'created_by'>,
     creatorId: string
   ): Promise<WorkOrder> {
+    const now = new Date().toISOString();
     const newWo: WorkOrder = {
-      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `wo-${Date.now()}`,
+      id: generateUuid(),
       request_id: data.request_id || null,
       equipment_id: data.equipment_id,
       assigned_to: data.assigned_to,
@@ -365,26 +450,58 @@ class DataProvider {
       status: 'pending',
       due_date: data.due_date,
       completed_at: null,
-      created_at: new Date().toISOString(),
+      created_at: now,
     };
 
-    const store = this.getStore();
-    const updated = [newWo, ...store.workOrders];
-    saveToStorage(STORAGE_KEYS.WORK_ORDERS, updated);
-
-    // Initial audit log
     const log: WorkOrderStatusLog = {
-      id: `log-${Date.now()}`,
+      id: generateUuid(),
       work_order_id: newWo.id,
       changed_by: creatorId,
       old_status: null,
       new_status: 'pending',
       note: 'Work order created and assigned.',
-      changed_at: new Date().toISOString(),
+      changed_at: now,
     };
+
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { error: woError } = await supabase.from('work_orders').insert(newWo);
+      if (woError) {
+        throw new Error(`Failed to create work order in Supabase: ${woError.message}`);
+      }
+
+      const { error: logError } = await supabase.from('work_order_status_log').insert(log);
+      if (logError) {
+        console.warn('[FMMS Supabase] Failed writing initial work order status log:', logError.message);
+      }
+
+      if (newWo.request_id) {
+        const { error: reqUpdateErr } = await supabase
+          .from('maintenance_requests')
+          .update({ status: 'in_progress' })
+          .eq('id', newWo.request_id);
+        if (reqUpdateErr) {
+          console.warn('[FMMS Supabase] Failed syncing request status:', reqUpdateErr.message);
+        }
+      }
+
+      await this.createNotification({
+        user_id: newWo.assigned_to,
+        type: 'work_order_assigned',
+        title: 'New Work Order Assigned',
+        message: `You have been assigned to Corrective Work Order: ${newWo.title}. Due date: ${new Date(newWo.due_date).toLocaleDateString()}.`,
+        related_work_order_id: newWo.id,
+        related_schedule_id: null,
+      });
+
+      return newWo;
+    }
+
+    const store = this.getStore();
+    const updated = [newWo, ...store.workOrders];
+    saveToStorage(STORAGE_KEYS.WORK_ORDERS, updated);
     saveToStorage(STORAGE_KEYS.STATUS_LOGS, [log, ...store.statusLogs]);
 
-    // Update related request status if linked
     if (newWo.request_id) {
       const updatedReqs = store.requests.map((r) =>
         r.id === newWo.request_id ? { ...r, status: 'in_progress' as const } : r
@@ -392,7 +509,6 @@ class DataProvider {
       saveToStorage(STORAGE_KEYS.REQUESTS, updatedReqs);
     }
 
-    // In-app notification to assigned engineer
     await this.createNotification({
       user_id: newWo.assigned_to,
       type: 'work_order_assigned',
@@ -413,13 +529,13 @@ class DataProvider {
     note?: string;
   }): Promise<WorkOrder> {
     const { workOrderId, newStatus, changedByUserId, note } = params;
-    const store = this.getStore();
-    const order = store.workOrders.find((wo) => wo.id === workOrderId);
+    const order = await this.getWorkOrderById(workOrderId);
     if (!order) throw new Error('Work order not found');
 
+    const now = new Date().toISOString();
     const oldStatus = order.status;
     const isCompleted = newStatus === 'completed';
-    const completedAt = isCompleted ? new Date().toISOString() : null;
+    const completedAt = isCompleted ? now : null;
 
     const updatedOrder: WorkOrder = {
       ...order,
@@ -427,37 +543,108 @@ class DataProvider {
       completed_at: completedAt,
     };
 
-    // Update work orders array
-    const updatedOrders = store.workOrders.map((wo) => (wo.id === workOrderId ? updatedOrder : wo));
-    saveToStorage(STORAGE_KEYS.WORK_ORDERS, updatedOrders);
-
-    // 1. Mandatory audit log creation
     const log: WorkOrderStatusLog = {
-      id: `log-${Date.now()}`,
+      id: generateUuid(),
       work_order_id: workOrderId,
       changed_by: changedByUserId,
       old_status: oldStatus,
       new_status: newStatus,
       note: note || `Status transition: ${oldStatus} -> ${newStatus}`,
-      changed_at: new Date().toISOString(),
+      changed_at: now,
     };
-    const updatedLogs = [log, ...store.statusLogs];
-    saveToStorage(STORAGE_KEYS.STATUS_LOGS, updatedLogs);
 
-    // 2. If status is completed: generate equipment maintenance_history
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { error: woError } = await supabase
+        .from('work_orders')
+        .update({ status: newStatus, completed_at: completedAt })
+        .eq('id', workOrderId);
+
+      if (woError) {
+        throw new Error(`Failed updating work order status: ${woError.message}`);
+      }
+
+      const { error: logError } = await supabase.from('work_order_status_log').insert(log);
+      if (logError) {
+        console.warn('[FMMS Supabase] Failed writing audit log:', logError.message);
+      }
+
+      if (isCompleted) {
+        const { error: histErr } = await supabase.from('maintenance_history').insert({
+          id: generateUuid(),
+          equipment_id: order.equipment_id,
+          work_order_id: order.id,
+          preventive_schedule_id: null,
+          performed_by: changedByUserId,
+          notes: `Corrective Maintenance Completed: ${order.title}. ${note || ''}`,
+          performed_at: now,
+        });
+        if (histErr) {
+          console.warn('[FMMS Supabase] Failed writing maintenance history:', histErr.message);
+        }
+
+        if (order.request_id) {
+          const { error: reqErr } = await supabase
+            .from('maintenance_requests')
+            .update({ status: 'resolved' })
+            .eq('id', order.request_id);
+          if (reqErr) {
+            console.warn('[FMMS Supabase] Linked request status sync skipped by policy:', reqErr.message);
+          }
+        }
+
+        const allUsers = await this.getUsers();
+        const supervisors = allUsers.filter((u) => u.role === 'supervisor' && u.is_active);
+        for (const sup of supervisors) {
+          await this.createNotification({
+            user_id: sup.id,
+            type: 'after_maintenance',
+            title: 'Work Order Completed',
+            message: `Work Order "${order.title}" has been marked as Completed.`,
+            related_work_order_id: order.id,
+            related_schedule_id: null,
+          });
+        }
+
+        await this.createNotification({
+          user_id: order.assigned_to,
+          type: 'after_maintenance',
+          title: 'Work Order Marked Completed',
+          message: `Work Order "${order.title}" successfully closed.`,
+          related_work_order_id: order.id,
+          related_schedule_id: null,
+        });
+      } else {
+        await this.createNotification({
+          user_id: order.assigned_to,
+          type: 'status_changed',
+          title: 'Work Order Status Updated',
+          message: `Work Order "${order.title}" status changed to ${newStatus.toUpperCase()}.${note ? ` Note: ${note}` : ''}`,
+          related_work_order_id: order.id,
+          related_schedule_id: null,
+        });
+      }
+
+      return updatedOrder;
+    }
+
+    const store = this.getStore();
+    const updatedOrders = store.workOrders.map((wo) => (wo.id === workOrderId ? updatedOrder : wo));
+    saveToStorage(STORAGE_KEYS.WORK_ORDERS, updatedOrders);
+    saveToStorage(STORAGE_KEYS.STATUS_LOGS, [log, ...store.statusLogs]);
+
     if (isCompleted) {
       const historyEntry: MaintenanceHistory = {
-        id: `hist-${Date.now()}`,
+        id: generateUuid(),
         equipment_id: order.equipment_id,
         work_order_id: order.id,
         preventive_schedule_id: null,
         performed_by: changedByUserId,
         notes: `Corrective Maintenance Completed: ${order.title}. ${note || ''}`,
-        performed_at: new Date().toISOString(),
+        performed_at: now,
       };
       saveToStorage(STORAGE_KEYS.HISTORY, [historyEntry, ...store.history]);
 
-      // If linked request, mark it resolved
       if (order.request_id) {
         const updatedReqs = store.requests.map((r) =>
           r.id === order.request_id ? { ...r, status: 'resolved' as const } : r
@@ -465,7 +652,6 @@ class DataProvider {
         saveToStorage(STORAGE_KEYS.REQUESTS, updatedReqs);
       }
 
-      // Notify Supervisor that work was completed
       const supervisors = store.users.filter((u) => u.role === 'supervisor');
       for (const sup of supervisors) {
         await this.createNotification({
@@ -478,7 +664,6 @@ class DataProvider {
         });
       }
 
-      // Also notify assigned engineer (confirmation)
       await this.createNotification({
         user_id: order.assigned_to,
         type: 'after_maintenance',
@@ -488,7 +673,6 @@ class DataProvider {
         related_schedule_id: null,
       });
     } else {
-      // Notify assigned engineer / supervisor on status change
       await this.createNotification({
         user_id: order.assigned_to,
         type: 'status_changed',
@@ -504,11 +688,14 @@ class DataProvider {
 
   // --- PREVENTIVE SCHEDULES ---
   public async getPreventiveSchedules(assignedToUserId?: string): Promise<PreventiveSchedule[]> {
-    const store = this.getStore();
-    const users = await this.getUsers();
-    const equipment = await this.getEquipment();
+    const remoteSchedules = isSupabaseConfigured()
+      ? await this.fetchTable<PreventiveSchedule>('preventive_schedules', { column: 'next_due_date', ascending: true })
+      : null;
 
-    let list = store.preventive;
+    const [users, equipment] = await Promise.all([this.getUsers(), this.getEquipment()]);
+    const store = this.getStore();
+
+    let list = remoteSchedules !== null ? remoteSchedules : store.preventive;
     if (assignedToUserId) {
       list = list.filter((ps) => ps.assigned_to === assignedToUserId);
     }
@@ -530,16 +717,34 @@ class DataProvider {
     data: Omit<PreventiveSchedule, 'id' | 'created_at'>
   ): Promise<PreventiveSchedule> {
     const newPs: PreventiveSchedule = {
-      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `ps-${Date.now()}`,
+      id: generateUuid(),
       ...data,
       created_at: new Date().toISOString(),
     };
+
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { error } = await supabase.from('preventive_schedules').insert(newPs);
+      if (error) {
+        throw new Error(`Failed to create preventive schedule: ${error.message}`);
+      }
+
+      await this.createNotification({
+        user_id: newPs.assigned_to,
+        type: 'before_maintenance',
+        title: 'New Preventive Schedule Created',
+        message: `You are assigned to PM Schedule "${newPs.title}" (${newPs.frequency.toUpperCase()}). Due: ${newPs.next_due_date}`,
+        related_work_order_id: null,
+        related_schedule_id: newPs.id,
+      });
+
+      return newPs;
+    }
 
     const store = this.getStore();
     const updated = [newPs, ...store.preventive];
     saveToStorage(STORAGE_KEYS.PREVENTIVE, updated);
 
-    // Notify assigned engineer
     await this.createNotification({
       user_id: newPs.assigned_to,
       type: 'before_maintenance',
@@ -557,28 +762,66 @@ class DataProvider {
     updates: Partial<PreventiveSchedule>,
     performerUserId?: string
   ): Promise<PreventiveSchedule> {
-    const store = this.getStore();
-    const existing = store.preventive.find((ps) => ps.id === id);
+    const existing = await this.getPreventiveScheduleById(id);
     if (!existing) throw new Error('Preventive schedule not found');
 
     const updatedPs = { ...existing, ...updates };
+    const now = new Date().toISOString();
+
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { error } = await supabase.from('preventive_schedules').update(updates).eq('id', id);
+      if (error) {
+        throw new Error(`Failed to update preventive schedule: ${error.message}`);
+      }
+
+      if (updates.status === 'completed' && existing.status !== 'completed') {
+        const { error: histErr } = await supabase.from('maintenance_history').insert({
+          id: generateUuid(),
+          equipment_id: existing.equipment_id,
+          work_order_id: null,
+          preventive_schedule_id: existing.id,
+          performed_by: performerUserId || existing.assigned_to,
+          notes: `Preventive Maintenance Completed: ${existing.title} (${existing.frequency.toUpperCase()}).`,
+          performed_at: now,
+        });
+        if (histErr) {
+          console.warn('[FMMS Supabase] Failed writing PM history:', histErr.message);
+        }
+
+        const allUsers = await this.getUsers();
+        const supervisors = allUsers.filter((u) => u.role === 'supervisor' && u.is_active);
+        for (const sup of supervisors) {
+          await this.createNotification({
+            user_id: sup.id,
+            type: 'after_maintenance',
+            title: 'Preventive Schedule Completed',
+            message: `Preventive schedule "${existing.title}" completed.`,
+            related_work_order_id: null,
+            related_schedule_id: existing.id,
+          });
+        }
+      }
+
+      return updatedPs;
+    }
+
+    const store = this.getStore();
     const updatedList = store.preventive.map((ps) => (ps.id === id ? updatedPs : ps));
     saveToStorage(STORAGE_KEYS.PREVENTIVE, updatedList);
 
-    // If marked completed, generate maintenance history entry!
     if (updates.status === 'completed' && existing.status !== 'completed') {
       const historyEntry: MaintenanceHistory = {
-        id: `hist-${Date.now()}`,
+        id: generateUuid(),
         equipment_id: existing.equipment_id,
         work_order_id: null,
         preventive_schedule_id: existing.id,
         performed_by: performerUserId || existing.assigned_to,
         notes: `Preventive Maintenance Completed: ${existing.title} (${existing.frequency.toUpperCase()}).`,
-        performed_at: new Date().toISOString(),
+        performed_at: now,
       };
       saveToStorage(STORAGE_KEYS.HISTORY, [historyEntry, ...store.history]);
 
-      // Notify Supervisor
       const supervisors = store.users.filter((u) => u.role === 'supervisor');
       for (const sup of supervisors) {
         await this.createNotification({
@@ -597,13 +840,21 @@ class DataProvider {
 
   // --- MAINTENANCE HISTORY ---
   public async getMaintenanceHistory(equipmentId?: string): Promise<MaintenanceHistory[]> {
-    const store = this.getStore();
-    const users = await this.getUsers();
-    const equipment = await this.getEquipment();
-    const workOrders = store.workOrders;
-    const preventive = store.preventive;
+    const [remoteHistory, remoteOrders, remotePreventive] = isSupabaseConfigured()
+      ? await Promise.all([
+          this.fetchTable<MaintenanceHistory>('maintenance_history', { column: 'performed_at', ascending: false }),
+          this.fetchTable<WorkOrder>('work_orders', { column: 'created_at', ascending: false }),
+          this.fetchTable<PreventiveSchedule>('preventive_schedules', { column: 'next_due_date', ascending: true }),
+        ])
+      : [null, null, null];
 
-    let list = store.history;
+    const [users, equipment] = await Promise.all([this.getUsers(), this.getEquipment()]);
+    const store = this.getStore();
+
+    let list = remoteHistory !== null ? remoteHistory : store.history;
+    const workOrders = remoteOrders !== null ? remoteOrders : store.workOrders;
+    const preventive = remotePreventive !== null ? remotePreventive : store.preventive;
+
     if (equipmentId) {
       list = list.filter((h) => h.equipment_id === equipmentId);
     }
@@ -621,8 +872,11 @@ class DataProvider {
 
   // --- NOTIFICATIONS ---
   public async getNotifications(userId?: string): Promise<Notification[]> {
-    const store = this.getStore();
-    let list = store.notifications;
+    const remoteNotifs = isSupabaseConfigured()
+      ? await this.fetchTable<Notification>('notifications', { column: 'created_at', ascending: false })
+      : null;
+
+    let list = remoteNotifs !== null ? remoteNotifs : this.getStore().notifications;
     if (userId) {
       list = list.filter((n) => n.user_id === userId);
     }
@@ -630,12 +884,33 @@ class DataProvider {
   }
 
   public async markNotificationAsRead(id: string): Promise<void> {
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { error } = await supabase.from('notifications').update({ is_read: true }).eq('id', id);
+      if (error) {
+        console.warn('[FMMS Supabase] Failed marking notification read:', error.message);
+      }
+      return;
+    }
+
     const store = this.getStore();
     const updated = store.notifications.map((n) => (n.id === id ? { ...n, is_read: true } : n));
     saveToStorage(STORAGE_KEYS.NOTIFICATIONS, updated);
   }
 
   public async markAllNotificationsAsRead(userId: string): Promise<void> {
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from('notifications')
+        .update({ is_read: true })
+        .eq('user_id', userId);
+      if (error) {
+        console.warn('[FMMS Supabase] Failed marking notifications read:', error.message);
+      }
+      return;
+    }
+
     const store = this.getStore();
     const updated = store.notifications.map((n) => (n.user_id === userId ? { ...n, is_read: true } : n));
     saveToStorage(STORAGE_KEYS.NOTIFICATIONS, updated);
@@ -645,11 +920,21 @@ class DataProvider {
     data: Omit<Notification, 'id' | 'is_read' | 'created_at'>
   ): Promise<Notification> {
     const newNotif: Notification = {
-      id: `n-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      id: generateUuid(),
       ...data,
       is_read: false,
       created_at: new Date().toISOString(),
     };
+
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { error } = await supabase.from('notifications').insert(newNotif);
+      if (error) {
+        console.warn('[FMMS Supabase] Notification insert skipped:', error.message);
+      }
+      return newNotif;
+    }
+
     const store = this.getStore();
     const updated = [newNotif, ...store.notifications];
     saveToStorage(STORAGE_KEYS.NOTIFICATIONS, updated);
@@ -658,11 +943,12 @@ class DataProvider {
 
   // --- DASHBOARD METRICS ---
   public async getDashboardMetrics(): Promise<DashboardMetrics> {
-    const equipment = await this.getEquipment();
-    const store = this.getStore();
-    const workOrders = store.workOrders;
-    const preventive = store.preventive;
-    const requests = store.requests;
+    const [equipment, workOrders, preventive, requests] = await Promise.all([
+      this.getEquipment(),
+      this.getWorkOrders(),
+      this.getPreventiveSchedules(),
+      this.getMaintenanceRequests(),
+    ]);
 
     const conditionMap: Record<EquipmentCondition, number> = {
       good: 0,

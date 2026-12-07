@@ -29,16 +29,31 @@ export default function MaintenanceRequestsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     async function loadData() {
       const [reqs, eq] = await Promise.all([
         dataProvider.getMaintenanceRequests(),
         dataProvider.getEquipment(),
       ]);
+      if (!active) return;
       setRequests(reqs);
       setEquipmentList(eq);
       setLoading(false);
     }
     loadData();
+
+    const handleRefresh = () => {
+      if (document.visibilityState === 'visible') {
+        loadData();
+      }
+    };
+    window.addEventListener('focus', loadData);
+    document.addEventListener('visibilitychange', handleRefresh);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', loadData);
+      document.removeEventListener('visibilitychange', handleRefresh);
+    };
   }, []);
 
   const totalRequests = requests.length;
