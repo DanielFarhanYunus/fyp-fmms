@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
+import { FormModal } from '@/components/modals/form-modal';
 
 export default function UserManagementPage() {
   const { user: currentUser } = useAuth();
@@ -300,146 +301,143 @@ export default function UserManagementPage() {
       </div>
 
       {/* USER PROVISION / EDIT MODAL */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#111827] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
-              {editingUser ? 'Update Staff Member' : 'Provision New Staff Member'}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Configure name, email, and strictly enforce the supervisor or engineer role.
-            </p>
-
-            {error && (
-              <div className="mb-4 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs rounded-lg p-3">
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSaveUser} className="space-y-4">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Full Name *
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Ahmad Razif bin Yunus"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                  className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Work Email *
-                </label>
-                <input
-                  type="email"
-                  placeholder="name@amkor.my"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  {editingUser ? 'Reset Password (Optional)' : 'Initial Password * (Min 8 chars)'}
-                </label>
-                <input
-                  type="password"
-                  placeholder={editingUser ? 'Leave blank to keep existing password' : 'Minimum 8 characters'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required={!editingUser}
-                  minLength={password || !editingUser ? 8 : undefined}
-                  autoComplete="new-password"
-                  className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  System Role * (Exactly 2 Roles)
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <label
-                    className={`p-3 rounded-lg border text-xs font-bold cursor-pointer transition flex flex-col items-center gap-1 ${
-                      role === 'supervisor'
-                        ? 'bg-purple-50 dark:bg-purple-500/15 border-purple-500 text-purple-900 dark:text-purple-200'
-                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="role"
-                      value="supervisor"
-                      checked={role === 'supervisor'}
-                      onChange={() => setRole('supervisor')}
-                      className="sr-only"
-                    />
-                    <Shield className="w-4 h-4 text-purple-600 dark:text-purple-400" aria-hidden="true" />
-                    <span>Supervisor (Admin)</span>
-                  </label>
-
-                  <label
-                    className={`p-3 rounded-lg border text-xs font-bold cursor-pointer transition flex flex-col items-center gap-1 ${
-                      role === 'engineer'
-                        ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200'
-                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="role"
-                      value="engineer"
-                      checked={role === 'engineer'}
-                      onChange={() => setRole('engineer')}
-                      className="sr-only"
-                    />
-                    <Wrench className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                    <span>Engineer (Staff)</span>
-                  </label>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="activeCheck"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  className="rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500"
-                />
-                <label htmlFor="activeCheck" className="text-xs text-slate-700 dark:text-slate-300 font-medium cursor-pointer">
-                  Account is active and authorized to log in
-                </label>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  disabled={submitting}
-                  className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition disabled:opacity-50"
-                >
-                  {submitting ? 'Saving...' : editingUser ? 'Update Account' : 'Provision User'}
-                </button>
-              </div>
-            </form>
+      <FormModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        disableClose={submitting}
+        maxWidth="md"
+        title={editingUser ? 'Update Staff Member' : 'Provision New Staff Member'}
+        subtitle="Configure name, email, and strictly enforce the supervisor or engineer role."
+        icon={<UsersIcon className="w-4 h-4" aria-hidden="true" />}
+      >
+        {error && (
+          <div className="mb-4 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs rounded-lg p-3">
+            {error}
           </div>
-        </div>
-      )}
+        )}
+
+        <form onSubmit={handleSaveUser} className="space-y-4">
+          <div>
+            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              Full Name *
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Ahmad Razif bin Yunus"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              Work Email *
+            </label>
+            <input
+              type="email"
+              placeholder="name@amkor.my"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              {editingUser ? 'Reset Password (Optional)' : 'Initial Password * (Min 8 chars)'}
+            </label>
+            <input
+              type="password"
+              placeholder={editingUser ? 'Leave blank to keep existing password' : 'Minimum 8 characters'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required={!editingUser}
+              minLength={password || !editingUser ? 8 : undefined}
+              autoComplete="new-password"
+              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              System Role * (Exactly 2 Roles)
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label
+                className={`p-3 rounded-lg border text-xs font-bold cursor-pointer transition flex flex-col items-center gap-1 ${
+                  role === 'supervisor'
+                    ? 'bg-purple-50 dark:bg-purple-500/15 border-purple-500 text-purple-900 dark:text-purple-200'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value="supervisor"
+                  checked={role === 'supervisor'}
+                  onChange={() => setRole('supervisor')}
+                  className="sr-only"
+                />
+                <Shield className="w-4 h-4 text-purple-600 dark:text-purple-400" aria-hidden="true" />
+                <span>Supervisor (Admin)</span>
+              </label>
+
+              <label
+                className={`p-3 rounded-lg border text-xs font-bold cursor-pointer transition flex flex-col items-center gap-1 ${
+                  role === 'engineer'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value="engineer"
+                  checked={role === 'engineer'}
+                  onChange={() => setRole('engineer')}
+                  className="sr-only"
+                />
+                <Wrench className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span>Engineer (Staff)</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 pt-1">
+            <input
+              type="checkbox"
+              id="activeCheck"
+              checked={isActive}
+              onChange={(e) => setIsActive(e.target.checked)}
+              className="rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500"
+            />
+            <label htmlFor="activeCheck" className="text-xs text-slate-700 dark:text-slate-300 font-medium cursor-pointer">
+              Account is active and authorized to log in
+            </label>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              disabled={submitting}
+              className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition disabled:opacity-50"
+            >
+              {submitting ? 'Saving...' : editingUser ? 'Update Account' : 'Provision User'}
+            </button>
+          </div>
+        </form>
+      </FormModal>
     </Shell>
   );
 }

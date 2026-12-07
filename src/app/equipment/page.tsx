@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
 import { useSearchParams } from 'next/navigation';
+import { CreateEquipmentModal } from '@/components/modals/equipment-modal';
 
 function EquipmentContent() {
   const searchParams = useSearchParams();
@@ -31,13 +32,15 @@ function EquipmentContent() {
   const [conditionFilter, setConditionFilter] = useState<string>(initialCondition);
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  const loadData = async () => {
+    const eq = await dataProvider.getEquipment();
+    setEquipmentList(eq);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    async function loadData() {
-      const eq = await dataProvider.getEquipment();
-      setEquipmentList(eq);
-      setLoading(false);
-    }
     loadData();
   }, []);
 
@@ -69,13 +72,14 @@ function EquipmentContent() {
         subtitle="Primary production & cleanroom equipment inventory at AMKOR Telok Panglima Garang"
         actions={
           isSupervisor ? (
-            <Link
-              href="/equipment/new"
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
             >
               <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
               Add Equipment
-            </Link>
+            </button>
           ) : undefined
         }
       />
@@ -295,6 +299,12 @@ function EquipmentContent() {
           )}
         </div>
       </div>
+
+      <CreateEquipmentModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onCreated={loadData}
+      />
     </Shell>
   );
 }

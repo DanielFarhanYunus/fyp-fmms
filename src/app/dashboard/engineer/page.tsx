@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
 import { EngineerAnalyticsSection } from '@/components/dashboard/engineer-analytics-section';
+import { SubmitRequestModal } from '@/components/modals/request-modal';
 
 export default function EngineerDashboardPage() {
   const { user } = useAuth();
@@ -28,21 +29,23 @@ export default function EngineerDashboardPage() {
   const [mySchedules, setMySchedules] = useState<PreventiveSchedule[]>([]);
   const [myNotifications, setMyNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showRequestModal, setShowRequestModal] = useState(false);
+
+  const loadData = async () => {
+    if (!user) return;
+    const [wo, ps, notifs] = await Promise.all([
+      dataProvider.getWorkOrders(user.id),
+      dataProvider.getPreventiveSchedules(user.id),
+      dataProvider.getNotifications(user.id),
+    ]);
+
+    setMyWorkOrders(wo);
+    setMySchedules(ps);
+    setMyNotifications(notifs.slice(0, 5));
+    setLoading(false);
+  };
 
   useEffect(() => {
-    async function loadData() {
-      if (!user) return;
-      const [wo, ps, notifs] = await Promise.all([
-        dataProvider.getWorkOrders(user.id),
-        dataProvider.getPreventiveSchedules(user.id),
-        dataProvider.getNotifications(user.id),
-      ]);
-
-      setMyWorkOrders(wo);
-      setMySchedules(ps);
-      setMyNotifications(notifs.slice(0, 5));
-      setLoading(false);
-    }
     loadData();
   }, [user]);
 
@@ -57,13 +60,14 @@ export default function EngineerDashboardPage() {
         title="Engineer Maintenance Workspace"
         subtitle={`Active Assigned Operations for ${user?.full_name || 'Engineer'}`}
         actions={
-          <Link
-            href="/requests/new"
+          <button
+            type="button"
+            onClick={() => setShowRequestModal(true)}
             className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
           >
             <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
             Submit Incident Report
-          </Link>
+          </button>
         }
       />
 
@@ -308,6 +312,12 @@ export default function EngineerDashboardPage() {
           </div>
         </div>
       </div>
+
+      <SubmitRequestModal
+        open={showRequestModal}
+        onClose={() => setShowRequestModal(false)}
+        onCreated={loadData}
+      />
     </Shell>
   );
 }

@@ -18,6 +18,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
+import { SubmitRequestModal } from '@/components/modals/request-modal';
 
 export default function MaintenanceRequestsPage() {
   const [requests, setRequests] = useState<MaintenanceRequest[]>([]);
@@ -27,6 +28,17 @@ export default function MaintenanceRequestsPage() {
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [equipmentFilter, setEquipmentFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+
+  const reloadData = async () => {
+    const [reqs, eq] = await Promise.all([
+      dataProvider.getMaintenanceRequests(),
+      dataProvider.getEquipment(),
+    ]);
+    setRequests(reqs);
+    setEquipmentList(eq);
+    setLoading(false);
+  };
 
   useEffect(() => {
     let active = true;
@@ -83,13 +95,14 @@ export default function MaintenanceRequestsPage() {
         title="Maintenance Requests (Incident Reports)"
         subtitle="Submit and track semiconductor equipment breakdowns and corrective assistance requests"
         actions={
-          <Link
-            href="/requests/new"
+          <button
+            type="button"
+            onClick={() => setShowSubmitModal(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
           >
             <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
             Submit Request
-          </Link>
+          </button>
         }
       />
 
@@ -314,6 +327,12 @@ export default function MaintenanceRequestsPage() {
           </div>
         </div>
       </div>
+
+      <SubmitRequestModal
+        open={showSubmitModal}
+        onClose={() => setShowSubmitModal(false)}
+        onCreated={reloadData}
+      />
     </Shell>
   );
 }

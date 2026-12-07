@@ -19,31 +19,35 @@ import {
 } from 'lucide-react';
 import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
 import { SupervisorAnalyticsSection } from '@/components/dashboard/supervisor-analytics-section';
+import { CreateWorkOrderModal } from '@/components/modals/work-order-modal';
 
 export default function SupervisorDashboardPage() {
   const [recentWorkOrders, setRecentWorkOrders] = useState<WorkOrder[]>([]);
   const [upcomingPreventive, setUpcomingPreventive] = useState<PreventiveSchedule[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showCreateWoModal, setShowCreateWoModal] = useState(false);
+  const [analyticsRefreshKey, setAnalyticsRefreshKey] = useState(0);
+
+  const loadData = async () => {
+    const [wo, ps, notifs] = await Promise.all([
+      dataProvider.getWorkOrders(),
+      dataProvider.getPreventiveSchedules(),
+      dataProvider.getNotifications(),
+    ]);
+
+    setRecentWorkOrders(wo.slice(0, 5));
+    setUpcomingPreventive(
+      ps
+        .filter((p) => p.status !== 'completed')
+        .sort((a, b) => new Date(a.next_due_date).getTime() - new Date(b.next_due_date).getTime())
+        .slice(0, 5)
+    );
+    setNotifications(notifs.slice(0, 5));
+    setLoading(false);
+  };
 
   useEffect(() => {
-    async function loadData() {
-      const [wo, ps, notifs] = await Promise.all([
-        dataProvider.getWorkOrders(),
-        dataProvider.getPreventiveSchedules(),
-        dataProvider.getNotifications(),
-      ]);
-
-      setRecentWorkOrders(wo.slice(0, 5));
-      setUpcomingPreventive(
-        ps
-          .filter((p) => p.status !== 'completed')
-          .sort((a, b) => new Date(a.next_due_date).getTime() - new Date(b.next_due_date).getTime())
-          .slice(0, 5)
-      );
-      setNotifications(notifs.slice(0, 5));
-      setLoading(false);
-    }
     loadData();
   }, []);
 
@@ -61,13 +65,14 @@ export default function SupervisorDashboardPage() {
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               Generate Reports
             </Link>
-            <Link
-              href="/work-orders/new"
+            <button
+              type="button"
+              onClick={() => setShowCreateWoModal(true)}
               className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
             >
               <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
               New Work Order
-            </Link>
+            </button>
           </div>
         }
       />
@@ -94,7 +99,7 @@ export default function SupervisorDashboardPage() {
         </div>
 
         {/* SECTION 2.6.2 & 2.6.4: Interactive Data Visualization & Recharts Section */}
-        <SupervisorAnalyticsSection />
+        <SupervisorAnalyticsSection key={analyticsRefreshKey} />
 
         {/* TWO-COLUMN DETAIL TABLES: Latest Work Orders & Upcoming Preventive */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -228,6 +233,15 @@ export default function SupervisorDashboardPage() {
           </div>
         </div>
       </div>
+
+      <CreateWorkOrderModal
+        open={showCreateWoModal}
+        onClose={() => setShowCreateWoModal(false)}
+        onCreated={async () => {
+          await loadData();
+          setAnalyticsRefreshKey((k) => k + 1);
+        }}
+      />
     </Shell>
   );
 }

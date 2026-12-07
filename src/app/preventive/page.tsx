@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
 import { useSearchParams } from 'next/navigation';
+import { CreatePreventiveModal } from '@/components/modals/preventive-modal';
 
 function PreventiveScheduleContent() {
   const searchParams = useSearchParams();
@@ -35,6 +36,7 @@ function PreventiveScheduleContent() {
   const [frequencyFilter, setFrequencyFilter] = useState<string>('all');
   const [equipmentFilter, setEquipmentFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   const loadData = async () => {
     const [ps, eq] = await Promise.all([
@@ -90,13 +92,14 @@ function PreventiveScheduleContent() {
         subtitle="Dedicated calendar routine management for semiconductor equipment reliability"
         actions={
           isSupervisor ? (
-            <Link
-              href="/preventive/new"
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
             >
               <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
               New PM Schedule
-            </Link>
+            </button>
           ) : undefined
         }
       />
@@ -353,6 +356,12 @@ function PreventiveScheduleContent() {
           </div>
         </div>
       </div>
+
+      <CreatePreventiveModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onCreated={loadData}
+      />
     </Shell>
   );
 }

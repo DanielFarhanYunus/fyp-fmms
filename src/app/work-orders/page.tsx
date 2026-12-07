@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
 import { useSearchParams } from 'next/navigation';
+import { CreateWorkOrderModal } from '@/components/modals/work-order-modal';
 
 function WorkOrdersContent() {
   const searchParams = useSearchParams();
@@ -36,6 +37,19 @@ function WorkOrdersContent() {
   const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
   const [onlyMine, setOnlyMine] = useState<boolean>(!isSupervisor);
   const [loading, setLoading] = useState(true);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  const reloadData = async () => {
+    const [orders, eq, users] = await Promise.all([
+      dataProvider.getWorkOrders(),
+      dataProvider.getEquipment(),
+      dataProvider.getUsers(),
+    ]);
+    setWorkOrders(orders);
+    setEquipmentList(eq);
+    setEngineers(users.filter((u) => u.role === 'engineer'));
+    setLoading(false);
+  };
 
   useEffect(() => {
     let active = true;
@@ -98,13 +112,14 @@ function WorkOrdersContent() {
         subtitle="Manage and track unscheduled repairs, corrective actions, and equipment recovery"
         actions={
           isSupervisor ? (
-            <Link
-              href="/work-orders/new"
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
             >
               <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
               Create Work Order
-            </Link>
+            </button>
           ) : undefined
         }
       />
@@ -352,6 +367,12 @@ function WorkOrdersContent() {
           </div>
         </div>
       </div>
+
+      <CreateWorkOrderModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onCreated={reloadData}
+      />
     </Shell>
   );
 }

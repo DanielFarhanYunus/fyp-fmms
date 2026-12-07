@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { formatDateTime, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
 import { RequestImagesGallery } from '@/components/requests/request-images-gallery';
+import { CreateWorkOrderModal } from '@/components/modals/work-order-modal';
 
 export default function MaintenanceRequestDetailPage() {
   const params = useParams();
@@ -24,14 +25,16 @@ export default function MaintenanceRequestDetailPage() {
   const id = params?.id as string;
   const [request, setRequest] = useState<MaintenanceRequest | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showWorkOrderModal, setShowWorkOrderModal] = useState(false);
+
+  const loadReq = async () => {
+    if (!id) return;
+    const r = await dataProvider.getMaintenanceRequestById(id);
+    if (r) setRequest(r);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    async function loadReq() {
-      if (!id) return;
-      const r = await dataProvider.getMaintenanceRequestById(id);
-      if (r) setRequest(r);
-      setLoading(false);
-    }
     loadReq();
   }, [id]);
 
@@ -69,13 +72,14 @@ export default function MaintenanceRequestDetailPage() {
             </Link>
 
             {isSupervisor && !request.work_order && request.status !== 'resolved' && (
-              <Link
-                href={`/work-orders/new?requestId=${request.id}&equipmentId=${request.equipment_id}`}
+              <button
+                type="button"
+                onClick={() => setShowWorkOrderModal(true)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg hover:bg-emerald-800 transition shadow-xs"
               >
-                <PlusCircle className="w-3.5 h-3.5" />
+                <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 Generate Work Order
-              </Link>
+              </button>
             )}
           </div>
         }
@@ -176,6 +180,15 @@ export default function MaintenanceRequestDetailPage() {
           </div>
         </div>
       </div>
+
+      <CreateWorkOrderModal
+        open={showWorkOrderModal}
+        onClose={() => setShowWorkOrderModal(false)}
+        initialRequestId={request.id}
+        initialEquipmentId={request.equipment_id}
+        initialTitle={request.title}
+        onCreated={loadReq}
+      />
     </Shell>
   );
 }
