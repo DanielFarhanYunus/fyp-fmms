@@ -1,18 +1,24 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { User, UserRole } from '@/types';
-import { INITIAL_USERS } from './mock-data';
-import { dataProvider } from './data-provider';
-import { useRouter, usePathname } from 'next/navigation';
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { resolveUserProfile } from '@/lib/supabase/profile';
+import { useRouter } from 'next/navigation';
+
+export interface LoginResult {
+  ok: boolean;
+  error?: string;
+  role?: UserRole;
+}
 
 interface AuthContextType {
   user: User | null;
   role: UserRole | null;
   isLoading: boolean;
-  login: (email: string, password?: string) => Promise<boolean>;
-  logout: () => void;
-  quickLogin: (role: UserRole, index?: number) => void;
+  isConfigured: boolean;
+  login: (email: string, password: string) => Promise<LoginResult>;
+  logout: () => Promise<void>;
   isSupervisor: boolean;
   isEngineer: boolean;
 }
@@ -21,91 +27,178 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   role: null,
   isLoading: true,
-  login: async () => false,
-  logout: () => {},
-  quickLogin: () => {},
+  isConfigured: false,
+  login: async () => ({ ok: false, error: 'AuthProvider not initialized.' }),
+  logout: async () => {},
   isSupervisor: false,
   isEngineer: false,
 });
 
-const AUTH_USER_KEY = 'amkor_fmms_active_user';
+function mapSupabaseAuthError(message: string): string {
+  const lower = message.toLowerCase();
+  if (lower.includes('invalid login credentials')) {
+    return 'E-mel atau kata laluan tidak sah. Sila semak semula kelayakan anda.';
+  }
+  if (lower.includes('email not confirmed')) {
+    return 'E-mel akaun belum disahkan. Sila sahkan e-mel atau hubungi Facility Supervisor.';
+  }
+  if (lower.includes('too many requests')) {
+    return 'Terlalu banyak percubaan log masuk. Sila tunggu sebentar dan cuba lagi.';
+  }
+  return message;
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const isConfigured = useMemo(() => isSupabaseConfigured(), []);
+  const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
-  const pathname = usePathname();
+
+  const syncAuthenticatedUser = useCallback(async () => {
+    if (!isConfigured) {
+      setUser(null);
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const {
+        data: { user: authUser },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !authUser) {
+        setUser(null);
+        return;
+      }
+
+      const profile = await resolveUserProfile(supabase, authUser);
+      if (!profile || !profile.is_active) {
+        await supabase.auth.signOut();
+        setUser(null);
+        return;
+      }
+
+      setUser(profile);
+    } catch {
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isConfigured, supabase]);
 
   useEffect(() => {
-    // Check saved session
-    const saved = localStorage.getItem(AUTH_USER_KEY);
-    if (saved) {
-      try {
-        let parsed = JSON.parse(saved) as User;
-        if (parsed.full_name?.includes('[DEMO]') || parsed.email?.includes('@amkor-demo.my')) {
-          parsed = {
-            ...parsed,
-            full_name: parsed.full_name.replace(/\[DEMO\]\s*/g, ''),
-            email: parsed.email.replace('@amkor-demo.my', '@amkor.my'),
-          };
-          localStorage.setItem(AUTH_USER_KEY, JSON.stringify(parsed));
-        }
-        setUser(parsed);
-      } catch {
-        // Fallback to supervisor default
-        setUser(INITIAL_USERS[0]);
-      }
-    } else {
-      // Default initial login: Supervisor
-      setUser(INITIAL_USERS[0]);
-      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(INITIAL_USERS[0]));
+    // Clear legacy client-only demo storage if present
+    try {
+      localStorage.removeItem('amkor_fmms_active_user');
+    } catch {
+      // Ignore storage access errors
     }
-    setIsLoading(false);
-  }, []);
 
-  const login = async (email: string): Promise<boolean> => {
-    setIsLoading(true);
-    const users = await dataProvider.getUsers();
-    const cleanEmail = email.trim().toLowerCase();
-    const found = users.find((u) => u.email.toLowerCase() === cleanEmail && u.is_active);
-
-    if (found) {
-      setUser(found);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(found));
-        const dest = found.role === 'supervisor' ? '/dashboard/supervisor' : '/dashboard/engineer';
-        window.location.href = dest;
-      }
+    if (!isConfigured) {
+      setUser(null);
       setIsLoading(false);
-      return true;
+      return;
     }
-    setIsLoading(false);
-    return false;
-  };
 
-  const quickLogin = (targetRole: UserRole, index = 0) => {
-    const candidates = INITIAL_USERS.filter((u) => u.role === targetRole);
-    const chosen = candidates[index] || candidates[0];
-    if (chosen) {
-      setUser(chosen);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(chosen));
-        const dest = chosen.role === 'supervisor' ? '/dashboard/supervisor' : '/dashboard/engineer';
-        window.location.href = dest;
+    void syncAuthenticatedUser();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session?.user) {
+        setUser(null);
+        setIsLoading(false);
+        return;
       }
+
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        void (async () => {
+          const profile = await resolveUserProfile(supabase, session.user);
+          if (!profile || !profile.is_active) {
+            await supabase.auth.signOut();
+            setUser(null);
+          } else {
+            setUser(profile);
+          }
+          setIsLoading(false);
+        })();
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [isConfigured, supabase, syncAuthenticatedUser]);
+
+  const login = async (email: string, password: string): Promise<LoginResult> => {
+    if (!isConfigured) {
+      return {
+        ok: false,
+        error:
+          'Supabase Auth belum dikonfigurasi. Sila tetapkan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY dalam .env.local atau Vercel.',
+      };
     }
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      return {
+        ok: false,
+        error: 'Sila masukkan e-mel kerja dan kata laluan.',
+      };
+    }
+
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password,
+    });
+
+    if (signInError || !data.user) {
+      return {
+        ok: false,
+        error: signInError ? mapSupabaseAuthError(signInError.message) : 'Log masuk gagal.',
+      };
+    }
+
+    const profile = await resolveUserProfile(supabase, data.user);
+    if (!profile) {
+      await supabase.auth.signOut();
+      return {
+        ok: false,
+        error:
+          'Akaun Auth berjaya disahkan, tetapi profil staf tiada dalam jadual users. Hubungi Supervisor.',
+      };
+    }
+
+    if (!profile.is_active) {
+      await supabase.auth.signOut();
+      return {
+        ok: false,
+        error: 'Akaun anda telah dinyahaktifkan. Sila hubungi Facility Supervisor.',
+      };
+    }
+
+    setUser(profile);
+    router.refresh();
+    return { ok: true, role: profile.role };
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      localStorage.removeItem('amkor_fmms_active_user');
+    } catch {
+      // Ignore storage access errors
+    }
+
+    if (isConfigured) {
+      await supabase.auth.signOut();
+    }
+
     setUser(null);
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(AUTH_USER_KEY);
-      window.location.href = '/login';
-    }
+    router.push('/login');
+    router.refresh();
   };
-
-  const isSupervisor = user?.role === 'supervisor';
-  const isEngineer = user?.role === 'engineer';
 
   return (
     <AuthContext.Provider
@@ -113,11 +206,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         role: user?.role || null,
         isLoading,
+        isConfigured,
         login,
         logout,
-        quickLogin,
-        isSupervisor,
-        isEngineer,
+        isSupervisor: user?.role === 'supervisor',
+        isEngineer: user?.role === 'engineer',
       }}
     >
       {children}

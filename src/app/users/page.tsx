@@ -31,6 +31,7 @@ export default function UserManagementPage() {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('engineer');
   const [isActive, setIsActive] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -50,6 +51,7 @@ export default function UserManagementPage() {
     setEditingUser(null);
     setFullName('');
     setEmail('');
+    setPassword('');
     setRole('engineer');
     setIsActive(true);
     setError(null);
@@ -60,6 +62,7 @@ export default function UserManagementPage() {
     setEditingUser(u);
     setFullName(u.full_name.replace('[DEMO] ', ''));
     setEmail(u.email);
+    setPassword('');
     setRole(u.role);
     setIsActive(u.is_active);
     setError(null);
@@ -73,8 +76,21 @@ export default function UserManagementPage() {
     }
     const newStatus = !u.is_active;
     if (confirm(`Are you sure you want to ${newStatus ? 'activate' : 'deactivate'} ${u.full_name}?`)) {
-      await dataProvider.updateUser(u.id, { is_active: newStatus });
-      await loadUsers();
+      try {
+        const res = await fetch('/api/admin/users', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: u.id, is_active: newStatus }),
+        });
+        const data = (await res.json()) as { error?: string };
+        if (!res.ok) {
+          alert(data.error || 'Failed to update account status.');
+          return;
+        }
+        await loadUsers();
+      } catch {
+        alert('Network error while updating account status.');
+      }
     }
   };
 
@@ -87,27 +103,39 @@ export default function UserManagementPage() {
       return;
     }
 
+    if (!editingUser && password.length < 8) {
+      setError('Initial password must be at least 8 characters.');
+      return;
+    }
+
+    if (editingUser && password && password.length < 8) {
+      setError('New password must be at least 8 characters.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      if (editingUser) {
-        await dataProvider.updateUser(editingUser.id, {
+      const res = await fetch('/api/admin/users', {
+        method: editingUser ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...(editingUser ? { id: editingUser.id } : {}),
           full_name: fullName.trim(),
           email: email.trim().toLowerCase(),
+          ...(password ? { password } : {}),
           role,
           is_active: isActive,
-        });
-      } else {
-        await dataProvider.createUser({
-          full_name: fullName.trim(),
-          email: email.trim().toLowerCase(),
-          role,
-          is_active: isActive,
-        });
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setError(data.error || 'Failed to save user');
+        return;
       }
       setModalOpen(false);
       await loadUsers();
-    } catch (err: any) {
-      setError(err?.message || 'Failed to save user');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to save user');
     } finally {
       setSubmitting(false);
     }
@@ -313,6 +341,22 @@ export default function UserManagementPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  {editingUser ? 'Reset Password (Optional)' : 'Initial Password * (Min 8 chars)'}
+                </label>
+                <input
+                  type="password"
+                  placeholder={editingUser ? 'Leave blank to keep existing password' : 'Minimum 8 characters'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required={!editingUser}
+                  minLength={password || !editingUser ? 8 : undefined}
+                  autoComplete="new-password"
                   className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
                 />
               </div>
