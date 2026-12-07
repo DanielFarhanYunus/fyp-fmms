@@ -2,16 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  Legend,
-} from 'recharts';
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
 import { StatusSlice } from '@/types';
-import { Wrench, ArrowUpRight, AlertCircle } from 'lucide-react';
+import { ChartCard, ChartTooltipBox, useTactileChartTheme } from './chart-card';
 
 interface Props {
   data: StatusSlice[];
@@ -21,129 +14,97 @@ interface Props {
 export function ChartWorkOrdersStatus({ data, total }: Props) {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+  const { tickColor } = useTactileChartTheme();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   if (!mounted) {
-    return (
-      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">
-        <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <div className="surface-raised tactile-card h-[340px] animate-pulse bg-[var(--ink-2)]" />;
   }
 
-  const hasData = data && data.length > 0 && total > 0;
+  const hasData = Boolean(data && data.length > 0 && total > 0);
 
-  const handleClick = (entry: any) => {
-    if (entry && entry.status) {
+  const handleClick = (entry: { status?: string }) => {
+    if (entry?.status) {
       router.push(`/work-orders?status=${entry.status}`);
     }
   };
 
-  const CustomTooltip = ({ active, payload }: any) => {
+  const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ payload: StatusSlice }> }) => {
     if (active && payload && payload.length) {
-      const item = payload[0].payload as StatusSlice;
+      const item = payload[0].payload;
       return (
-        <div className="bg-slate-900 text-white px-3 py-2 rounded-lg shadow-xl border border-slate-700 text-xs">
+        <ChartTooltipBox>
           <div className="flex items-center gap-2">
-            <span
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: item.color }}
-            />
-            <span className="font-bold">{item.name}</span>
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
+            <span className="text-[var(--ink-12)]">{item.name}</span>
           </div>
-          <div className="mt-1 flex items-baseline justify-between gap-3 font-mono text-[11px] text-slate-300">
-            <span>Orders: <strong>{item.count}</strong></span>
-            <span>({item.percentage}%)</span>
+          <div className="mt-1 flex items-center justify-between gap-4 text-[var(--text-meta)] text-[var(--ink-11)] tabular-nums">
+            <span>{item.count} orders</span>
+            <span>{item.percentage}%</span>
           </div>
-          <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-0.5">
-            Click to filter work orders <ArrowUpRight className="w-3 h-3" />
-          </p>
-        </div>
+        </ChartTooltipBox>
       );
     }
     return null;
   };
 
   return (
-    <div className="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
-      <div>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/30">
-              <Wrench className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-                Work Orders by Status
-              </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Proposal 2.6.4: Green (Completed) / Yellow (In Progress) / Red (Pending)
-              </p>
-            </div>
-          </div>
-          <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full font-mono">
-            {total} Total
-          </span>
-        </div>
-      </div>
-
-      <div className="h-[250px] w-full mt-2 relative flex items-center justify-center">
-        {!hasData ? (
-          <div className="flex flex-col items-center justify-center text-slate-400 text-xs">
-            <AlertCircle className="w-6 h-6 text-slate-300 dark:text-slate-600 mb-1" aria-hidden="true" />
-            <span>No data yet for selected filters</span>
-          </div>
-        ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Tooltip content={<CustomTooltip />} />
-              <Pie
-                data={data}
-                cx="50%"
-                cy="50%"
-                innerRadius={55}
-                outerRadius={85}
-                paddingAngle={4}
-                dataKey="count"
-                stroke="none"
-                cursor="pointer"
-                onClick={handleClick}
-              >
-                {data.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={entry.color}
-                    className="hover:opacity-80 transition cursor-pointer"
-                  />
-                ))}
-              </Pie>
-              <Legend
-                verticalAlign="bottom"
-                height={36}
-                formatter={(value, entry: any) => (
-                  <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-                    {value} ({entry?.payload?.count || 0})
-                  </span>
-                )}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-        )}
-      </div>
-
-      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-        <span className="italic">Interactive: click any segment to filter list</span>
+    <ChartCard
+      title="Work orders by status"
+      description="Breakdown across completed, active, and pending corrective tasks."
+      badge={
+        <span className="tactile-badge bg-[var(--ink-3)] text-[var(--ink-11)] !shadow-none tabular-nums">
+          {total} total
+        </span>
+      }
+      hasData={hasData}
+      footerHint="Click a segment to filter orders"
+      footerAction={
         <button
           type="button"
           onClick={() => router.push('/work-orders')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5"
+          className="text-[var(--text-body)] text-[var(--ink-11)] hover:text-[var(--ink-12)]"
         >
-          View all &rarr;
+          View all
         </button>
-      </div>
-    </div>
+      }
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Tooltip content={<CustomTooltip />} />
+          <Pie
+            data={data}
+            cx="50%"
+            cy="48%"
+            innerRadius={56}
+            outerRadius={84}
+            paddingAngle={3}
+            dataKey="count"
+            stroke="none"
+            cursor="pointer"
+            onClick={(_, index) => handleClick(data[index] ?? {})}
+          >
+            {data.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={entry.color} className="hover:opacity-85 transition-opacity" />
+            ))}
+          </Pie>
+          <Legend
+            verticalAlign="bottom"
+            height={32}
+            formatter={(value, entry) => {
+              const payloadItem = (entry as unknown as { payload?: StatusSlice })?.payload;
+              return (
+                <span style={{ color: tickColor }} className="text-[12px] tabular-nums">
+                  {value} ({payloadItem?.count ?? 0})
+                </span>
+              );
+            }}
+          />
+        </PieChart>
+      </ResponsiveContainer>
+    </ChartCard>
   );
 }

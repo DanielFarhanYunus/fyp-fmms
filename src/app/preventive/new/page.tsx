@@ -8,7 +8,7 @@ import { dataProvider } from '@/lib/data-provider';
 import { Equipment, User, ScheduleFrequency } from '@/types';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { CalendarClock, ArrowLeft, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 
 export default function NewPreventiveSchedulePage() {
   const { user, isSupervisor } = useAuth();
@@ -40,7 +40,6 @@ export default function NewPreventiveSchedulePage() {
       if (eq.length > 0) setEquipmentId(eq[0].id);
       if (engs.length > 0) setAssignedTo(engs[0].id);
 
-      // Default next due date: 7 days from now
       const d = new Date();
       d.setDate(d.getDate() + 7);
       setNextDueDate(d.toISOString().split('T')[0]);
@@ -53,12 +52,12 @@ export default function NewPreventiveSchedulePage() {
     setError(null);
 
     if (!user || !isSupervisor) {
-      setError('Access Denied: Only Supervisors are authorized to manage Preventive Schedules.');
+      setError('Only active Supervisors can manage preventive schedules.');
       return;
     }
 
     if (!equipmentId || !assignedTo || !title.trim() || !nextDueDate) {
-      setError('Please fill in all mandatory fields.');
+      setError('Please fill in all required fields.');
       return;
     }
 
@@ -76,8 +75,8 @@ export default function NewPreventiveSchedulePage() {
       });
 
       router.push('/preventive');
-    } catch (err: any) {
-      setError(err?.message || 'Failed to create preventive schedule');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to create preventive schedule');
       setSubmitting(false);
     }
   };
@@ -85,112 +84,114 @@ export default function NewPreventiveSchedulePage() {
   return (
     <Shell requiredRole="supervisor">
       <Header
-        title="Create Preventive Schedule"
-        subtitle="Schedule recurring semiconductor equipment servicing routines"
+        title="New Preventive Schedule"
+        subtitle="Set up a calendar-driven preventive routine for semiconductor equipment."
         actions={
-          <Link
-            href="/preventive"
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            Back to Schedules
+          <Link href="/preventive" className="tactile-btn-secondary">
+            <ArrowLeft className="w-4 h-4 text-[var(--ink-9)]" strokeWidth={1.6} aria-hidden="true" />
+            <span>Back to schedules</span>
           </Link>
         }
       />
 
-      <div className="p-4 sm:p-6 max-w-3xl">
-        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-6">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">Preventive Maintenance (PM) Routine Setup</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Establishes scheduled proactive maintenance checks to reduce cleanroom equipment downtime.
+      <div className="w-full max-w-[620px] mx-auto px-5 sm:px-6 pt-6 pb-16">
+        <div className="surface-raised tactile-card space-y-6">
+          <div>
+            <h2 className="text-[var(--text-title)] leading-[var(--leading-title)] text-[var(--ink-12)] font-medium">
+              Routine configuration
+            </h2>
+            <p className="text-[var(--text-body)] leading-[var(--leading-body)] text-[var(--ink-11)] mt-0.5">
+              Establishes scheduled proactive checks to keep cleanroom machinery compliant.
             </p>
           </div>
 
           {error && (
-            <div className="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs rounded-lg p-3 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{error}</span>
+            <div
+              role="alert"
+              className="rounded-[var(--radius-control)] bg-[var(--red-3)] text-[var(--red-11)] ring-[0.5px] ring-[var(--red-6)] p-3 text-[var(--text-body)]"
+            >
+              {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Equipment */}
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Semiconductor Machine / Equipment *
+              <label htmlFor="pm-eq" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
+                Semiconductor equipment
               </label>
               <select
+                id="pm-eq"
                 value={equipmentId}
                 onChange={(e) => setEquipmentId(e.target.value)}
                 required
-                className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="tactile-well"
               >
                 {equipmentList.map((eq) => (
                   <option key={eq.id} value={eq.id}>
-                    {eq.name} — {eq.equipment_type} ({eq.location})
+                    {eq.name} · {eq.equipment_type} ({eq.location})
                   </option>
                 ))}
               </select>
             </div>
 
-            {/* Title */}
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Preventive Routine Title *
+              <label htmlFor="pm-title" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
+                Routine title
               </label>
               <input
+                id="pm-title"
                 type="text"
-                placeholder="e.g. Monthly High-Temp Oven Exhaust Damper & HEPA Filter Velocity Test"
+                placeholder="Monthly oven exhaust damper and HEPA velocity test"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="tactile-well"
               />
             </div>
 
-            {/* Frequency & Next Due Date */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Routine Frequency *
+                <label htmlFor="pm-freq" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
+                  Frequency
                 </label>
                 <select
+                  id="pm-freq"
                   value={frequency}
                   onChange={(e) => setFrequency(e.target.value as ScheduleFrequency)}
-                  className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                  className="tactile-well"
                 >
-                  <option value="weekly">Weekly Routine</option>
-                  <option value="monthly">Monthly Routine</option>
-                  <option value="quarterly">Quarterly Routine</option>
-                  <option value="yearly">Yearly Overhaul</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="yearly">Yearly</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Next Due Date *
+                <label htmlFor="pm-due" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
+                  Next due date
                 </label>
                 <input
+                  id="pm-due"
                   type="date"
                   value={nextDueDate}
                   onChange={(e) => setNextDueDate(e.target.value)}
                   required
-                  className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                  className="tactile-well"
                 />
               </div>
             </div>
 
-            {/* Assignee */}
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Assigned Responsible Engineer *
+              <label htmlFor="pm-assignee" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
+                Assigned engineer
               </label>
               <select
+                id="pm-assignee"
                 value={assignedTo}
                 onChange={(e) => setAssignedTo(e.target.value)}
                 required
-                className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="tactile-well"
               >
                 {engineers.map((eng) => (
                   <option key={eng.id} value={eng.id}>
@@ -200,33 +201,34 @@ export default function NewPreventiveSchedulePage() {
               </select>
             </div>
 
-            {/* Description */}
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Servicing Procedure Checklist &amp; Notes
+              <label htmlFor="pm-notes" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
+                Servicing checklist <span className="text-[var(--ink-10)]">(optional)</span>
               </label>
               <textarea
+                id="pm-notes"
                 rows={4}
-                placeholder="Calibration tolerances, sensor cleaning protocols, lubricant specifications (cleanroom rated), filter replacement steps..."
+                placeholder="Calibration tolerances, sensor cleaning steps, and filter checks…"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"
+                className="tactile-textarea"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-              <Link
-                href="/preventive"
-                className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
-              >
+            <div className="pt-4 relative flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+              <div className="absolute inset-x-0 top-0 h-[0.5px] bg-[var(--line)]" aria-hidden="true" />
+              <Link href="/preventive" className="tactile-btn-secondary w-full sm:w-auto">
                 Cancel
               </Link>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition disabled:opacity-50"
-              >
-                {submitting ? 'Creating Schedule...' : 'Save PM Schedule'}
+              <button type="submit" disabled={submitting} className="tactile-btn-primary w-full sm:w-auto">
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2} aria-hidden="true" />
+                    <span>Saving…</span>
+                  </>
+                ) : (
+                  <span>Save schedule</span>
+                )}
               </button>
             </div>
           </form>

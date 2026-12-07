@@ -3,7 +3,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useRouter, usePathname } from 'next/navigation';
-import { DemoBanner } from './demo-banner';
 import { Sidebar } from './sidebar';
 
 interface MobileSidebarContextType {
@@ -52,11 +51,11 @@ export function Shell({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-[#0F172A]">
+      <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--ground)]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
-            Loading AMKOR FMMS...
+          <div className="w-6 h-6 border-2 border-[var(--ink-10)] border-t-[var(--ink-12)] rounded-full animate-spin" />
+          <p className="text-[var(--text-body)] text-[var(--ink-11)] font-medium">
+            Loading AMKOR FMMS…
           </p>
         </div>
       </div>
@@ -75,18 +74,20 @@ export function Shell({
         close: () => setMobileOpen(false),
       }}
     >
-      <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-[#0F172A] text-slate-900 dark:text-slate-50 antialiased font-sans">
-        <DemoBanner />
-        <div className="flex-1 flex overflow-hidden relative">
-          {mobileOpen && (
-            <div
-              className="fixed inset-0 bg-slate-950/70 z-40 lg:hidden backdrop-blur-xs"
-              onClick={() => setMobileOpen(false)}
-              aria-hidden="true"
-            />
-          )}
-          <Sidebar />
-          <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <div className="min-h-[100dvh] lg:h-[100dvh] flex bg-[var(--ground)] text-[var(--ink-12)] antialiased font-sans overflow-hidden">
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 bg-[var(--backdrop)] z-40 lg:hidden backdrop-blur-[2px] transition-opacity duration-[var(--dur-swap)] ease-[var(--ease-out)]"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        <Sidebar />
+
+        {/* Main Workspace Panel floats 8px off the top, right and bottom edges on desktop */}
+        <div className="flex-1 flex flex-col min-w-0 surface-panel bg-[var(--panel)] lg:my-2 lg:mr-2 lg:rounded-[var(--radius-container)] lg:shadow-[var(--shadow-panel)] overflow-hidden">
+          <main className="flex-1 flex flex-col min-w-0 overflow-y-auto overscroll-none">
             {children}
           </main>
         </div>

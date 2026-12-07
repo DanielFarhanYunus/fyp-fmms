@@ -4,21 +4,12 @@ import React, { useEffect, useState } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { dataProvider } from '@/lib/data-provider';
-import {
-  WorkOrder,
-  PreventiveSchedule,
-  Notification,
-} from '@/types';
+import { WorkOrder, PreventiveSchedule, Notification } from '@/types';
 import Link from 'next/link';
-import {
-  Wrench,
-  CalendarClock,
-  FileSpreadsheet,
-  PlusCircle,
-  Layers,
-} from 'lucide-react';
-import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
+import { FileSpreadsheet, PlusCircle, Wrench, CalendarClock, Bell } from 'lucide-react';
+import { formatDate, formatStatusLabel, getStatusTone } from '@/lib/utils';
 import { SupervisorAnalyticsSection } from '@/components/dashboard/supervisor-analytics-section';
+import { EmptyState, StatusDot } from '@/components/ui/tactile';
 
 export default function SupervisorDashboardPage() {
   const [recentWorkOrders, setRecentWorkOrders] = useState<WorkOrder[]>([]);
@@ -51,182 +42,170 @@ export default function SupervisorDashboardPage() {
     <Shell requiredRole="supervisor">
       <Header
         title="Supervisor Operations Dashboard"
-        subtitle="AMKOR Semiconductor Facilities — Global Corrective & Preventive Overview"
+        subtitle="Global corrective work orders, preventive maintenance schedules, and equipment health."
         actions={
-          <div className="flex items-center gap-2">
-            <Link
-              href="/reports"
-              className="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              Generate Reports
+          <>
+            <Link href="/reports" className="tactile-btn-secondary">
+              <FileSpreadsheet className="w-4 h-4 text-[var(--ink-9)]" strokeWidth={1.6} aria-hidden="true" />
+              <span>Export reports</span>
             </Link>
-            <Link
-              href="/work-orders/new"
-              className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
-            >
-              <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              New Work Order
+            <Link href="/work-orders/new" className="tactile-btn-primary">
+              <PlusCircle className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
+              <span>New work order</span>
             </Link>
-          </div>
+          </>
         }
       />
 
-      <div className="p-4 sm:p-6 space-y-6">
-        {/* Core Rule Notice */}
-        <div className="bg-emerald-950/95 dark:bg-gradient-to-r dark:from-emerald-950/80 dark:to-[#111827] text-emerald-100 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs border border-emerald-800/70">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-emerald-400">
-              <Layers className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white tracking-wide">
-                Unified Maintenance Governance (PRD v1.3)
-              </h3>
-              <p className="text-xs text-emerald-200/80 mt-0.5">
-                Monitoring <strong>Corrective Work Orders</strong> (triggered by machine incident reports) alongside separate <strong>Preventive Schedules</strong> (calendar-driven).
-              </p>
-            </div>
-          </div>
-          <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
-            FACTORY CLEANROOM
-          </span>
-        </div>
-
-        {/* SECTION 2.6.2 & 2.6.4: Interactive Data Visualization & Recharts Section */}
+      <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-6 pt-6 pb-16 space-y-8">
         <SupervisorAnalyticsSection />
 
-        {/* TWO-COLUMN DETAIL TABLES: Latest Work Orders & Upcoming Preventive */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Latest Work Orders (Corrective) */}
-          <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
-            <div className="p-4 bg-slate-50/70 dark:bg-[#0B1120]/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Wrench className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
-                  Latest Corrective Work Orders
-                </h3>
-              </div>
+          {/* Recent Work Orders (max 5 rows, header outside/flush cleanly) */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[var(--text-title)] leading-[var(--leading-title)] text-[var(--ink-12)] font-medium">
+                Latest corrective work orders
+              </h2>
               <Link
                 href="/work-orders"
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                className="text-[var(--text-body)] text-[var(--ink-11)] hover:text-[var(--ink-12)]"
               >
-                View all &rarr;
+                View all
               </Link>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {recentWorkOrders.map((wo) => (
-                <Link
-                  key={wo.id}
-                  href={`/work-orders/${wo.id}`}
-                  className="p-4 block hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 line-clamp-1">
-                      {wo.title}
-                    </h4>
-                    <span
-                      className={`text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded border flex-shrink-0 ${getStatusBadgeClass(
-                        wo.status
-                      )}`}
-                    >
-                      {formatStatusLabel(wo.status)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    <span className="font-medium text-slate-700 dark:text-slate-300">
-                      {wo.equipment?.name || 'Semiconductor Unit'}
-                    </span>
-                    <span>Assignee: {wo.assignee?.full_name || 'Unassigned'}</span>
-                  </div>
-                  <div className="text-[10px] font-mono text-slate-400 mt-1">
-                    Due: {formatDate(wo.due_date)}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
+            {loading ? (
+              <div className="tactile-table-shell surface-raised h-[240px] animate-pulse bg-[var(--ink-2)]" />
+            ) : recentWorkOrders.length === 0 ? (
+              <EmptyState
+                icon={<Wrench className="w-[18px] h-[18px]" strokeWidth={1.6} />}
+                title="No corrective work orders yet"
+                description="Create a work order from an incident report to assign repairs."
+              />
+            ) : (
+              <div className="tactile-table-shell surface-raised divide-y-[0.5px] divide-[var(--line)]">
+                {recentWorkOrders.map((wo) => (
+                  <Link
+                    key={wo.id}
+                    href={`/work-orders/${wo.id}`}
+                    className="px-4 py-3 block transition-colors duration-[var(--dur-hover)] hover:bg-[var(--root-ink-2)] dark:hover:bg-[var(--ink-3)]"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[var(--text-body)] text-[var(--ink-12)] font-medium truncate">
+                        {wo.title}
+                      </span>
+                      <StatusDot
+                        tone={getStatusTone(wo.status)}
+                        label={formatStatusLabel(wo.status)}
+                        className="text-[var(--text-meta)] flex-shrink-0"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3 mt-1 text-[var(--text-meta)] text-[var(--ink-10)] tabular-nums">
+                      <span className="truncate">
+                        {wo.equipment?.name || 'Equipment'} · {wo.assignee?.full_name || 'Unassigned'}
+                      </span>
+                      <span className="flex-shrink-0">Due {formatDate(wo.due_date)}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
 
           {/* Upcoming Preventive Schedules */}
-          <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
-            <div className="p-4 bg-slate-50/70 dark:bg-[#0B1120]/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <CalendarClock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
-                  Next Scheduled Preventive Maintenance
-                </h3>
-              </div>
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[var(--text-title)] leading-[var(--leading-title)] text-[var(--ink-12)] font-medium">
+                Upcoming preventive schedules
+              </h2>
               <Link
                 href="/preventive"
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                className="text-[var(--text-body)] text-[var(--ink-11)] hover:text-[var(--ink-12)]"
               >
-                View schedule &rarr;
+                View schedule
               </Link>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {upcomingPreventive.map((ps) => (
-                <Link
-                  key={ps.id}
-                  href={`/preventive`}
-                  className="p-4 block hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 line-clamp-1">
-                      {ps.title}
-                    </h4>
-                    <span
-                      className={`text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded border flex-shrink-0 ${getStatusBadgeClass(
-                        ps.status
-                      )}`}
-                    >
-                      {formatStatusLabel(ps.status)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    <span className="font-medium text-slate-700 dark:text-slate-300">
-                      {ps.equipment?.name || 'Machine'} &bull;{' '}
-                      <span className="uppercase font-mono text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">
-                        {ps.frequency}
+            {loading ? (
+              <div className="tactile-table-shell surface-raised h-[240px] animate-pulse bg-[var(--ink-2)]" />
+            ) : upcomingPreventive.length === 0 ? (
+              <EmptyState
+                icon={<CalendarClock className="w-[18px] h-[18px]" strokeWidth={1.6} />}
+                title="No upcoming preventive schedules"
+                description="All calendar routines are completed or none are scheduled yet."
+              />
+            ) : (
+              <div className="tactile-table-shell surface-raised divide-y-[0.5px] divide-[var(--line)]">
+                {upcomingPreventive.map((ps) => (
+                  <Link
+                    key={ps.id}
+                    href="/preventive"
+                    className="px-4 py-3 block transition-colors duration-[var(--dur-hover)] hover:bg-[var(--root-ink-2)] dark:hover:bg-[var(--ink-3)]"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[var(--text-body)] text-[var(--ink-12)] font-medium truncate">
+                        {ps.title}
                       </span>
-                    </span>
-                    <span className="font-mono">Due: {formatDate(ps.next_due_date)}</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
+                      <StatusDot
+                        tone={getStatusTone(ps.status)}
+                        label={formatStatusLabel(ps.status)}
+                        className="text-[var(--text-meta)] flex-shrink-0"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3 mt-1 text-[var(--text-meta)] text-[var(--ink-10)] tabular-nums">
+                      <span className="truncate capitalize">
+                        {ps.equipment?.name || 'Machine'} · {ps.frequency}
+                      </span>
+                      <span className="flex-shrink-0">Due {formatDate(ps.next_due_date)}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
 
-        {/* LATEST NOTIFICATIONS SNIPPET */}
-        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
-              Recent In-App Supervisor Broadcasts
-            </h3>
+        {/* Recent Notifications */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[var(--text-title)] leading-[var(--leading-title)] text-[var(--ink-12)] font-medium">
+              Recent alerts
+            </h2>
             <Link
               href="/notifications"
-              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+              className="text-[var(--text-body)] text-[var(--ink-11)] hover:text-[var(--ink-12)]"
             >
-              All Notifications &rarr;
+              All notifications
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {notifications.slice(0, 3).map((n) => (
-              <div
-                key={n.id}
-                className="p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#1E293B]/60 text-xs"
-              >
-                <div className="font-bold text-slate-900 dark:text-slate-100 line-clamp-1">{n.title}</div>
-                <p className="text-slate-600 dark:text-slate-300 text-[11px] mt-1 line-clamp-2">{n.message}</p>
-                <div className="text-[10px] text-slate-400 mt-2 font-mono">
-                  {formatDate(n.created_at)}
+
+          {notifications.length === 0 ? (
+            <EmptyState
+              icon={<Bell className="w-[18px] h-[18px]" strokeWidth={1.6} />}
+              title="No notifications yet"
+              description="Work order assignments and preventive reminders will appear here."
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {notifications.slice(0, 3).map((n) => (
+                <div key={n.id} className="surface-raised tactile-card !p-4 flex flex-col justify-between gap-2">
+                  <div>
+                    <div className="text-[var(--text-body)] text-[var(--ink-12)] font-medium truncate">
+                      {n.title}
+                    </div>
+                    <p className="text-[var(--text-body)] text-[var(--ink-11)] mt-1 line-clamp-2">
+                      {n.message}
+                    </p>
+                  </div>
+                  <div className="text-[var(--text-meta)] text-[var(--ink-10)] tabular-nums">
+                    {formatDate(n.created_at)}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </Shell>
   );

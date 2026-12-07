@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { dataProvider } from '@/lib/data-provider';
 import { Notification } from '@/types';
-import { Bell, CheckCheck, Clock, ExternalLink } from 'lucide-react';
+import { Bell, CheckCheck } from 'lucide-react';
 import Link from 'next/link';
 import { formatDateTime } from '@/lib/utils';
 
@@ -25,6 +25,15 @@ export function NotificationMenu() {
     return () => clearInterval(interval);
   }, [user]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isOpen]);
+
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   const handleMarkAsRead = async (id: string, e: React.MouseEvent) => {
@@ -44,14 +53,17 @@ export function NotificationMenu() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="In-app Notifications"
+        aria-label="In-app notifications"
         aria-expanded={isOpen}
-        className="relative p-2.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/70 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition"
-        title="In-app Notifications"
+        title="Notifications"
+        className="tactile-pill relative !px-2.5 touch-target"
       >
-        <Bell className="w-4 h-4" aria-hidden="true" />
+        <Bell className="w-3.5 h-3.5 text-[var(--ink-11)]" strokeWidth={1.8} aria-hidden="true" />
+        <span className="hidden sm:inline text-[var(--text-body)]">Inbox</span>
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-600 font-mono text-[10px] font-bold text-white shadow-sm">
+          <span
+            className="min-w-[18px] h-[18px] px-1 rounded-full text-[11px] leading-[18px] font-medium tabular-nums inline-flex items-center justify-center bg-[var(--red-9)] text-[var(--red-contrast)]"
+          >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -62,13 +74,16 @@ export function NotificationMenu() {
           <div
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
+            aria-hidden="true"
           />
-          <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white dark:bg-[#111827] shadow-2xl border border-slate-200 dark:border-slate-700 z-50 overflow-hidden">
-            <div className="px-4 py-3 bg-slate-50 dark:bg-[#0B1120] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div className="surface-overlay absolute right-0 mt-1.5 w-80 sm:w-[360px] rounded-[var(--radius-container)] bg-[var(--overlay)] shadow-[var(--shadow-menu)] z-[100] overflow-hidden">
+            <div className="px-4 py-3 flex items-center justify-between relative">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-800 dark:text-slate-100 text-sm">Notifications</span>
+                <span className="text-[var(--text-body)] font-medium text-[var(--ink-12)]">
+                  Notifications
+                </span>
                 {unreadCount > 0 && (
-                  <span className="bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold">
+                  <span className="text-[var(--text-meta)] text-[var(--ink-10)] tabular-nums">
                     {unreadCount} unread
                   </span>
                 )}
@@ -77,82 +92,87 @@ export function NotificationMenu() {
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  className="text-xs text-emerald-700 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1"
+                  className="text-[var(--text-meta)] text-[var(--ink-11)] hover:text-[var(--ink-12)] inline-flex items-center gap-1 transition-colors duration-[var(--dur-hover)]"
                 >
-                  <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  <CheckCheck className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
                   Mark all read
                 </button>
               )}
+              <div className="absolute inset-x-0 bottom-0 h-[0.5px] bg-[var(--line)]" aria-hidden="true" />
             </div>
 
-            <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="max-h-96 overflow-y-auto divide-y-[0.5px] divide-[var(--line)]">
               {notifications.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                <div className="py-10 px-4 text-center text-[var(--text-body)] text-[var(--ink-10)]">
                   No notifications recorded yet.
                 </div>
               ) : (
                 notifications.slice(0, 8).map((n) => (
                   <div
                     key={n.id}
-                    className={`p-3.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
-                      !n.is_read ? 'bg-emerald-50/40 dark:bg-emerald-950/25 border-l-4 border-emerald-500' : ''
+                    className={`px-4 py-3 transition-colors duration-[var(--dur-hover)] hover:bg-[var(--root-ink-2)] dark:hover:bg-[var(--ink-3)] ${
+                      !n.is_read ? 'bg-[var(--ink-2)] dark:bg-[var(--ink-3)]' : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug">
-                        {n.title}
-                      </h4>
+                      <div className="flex items-center gap-2 min-w-0">
+                        {!n.is_read && (
+                          <span
+                            className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                            style={{ backgroundColor: 'var(--blue-9)' }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="text-[var(--text-body)] font-medium text-[var(--ink-12)] truncate">
+                          {n.title}
+                        </span>
+                      </div>
                       {!n.is_read && (
                         <button
                           type="button"
                           onClick={(e) => handleMarkAsRead(n.id, e)}
-                          title="Mark as read"
-                          aria-label="Mark notification as read"
-                          className="text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 p-0.5"
+                          className="text-[var(--text-meta)] text-[var(--ink-11)] hover:text-[var(--ink-12)] flex-shrink-0"
                         >
-                          <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                          Read
                         </button>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                    <p className="text-[var(--text-body)] text-[var(--ink-11)] mt-1 line-clamp-2">
                       {n.message}
                     </p>
-                    <div className="flex items-center justify-between mt-2 pt-1 border-t border-slate-100/60 dark:border-slate-800">
-                      <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
-                        <Clock className="w-3 h-3" aria-hidden="true" />
-                        {formatDateTime(n.created_at)}
-                      </span>
-                      {n.related_work_order_id && (
+                    <div className="mt-1.5 flex items-center justify-between text-[var(--text-meta)] text-[var(--ink-10)]">
+                      <span className="tabular-nums">{formatDateTime(n.created_at)}</span>
+                      {n.related_work_order_id ? (
                         <Link
                           href={`/work-orders/${n.related_work_order_id}`}
                           onClick={() => setIsOpen(false)}
-                          className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-0.5"
+                          className="text-[var(--ink-12)] hover:underline"
                         >
-                          View Work Order <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
+                          View order
                         </Link>
-                      )}
-                      {n.related_schedule_id && (
+                      ) : n.related_schedule_id ? (
                         <Link
-                          href={`/preventive`}
+                          href="/preventive"
                           onClick={() => setIsOpen(false)}
-                          className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-0.5"
+                          className="text-[var(--ink-12)] hover:underline"
                         >
-                          View PM Schedule <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
+                          View schedule
                         </Link>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 ))
               )}
             </div>
 
-            <div className="p-2.5 bg-slate-50 dark:bg-[#0B1120] border-t border-slate-200 dark:border-slate-800 text-center">
+            <div className="px-4 py-2.5 relative text-center">
+              <div className="absolute inset-x-0 top-0 h-[0.5px] bg-[var(--line)]" aria-hidden="true" />
               <Link
                 href="/notifications"
                 onClick={() => setIsOpen(false)}
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline block py-1"
+                className="text-[var(--text-body)] text-[var(--ink-11)] hover:text-[var(--ink-12)]"
               >
-                View all notifications &rarr;
+                View all notifications
               </Link>
             </div>
           </div>

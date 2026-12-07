@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { AnalyticsPeriod } from '@/types';
-import { Calendar, Filter, RotateCcw, Check } from 'lucide-react';
+import { SegmentedToggle } from '@/components/ui/tactile';
+import { RotateCcw } from 'lucide-react';
 
 interface Props {
   period: AnalyticsPeriod;
@@ -29,88 +30,48 @@ export function AnalyticsFilters({
   };
 
   return (
-    <div className="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-4">
-      {/* Left: Filter Controls */}
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Period Selector Tabs */}
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#1E293B] p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-          <span className="px-2 text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1.5 text-[11px]">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-            Timeframe:
-          </span>
-          <button
-            type="button"
-            onClick={() => onPeriodChange('30d')}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition ${period === '30d'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-          >
-            Last 30 Days
-          </button>
-          <button
-            type="button"
-            onClick={() => onPeriodChange('6m')}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition ${period === '6m'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-          >
-            Last 6 Months
-          </button>
-          <button
-            type="button"
-            onClick={() => onPeriodChange('all')}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition ${period === 'all'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-          >
-            All Time
-          </button>
-        </div>
+    <div className="surface-raised bg-[var(--raised)] shadow-[var(--shadow-card)] rounded-[var(--radius-container)] p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <SegmentedToggle
+          value={period}
+          onChange={onPeriodChange}
+          ariaLabel="Analytics timeframe"
+          options={[
+            { value: '30d', label: '30 days' },
+            { value: '6m', label: '6 months' },
+            { value: 'all', label: 'All time' },
+          ]}
+        />
 
-        {/* Equipment Type Dropdown Filter */}
-        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-[#1E293B] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-          <Filter className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-          <span className="text-slate-500 dark:text-slate-400 font-medium text-[11px]">Machine Type:</span>
-          <select
-            value={equipmentType}
-            onChange={(e) => onEquipmentTypeChange(e.target.value)}
-            aria-label="Filter analytics by machine type"
-            className="bg-transparent font-semibold text-slate-800 dark:text-slate-100 outline-none cursor-pointer pr-2 dark:[&>option]:bg-[#111827]"
-          >
-            <option value="all">All Machine Types ({equipmentTypes.length})</option>
-            {equipmentTypes.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
-        </div>
+        <select
+          value={equipmentType}
+          onChange={(e) => onEquipmentTypeChange(e.target.value)}
+          aria-label="Filter analytics by machine type"
+          className="h-[var(--control-h)] px-3 rounded-[var(--radius-control)] bg-[var(--ink-3)] text-[var(--ink-12)] text-[var(--text-body)] border-0 focus:bg-[var(--ink-4)] focus:outline-none focus:shadow-[0_0_0_2px_var(--focus-ring)]"
+        >
+          <option value="all">All machine types ({equipmentTypes.length})</option>
+          {equipmentTypes.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
+        </select>
 
-        {/* Reset Filter Button if active */}
         {isFiltered && (
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700 transition"
-            title="Reset filters to default (Last 6 Months, All Machines)"
+            className="tactile-pill"
+            title="Reset filters to default"
           >
-            <RotateCcw className="w-3 h-3 text-slate-400" aria-hidden="true" />
-            Reset Filters
+            <RotateCcw className="w-3.5 h-3.5 text-[var(--ink-9)]" strokeWidth={1.8} aria-hidden="true" />
+            <span>Reset</span>
           </button>
         )}
       </div>
 
-      {/* Right: Active Status & Evaluated Record Badge */}
-      <div className="flex items-center gap-2">
-        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-          <strong>{totalRecords}</strong> records evaluated
-        </span>
-        <span className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 text-[10px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
-          LIVE ANALYTICS
-        </span>
+      <div className="text-[var(--text-meta)] leading-[var(--leading-meta)] text-[var(--ink-10)] tabular-nums">
+        <span className="text-[var(--ink-12)]">{totalRecords}</span> records evaluated
       </div>
     </div>
   );
