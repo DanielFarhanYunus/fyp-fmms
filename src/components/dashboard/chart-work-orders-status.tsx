@@ -28,8 +28,8 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
 
   if (!mounted) {
     return (
-      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 rounded-xl">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">
+        <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -68,23 +68,23 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
   };
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
-              <Wrench className="w-4 h-4" />
+          <div className="flex items-center gap-2.5">
+            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/30">
+              <Wrench className="w-4 h-4" aria-hidden="true" />
             </span>
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
                 Work Orders by Status
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Proposal 2.6.4: Green (Completed) / Yellow (In Progress) / Red (Pending)
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full font-mono">
+          <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full font-mono">
             {total} Total
           </span>
         </div>
@@ -93,7 +93,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
       <div className="h-[250px] w-full mt-2 relative flex items-center justify-center">
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-400 text-xs">
-            <AlertCircle className="w-6 h-6 text-slate-300 mb-1" />
+            <AlertCircle className="w-6 h-6 text-slate-300 dark:text-slate-600 mb-1" aria-hidden="true" />
             <span>No data yet for selected filters</span>
           </div>
         ) : (
@@ -108,6 +108,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
                 outerRadius={85}
                 paddingAngle={4}
                 dataKey="count"
+                stroke="none"
                 cursor="pointer"
                 onClick={handleClick}
               >
@@ -123,7 +124,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
                 verticalAlign="bottom"
                 height={36}
                 formatter={(value, entry: any) => (
-                  <span className="text-[11px] font-medium text-slate-700 cursor-pointer">
+                  <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                     {value} ({entry?.payload?.count || 0})
                   </span>
                 )}
@@ -133,11 +134,12 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
         )}
       </div>
 
-      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
         <span className="italic">Interactive: click any segment to filter list</span>
         <button
+          type="button"
           onClick={() => router.push('/work-orders')}
-          className="text-emerald-700 font-semibold hover:underline flex items-center gap-0.5"
+          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5"
         >
           View all &rarr;
         </button>

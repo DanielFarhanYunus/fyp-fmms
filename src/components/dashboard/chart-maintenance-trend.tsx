@@ -13,6 +13,7 @@ import {
   Legend,
 } from 'recharts';
 import { TrendPoint } from '@/types';
+import { useTheme } from '@/lib/theme-context';
 import { TrendingUp, ArrowUpRight, AlertCircle } from 'lucide-react';
 
 interface Props {
@@ -21,7 +22,13 @@ interface Props {
 
 export function ChartMaintenanceTrend({ data }: Props) {
   const router = useRouter();
+  const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
+
+  const isDark = theme === 'dark';
+  const gridStroke = isDark ? '#1e293b' : '#f1f5f9';
+  const axisStroke = isDark ? '#334155' : '#cbd5e1';
+  const tickColor = isDark ? '#94a3b8' : '#64748b';
 
   useEffect(() => {
     setMounted(true);
@@ -29,8 +36,8 @@ export function ChartMaintenanceTrend({ data }: Props) {
 
   if (!mounted) {
     return (
-      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 rounded-xl">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">
+        <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -84,23 +91,23 @@ export function ChartMaintenanceTrend({ data }: Props) {
   };
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
-              <TrendingUp className="w-4 h-4" />
+          <div className="flex items-center gap-2.5">
+            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/30">
+              <TrendingUp className="w-4 h-4" aria-hidden="true" />
             </span>
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
                 Maintenance Trends (Proposal 2.6.2)
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Monthly Breakdown: Corrective Work Orders vs Preventive Routines
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-mono">
+          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 px-2.5 py-0.5 rounded-full font-mono">
             6-Month Progression
           </span>
         </div>
@@ -109,7 +116,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
       <div className="h-[250px] w-full mt-2 relative flex items-center justify-center">
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-400 text-xs">
-            <AlertCircle className="w-6 h-6 text-slate-300 mb-1" />
+            <AlertCircle className="w-6 h-6 text-slate-300 dark:text-slate-600 mb-1" aria-hidden="true" />
             <span>No data yet for selected filters</span>
           </div>
         ) : (
@@ -118,25 +125,25 @@ export function ChartMaintenanceTrend({ data }: Props) {
               data={data}
               margin={{ top: 12, right: 10, left: -20, bottom: 4 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
               <XAxis
                 dataKey="month"
-                tick={{ fontSize: 11, fill: '#64748b' }}
-                axisLine={{ stroke: '#cbd5e1' }}
+                tick={{ fontSize: 11, fill: tickColor }}
+                axisLine={{ stroke: axisStroke }}
                 tickLine={false}
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fontSize: 11, fill: '#64748b' }}
-                axisLine={{ stroke: '#cbd5e1' }}
+                tick={{ fontSize: 11, fill: tickColor }}
+                axisLine={{ stroke: axisStroke }}
                 tickLine={false}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? 'rgba(30,41,59,0.5)' : 'rgba(241,245,249,0.7)' }} />
               <Legend
                 verticalAlign="bottom"
                 height={30}
                 formatter={(val) => (
-                  <span className="text-[11px] font-medium text-slate-700 cursor-pointer">
+                  <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                     {val === 'corrective'
                       ? 'Corrective Maintenance (Work Orders)'
                       : 'Preventive Maintenance (Schedules)'}
@@ -145,7 +152,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
               />
               <Bar
                 dataKey="corrective"
-                fill="#059669"
+                fill="#22c55e"
                 name="corrective"
                 radius={[4, 4, 0, 0]}
                 cursor="pointer"
@@ -164,11 +171,12 @@ export function ChartMaintenanceTrend({ data }: Props) {
         )}
       </div>
 
-      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
         <span className="italic">Comparing breakdown events vs scheduled servicing</span>
         <button
+          type="button"
           onClick={() => router.push('/work-orders')}
-          className="text-emerald-700 font-semibold hover:underline flex items-center gap-0.5"
+          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5"
         >
           Work orders &rarr;
         </button>

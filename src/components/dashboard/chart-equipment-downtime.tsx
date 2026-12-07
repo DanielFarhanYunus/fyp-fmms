@@ -13,6 +13,7 @@ import {
   Cell,
 } from 'recharts';
 import { DowntimeEquipment } from '@/types';
+import { useTheme } from '@/lib/theme-context';
 import { Cpu, ArrowUpRight, AlertCircle, Info } from 'lucide-react';
 
 interface Props {
@@ -21,7 +22,14 @@ interface Props {
 
 export function ChartEquipmentDowntime({ data }: Props) {
   const router = useRouter();
+  const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
+
+  const isDark = theme === 'dark';
+  const gridStroke = isDark ? '#1e293b' : '#f1f5f9';
+  const axisStroke = isDark ? '#334155' : '#cbd5e1';
+  const tickColor = isDark ? '#94a3b8' : '#64748b';
+  const nameTickColor = isDark ? '#e2e8f0' : '#334155';
 
   useEffect(() => {
     setMounted(true);
@@ -29,8 +37,8 @@ export function ChartEquipmentDowntime({ data }: Props) {
 
   if (!mounted) {
     return (
-      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 rounded-xl">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">
+        <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -75,32 +83,32 @@ export function ChartEquipmentDowntime({ data }: Props) {
   const barColors = ['#ef4444', '#f97316', '#f59e0b', '#059669', '#10b981'];
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
-              <Cpu className="w-4 h-4" />
+          <div className="flex items-center gap-2.5">
+            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/30">
+              <Cpu className="w-4 h-4" aria-hidden="true" />
             </span>
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                Equipment Downtime & Activity (Proposal 2.6.2)
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
+                Equipment Downtime &amp; Activity (Proposal 2.6.2)
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Top 5 Semiconductor Machines by Maintenance Interventions
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-mono">
+          <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 px-2.5 py-0.5 rounded-full font-mono">
             Ranked High &rarr; Low
           </span>
         </div>
 
         {/* Mandatory Scope Clarification (No IoT sensor data) */}
-        <div className="mt-2.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 text-[10px] text-slate-600">
-          <Info className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+        <div className="mt-2.5 bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-300">
+          <Info className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" aria-hidden="true" />
           <span>
-            Computed strictly from <strong>maintenance records</strong> (corrective work orders & service logs). No IoT/sensor measurements.
+            Computed strictly from <strong>maintenance records</strong> (corrective work orders &amp; service logs). No IoT/sensor measurements.
           </span>
         </div>
       </div>
@@ -108,7 +116,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
       <div className="h-[235px] w-full mt-2 relative flex items-center justify-center">
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-400 text-xs">
-            <AlertCircle className="w-6 h-6 text-slate-300 mb-1" />
+            <AlertCircle className="w-6 h-6 text-slate-300 dark:text-slate-600 mb-1" aria-hidden="true" />
             <span>No data yet for selected filters</span>
           </div>
         ) : (
@@ -118,23 +126,23 @@ export function ChartEquipmentDowntime({ data }: Props) {
               layout="vertical"
               margin={{ top: 8, right: 20, left: 25, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
               <XAxis
                 type="number"
                 allowDecimals={false}
-                tick={{ fontSize: 11, fill: '#64748b' }}
-                axisLine={{ stroke: '#cbd5e1' }}
+                tick={{ fontSize: 11, fill: tickColor }}
+                axisLine={{ stroke: axisStroke }}
                 tickLine={false}
               />
               <YAxis
                 type="category"
                 dataKey="name"
                 width={110}
-                tick={{ fontSize: 11, fill: '#334155', fontWeight: 600 }}
-                axisLine={{ stroke: '#cbd5e1' }}
+                tick={{ fontSize: 11, fill: nameTickColor, fontWeight: 600 }}
+                axisLine={{ stroke: axisStroke }}
                 tickLine={false}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? 'rgba(30,41,59,0.5)' : 'rgba(241,245,249,0.7)' }} />
               <Bar
                 dataKey="count"
                 radius={[0, 4, 4, 0]}
@@ -154,11 +162,12 @@ export function ChartEquipmentDowntime({ data }: Props) {
         )}
       </div>
 
-      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
         <span className="italic">Click any machine bar to view full service history</span>
         <button
+          type="button"
           onClick={() => router.push('/equipment')}
-          className="text-emerald-700 font-semibold hover:underline flex items-center gap-0.5"
+          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5"
         >
           Equipment inventory &rarr;
         </button>

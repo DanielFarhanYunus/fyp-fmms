@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
+    --background: 210 40% 96%;
     --foreground: 222.2 84% 4.9%;
 
     --card: 0 0% 100%;
@@ -13,26 +13,56 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 161 94% 20%; /* AMKOR emerald #064e3b */
-    --primary-foreground: 152 76% 97%;
+    --primary: 142 76% 36%; /* Operational green #16A34A */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
+    --secondary: 210 40% 93%;
     --secondary-foreground: 222.2 47.4% 11.2%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 210 40% 94%;
+    --muted-foreground: 215.4 16.3% 40%;
 
-    --accent: 158 64% 52%;
+    --accent: 142 71% 45%;
     --accent-foreground: 222.2 47.4% 11.2%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 161 94% 20%;
+    --border: 214.3 31.8% 86%;
+    --input: 214.3 31.8% 86%;
+    --ring: 142 76% 36%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    --background: 222 47% 11%; /* #0F172A OLED Industrial Canvas */
+    --foreground: 210 40% 98%; /* #F8FAFC */
+
+    --card: 221 39% 11%; /* #111827 Elevated Card */
+    --card-foreground: 210 40% 98%;
+
+    --popover: 221 39% 11%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 142 76% 36%; /* #16A34A */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 217 33% 17%; /* #1E293B */
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%; /* #1E293B */
+    --muted-foreground: 215 20% 75%; /* #CBD5E1 readable contrast */
+
+    --accent: 142 71% 45%; /* #22C55E */
+    --accent-foreground: 222 47% 11%;
+
+    --destructive: 0 72% 51%; /* #DC2626 */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 25% 27%; /* #334155 */
+    --input: 215 25% 27%;
+    --ring: 142 71% 45%;
   }
 }
 
@@ -42,17 +72,38 @@ body {
   font-feature-settings: "rlig" 1, "calt" 1;
 }
 
-/* Custom crisp semiconductor badges */
-.badge-demo {
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.15rem 0.45rem;
-  border-radius: 0.25rem;
-  background-color: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
+/* Accessible Keyboard Focus Indicator (UI/UX Pro Max) */
+:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 2px;
+}
+
+button,
+a,
+select,
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+/* Sleek Industrial Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 99px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

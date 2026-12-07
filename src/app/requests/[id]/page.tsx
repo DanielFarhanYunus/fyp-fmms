@@ -86,46 +86,46 @@ export default function MaintenanceRequestDetailPage() {
         }
       />
 
-      <div className="p-6 max-w-4xl space-y-6">
+      <div className="p-4 sm:p-6 max-w-4xl space-y-6">
         {/* Main Card */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-6 space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
-              <div className="flex items-center gap-2 mb-1.5">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span
-                  className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${getStatusBadgeClass(
+                  className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${getStatusBadgeClass(
                     request.status
                   )}`}
                 >
                   {formatStatusLabel(request.status)}
                 </span>
                 <span
-                  className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${getStatusBadgeClass(
+                  className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${getStatusBadgeClass(
                     request.priority
                   )}`}
                 >
                   {request.priority.toUpperCase()} PRIORITY
                 </span>
-                <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wide font-mono">
+                <span className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 text-[9px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
                   INCIDENT REPORT
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-slate-900">{request.title}</h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{request.title}</h2>
+              <p className="text-xs text-slate-400 mt-1 font-mono">
                 Logged at {formatDateTime(request.created_at)}
               </p>
             </div>
 
             {request.work_order && (
-              <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-lg flex items-center gap-2">
-                <Wrench className="w-4 h-4 text-emerald-700" />
+              <div className="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 p-3 rounded-xl flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 <div className="text-xs">
-                  <span className="text-emerald-900 font-semibold block">Converted to Work Order:</span>
+                  <span className="text-emerald-900 dark:text-emerald-200 font-semibold block">Converted to Work Order:</span>
                   <Link
                     href={`/work-orders/${request.work_order.id}`}
-                    className="font-bold text-emerald-700 hover:underline flex items-center gap-1"
+                    className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
                   >
-                    {request.work_order.title} <ExternalLink className="w-3 h-3" />
+                    {request.work_order.title} <ExternalLink className="w-3 h-3" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -133,15 +133,15 @@ export default function MaintenanceRequestDetailPage() {
           </div>
 
           {/* Meta Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-[#1E293B]/60 p-4 rounded-xl border border-slate-100 dark:border-slate-800 text-xs">
             <div>
               <span className="text-slate-400 uppercase font-bold text-[10px] tracking-wider block">
                 Target Equipment
               </span>
-              <div className="font-bold text-slate-800 text-sm mt-0.5">
-                {request.equipment?.name?.replace('[DEMO] ', '') || 'Equipment'}
+              <div className="font-bold text-slate-800 dark:text-white text-sm mt-0.5">
+                {request.equipment?.name || 'Equipment'}
               </div>
-              <div className="text-slate-500 text-[11px] mt-0.5">
+              <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">
                 Type: {request.equipment?.equipment_type} &bull; Location: {request.equipment?.location}
               </div>
             </div>
@@ -150,10 +150,10 @@ export default function MaintenanceRequestDetailPage() {
               <span className="text-slate-400 uppercase font-bold text-[10px] tracking-wider block">
                 Reported By
               </span>
-              <div className="font-bold text-slate-800 text-sm mt-0.5">
-                {request.reporter?.full_name?.replace('[DEMO] ', '') || 'Unknown Staff'}
+              <div className="font-bold text-slate-800 dark:text-white text-sm mt-0.5">
+                {request.reporter?.full_name || 'Unknown Staff'}
               </div>
-              <div className="text-slate-500 text-[11px] mt-0.5 font-mono">
+              <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5 font-mono">
                 {request.reporter?.email}
               </div>
             </div>
@@ -161,17 +161,17 @@ export default function MaintenanceRequestDetailPage() {
 
           {/* Description */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-              Incident Breakdown & Symptoms
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+              Incident Breakdown &amp; Symptoms
             </h3>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 leading-relaxed whitespace-pre-wrap">
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#1E293B]/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
               {request.description}
             </div>
           </div>
 
           {/* Optional Image */}
-          <div className="border-t border-slate-100 pt-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
               Incident Inspection Image (Optional Attachment)
             </h3>
             {request.images && request.images.length > 0 ? (
@@ -179,11 +179,10 @@ export default function MaintenanceRequestDetailPage() {
                 {request.images.map((img) => (
                   <div
                     key={img.id}
-                    className="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 p-2"
+                    className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-[#1E293B] p-2"
                   >
-                    {/* Semiconductor visual placeholder representation */}
-                    <div className="h-48 bg-slate-800 rounded-lg flex flex-col items-center justify-center text-slate-300 p-4 text-center">
-                      <ImageIcon className="w-10 h-10 text-emerald-400 mb-2" />
+                    <div className="h-48 bg-slate-900 rounded-lg flex flex-col items-center justify-center text-slate-300 p-4 text-center">
+                      <ImageIcon className="w-10 h-10 text-emerald-400 mb-2" aria-hidden="true" />
                       <span className="text-xs font-mono font-semibold text-slate-200">
                         {img.storage_path}
                       </span>
@@ -191,15 +190,15 @@ export default function MaintenanceRequestDetailPage() {
                         Stored in Supabase Storage bucket <code>request-images</code>
                       </span>
                     </div>
-                    <div className="mt-2 text-[10px] text-slate-500 flex justify-between px-1">
+                    <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-400 flex justify-between px-1">
                       <span>Uploaded: {formatDate(img.uploaded_at)}</span>
-                      <span className="font-mono text-emerald-700">Verified</span>
+                      <span className="font-mono text-emerald-700 dark:text-emerald-400">Verified</span>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#1E293B]/60 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
                 No photo was attached for this incident. As specified in PRD v1.3, image upload is optional and not mandatory for maintenance execution.
               </div>
             )}

@@ -43,6 +43,12 @@ function EquipmentContent() {
 
   const equipmentTypes = Array.from(new Set(equipmentList.map((e) => e.equipment_type)));
 
+  const totalEquipment = equipmentList.length;
+  const goodCount = equipmentList.filter((e) => e.condition === 'good').length;
+  const fairCount = equipmentList.filter((e) => e.condition === 'fair').length;
+  const poorCount = equipmentList.filter((e) => e.condition === 'poor').length;
+  const outOfServiceCount = equipmentList.filter((e) => e.condition === 'out_of_service').length;
+
   const filteredEquipment = equipmentList.filter((eq) => {
     const matchesSearch =
       eq.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -65,21 +71,107 @@ function EquipmentContent() {
           isSupervisor ? (
             <Link
               href="/equipment/new"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg hover:bg-emerald-800 transition shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
             >
-              <PlusCircle className="w-3.5 h-3.5" />
+              <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
               Add Equipment
             </Link>
           ) : undefined
         }
       />
 
-      <div className="p-6 space-y-6">
+      <div className="p-4 sm:p-6 space-y-6">
+        {/* Summary Statistics */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <button
+            type="button"
+            onClick={() => setConditionFilter('all')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+              conditionFilter === 'all'
+                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Total Machines</span>
+              <Cpu className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{totalEquipment}</div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{equipmentTypes.length} equipment types</p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setConditionFilter(conditionFilter === 'good' ? 'all' : 'good')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs ${
+              conditionFilter === 'good'
+                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" /> Good
+            </span>
+            <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{goodCount}</div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Fully operational</p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setConditionFilter(conditionFilter === 'fair' ? 'all' : 'fair')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs ${
+              conditionFilter === 'fair'
+                ? 'border-amber-500 ring-1 ring-amber-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <span className="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" /> Fair
+            </span>
+            <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{fairCount}</div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Minor wear recorded</p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setConditionFilter(conditionFilter === 'poor' ? 'all' : 'poor')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs ${
+              conditionFilter === 'poor'
+                ? 'border-orange-500 ring-1 ring-orange-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-orange-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <span className="text-[11px] font-bold uppercase text-orange-700 dark:text-orange-400 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-orange-500" aria-hidden="true" /> Poor
+            </span>
+            <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{poorCount}</div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Pending overhaul</p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setConditionFilter(conditionFilter === 'out_of_service' ? 'all' : 'out_of_service')
+            }
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs col-span-2 sm:col-span-1 ${
+              conditionFilter === 'out_of_service'
+                ? 'border-rose-500 ring-1 ring-rose-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-rose-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true" /> Out of Service
+            </span>
+            <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{outOfServiceCount}</div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">LOTO locked out</p>
+          </button>
+        </div>
+
         {/* Semiconductor Equipment Notice */}
-        <div className="bg-slate-900 text-slate-100 p-4 rounded-xl flex items-center justify-between shadow-xs border border-slate-800">
+        <div className="bg-slate-900 dark:bg-gradient-to-r dark:from-emerald-950/70 dark:to-[#111827] text-slate-100 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs border border-slate-800 dark:border-emerald-800/60">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-600/30 text-emerald-400 rounded-lg">
-              <Cpu className="w-5 h-5" />
+            <div className="p-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 rounded-xl">
+              <Cpu className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-white tracking-wide">
@@ -90,31 +182,31 @@ function EquipmentContent() {
               </p>
             </div>
           </div>
-          <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+          <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
             AMKOR PRODUCTION
           </span>
         </div>
 
         {/* Filter and Search Bar */}
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
+        <div className="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
           <div className="flex flex-col md:flex-row items-center gap-3">
             <div className="relative flex-1 w-full">
-              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" aria-hidden="true" />
               <input
                 type="text"
                 placeholder="Search equipment by name, type, location or description..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-              {/* Condition Filter */}
               <select
                 value={conditionFilter}
                 onChange={(e) => setConditionFilter(e.target.value)}
-                className="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 font-medium"
+                aria-label="Filter by Condition"
+                className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
                 <option value="all">All Conditions</option>
                 <option value="good">Good</option>
@@ -123,11 +215,11 @@ function EquipmentContent() {
                 <option value="out_of_service">Out of Service</option>
               </select>
 
-              {/* Type Filter */}
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 font-medium"
+                aria-label="Filter by Machine Type"
+                className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
                 <option value="all">All Machine Types</option>
                 {equipmentTypes.map((t) => (
@@ -143,19 +235,19 @@ function EquipmentContent() {
         {/* Equipment Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredEquipment.length === 0 ? (
-            <div className="col-span-full py-12 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">
+            <div className="col-span-full py-12 text-center text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800">
               No equipment found matching criteria.
             </div>
           ) : (
             filteredEquipment.map((eq) => (
               <div
                 key={eq.id}
-                className="bg-white rounded-xl border border-slate-200 hover:border-emerald-500 shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between group"
+                className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500/60 shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between group"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${getStatusBadgeClass(
+                      className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${getStatusBadgeClass(
                         eq.condition
                       )}`}
                     >
@@ -168,33 +260,33 @@ function EquipmentContent() {
 
                   <Link
                     href={`/equipment/${eq.id}`}
-                    className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 block transition"
+                    className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 block transition pt-0.5"
                   >
                     {eq.name}
                   </Link>
 
-                  <div className="text-xs text-slate-500 font-medium">
-                    Type: <span className="text-slate-800">{eq.equipment_type}</span>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    Type: <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{eq.equipment_type}</span>
                   </div>
 
-                  <div className="text-xs text-slate-500 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" aria-hidden="true" />
                     <span className="line-clamp-1">{eq.location}</span>
                   </div>
 
-                  <p className="text-xs text-slate-600 line-clamp-2 pt-1">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 pt-1">
                     {eq.description || 'No equipment description provided.'}
                   </p>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                   <Link
                     href={`/equipment/${eq.id}`}
-                    className="text-emerald-700 hover:text-emerald-900 font-semibold flex items-center gap-1 text-[11px]"
+                    className="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1 text-[11px]"
                   >
                     Maintenance History &rarr;
                   </Link>
-                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold px-1.5 py-0.5 rounded font-mono">
+                  <span className="bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/35 text-[9px] font-bold px-1.5 py-0.5 rounded font-mono">
                     ACTIVE
                   </span>
                 </div>

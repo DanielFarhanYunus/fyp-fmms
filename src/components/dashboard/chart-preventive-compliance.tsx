@@ -29,8 +29,8 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
 
   if (!mounted) {
     return (
-      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 rounded-xl">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">
+        <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -71,34 +71,36 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
 
   // Badge color based on compliance
   const getBadgeClass = (rate: number) => {
-    if (rate >= 80) return 'bg-emerald-100 text-emerald-800 border-emerald-300';
-    if (rate >= 60) return 'bg-amber-100 text-amber-800 border-amber-300';
-    return 'bg-rose-100 text-rose-800 border-rose-300';
+    if (rate >= 80)
+      return 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/35';
+    if (rate >= 60)
+      return 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/35';
+    return 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/35';
   };
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
-              <CalendarCheck2 className="w-4 h-4" />
+          <div className="flex items-center gap-2.5">
+            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/30">
+              <CalendarCheck2 className="w-4 h-4" aria-hidden="true" />
             </span>
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
                 Preventive Compliance (Proposal 2.6.4)
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Compliance rate: Completed vs Overdue vs Scheduled Routines
               </p>
             </div>
           </div>
           <span
-            className={`text-[10px] font-bold border px-2 py-0.5 rounded-full font-mono flex items-center gap-1 ${getBadgeClass(
+            className={`text-[10px] font-bold border px-2.5 py-0.5 rounded-full font-mono flex items-center gap-1 ${getBadgeClass(
               complianceRate
             )}`}
           >
-            <ShieldCheck className="w-3 h-3" />
+            <ShieldCheck className="w-3 h-3" aria-hidden="true" />
             {complianceRate}% Rate
           </span>
         </div>
@@ -107,7 +109,7 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
       <div className="h-[250px] w-full mt-2 relative flex items-center justify-center">
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-400 text-xs">
-            <AlertCircle className="w-6 h-6 text-slate-300 mb-1" />
+            <AlertCircle className="w-6 h-6 text-slate-300 dark:text-slate-600 mb-1" aria-hidden="true" />
             <span>No data yet for selected filters</span>
           </div>
         ) : (
@@ -123,6 +125,7 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
                   outerRadius={88}
                   paddingAngle={4}
                   dataKey="count"
+                  stroke="none"
                   cursor="pointer"
                   onClick={handleClick}
                 >
@@ -138,7 +141,7 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
                   verticalAlign="bottom"
                   height={36}
                   formatter={(value, entry: any) => (
-                    <span className="text-[11px] font-medium text-slate-700 cursor-pointer">
+                    <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                       {value} ({entry?.payload?.count || 0})
                     </span>
                   )}
@@ -148,7 +151,7 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
 
             {/* Centered Compliance Gauge Callout */}
             <div className="absolute top-[37%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
-              <span className="text-2xl font-black text-slate-900 font-mono tracking-tight">
+              <span className="text-2xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
                 {complianceRate}%
               </span>
               <span className="block text-[9px] font-bold uppercase text-slate-400 -mt-0.5">
@@ -159,11 +162,12 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
         )}
       </div>
 
-      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
         <span className="italic">Click any slice to view PM schedules</span>
         <button
+          type="button"
           onClick={() => router.push('/preventive')}
-          className="text-emerald-700 font-semibold hover:underline flex items-center gap-0.5"
+          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5"
         >
           PM schedules &rarr;
         </button>
