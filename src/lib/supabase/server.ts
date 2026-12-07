@@ -3,6 +3,23 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { isSupabaseConfigured } from './client';
 
+/**
+ * Node.js 20 does not expose a global WebSocket constructor, which causes
+ * @supabase/supabase-js's RealtimeClient initializer to throw on construction
+ * unless a transport is provided. Server Route Handlers only use Auth and REST.
+ */
+class DisabledServerWebSocket {
+  constructor() {
+    throw new Error('Realtime WebSockets are disabled in server routes.');
+  }
+}
+
+const serverRealtimeOptions = {
+  transport: (typeof WebSocket !== 'undefined'
+    ? WebSocket
+    : DisabledServerWebSocket) as unknown as typeof WebSocket,
+};
+
 export function isSupabaseAdminConfigured(): boolean {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   return Boolean(
@@ -22,6 +39,7 @@ export function createServerSupabaseClient() {
   const cookieStore = cookies();
 
   return createServerClient(url, anonKey, {
+    realtime: serverRealtimeOptions,
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -52,6 +70,7 @@ export function createAdminSupabaseClient() {
   }
 
   return createClient(url, serviceKey, {
+    realtime: serverRealtimeOptions,
     auth: {
       autoRefreshToken: false,
       persistSession: false,
