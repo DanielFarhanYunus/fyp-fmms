@@ -3,22 +3,35 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useRouter, usePathname } from 'next/navigation';
+import { DemoBanner } from './demo-banner';
 import { Sidebar } from './sidebar';
 
-interface MobileSidebarContextType {
+interface SidebarContextType {
   isOpen: boolean;
   open: () => void;
   close: () => void;
+  isCollapsed: boolean;
+  toggleCollapsed: () => void;
+  setCollapsed: (collapsed: boolean) => void;
 }
 
-const MobileSidebarContext = createContext<MobileSidebarContextType>({
+const SIDEBAR_COLLAPSED_KEY = 'amkor_sidebar_collapsed';
+
+const SidebarContext = createContext<SidebarContextType>({
   isOpen: false,
   open: () => {},
   close: () => {},
+  isCollapsed: false,
+  toggleCollapsed: () => {},
+  setCollapsed: () => {},
 });
 
+export function useSidebar() {
+  return useContext(SidebarContext);
+}
+
 export function useMobileSidebar() {
-  return useContext(MobileSidebarContext);
+  return useContext(SidebarContext);
 }
 
 export function Shell({
@@ -32,6 +45,31 @@ export function Shell({
   const router = useRouter();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isCollapsed, setIsCollapsedState] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+      if (saved === 'true') {
+        setIsCollapsedState(true);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const setCollapsed = (next: boolean) => {
+    setIsCollapsedState(next);
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+    } catch {
+      // Ignore storage access errors
+    }
+  };
+
+  const toggleCollapsed = () => {
+    setCollapsed(!isCollapsed);
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -51,11 +89,11 @@ export function Shell({
 
   if (isLoading) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--ground)]">
+      <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-[#0F172A]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-6 h-6 border-2 border-[var(--ink-10)] border-t-[var(--ink-12)] rounded-full animate-spin" />
-          <p className="text-[var(--text-body)] text-[var(--ink-11)] font-medium">
-            Loading AMKOR FMMS…
+          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
+            Loading AMKOR FMMS...
           </p>
         </div>
       </div>
@@ -67,31 +105,34 @@ export function Shell({
   }
 
   return (
-    <MobileSidebarContext.Provider
+    <SidebarContext.Provider
       value={{
         isOpen: mobileOpen,
         open: () => setMobileOpen(true),
         close: () => setMobileOpen(false),
+        isCollapsed,
+        toggleCollapsed,
+        setCollapsed,
       }}
     >
-      <div className="min-h-[100dvh] lg:h-[100dvh] flex bg-[var(--ground)] text-[var(--ink-12)] antialiased font-sans overflow-hidden">
-        {mobileOpen && (
-          <div
-            className="fixed inset-0 bg-[var(--backdrop)] z-40 lg:hidden backdrop-blur-[2px] transition-opacity duration-[var(--dur-swap)] ease-[var(--ease-out)]"
-            onClick={() => setMobileOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-
-        <Sidebar />
-
-        {/* Main Workspace Panel floats 8px off the top, right and bottom edges on desktop */}
-        <div className="flex-1 flex flex-col min-w-0 surface-panel bg-[var(--panel)] lg:my-2 lg:mr-2 lg:rounded-[var(--radius-container)] lg:shadow-[var(--shadow-panel)] overflow-hidden">
-          <main className="flex-1 flex flex-col min-w-0 overflow-y-auto overscroll-none">
+      <div className="h-[100dvh] flex flex-col bg-slate-100 dark:bg-[#0F172A] text-slate-900 dark:text-slate-50 antialiased font-sans overflow-hidden">
+        <div className="flex-shrink-0">
+          <DemoBanner />
+        </div>
+        <div className="flex-1 min-h-0 flex overflow-hidden relative">
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 bg-slate-950/70 z-40 lg:hidden backdrop-blur-xs"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
+          )}
+          <Sidebar />
+          <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto overscroll-y-contain">
             {children}
           </main>
         </div>
       </div>
-    </MobileSidebarContext.Provider>
+    </SidebarContext.Provider>
   );
 }

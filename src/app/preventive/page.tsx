@@ -5,12 +5,22 @@ import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
 import { dataProvider } from '@/lib/data-provider';
-import { PreventiveSchedule, Equipment } from '@/types';
+import { PreventiveSchedule, Equipment, ScheduleFrequency, ScheduleStatus } from '@/types';
 import Link from 'next/link';
-import { CalendarClock, Search, PlusCircle, CheckCircle2 } from 'lucide-react';
-import { formatDate, formatStatusLabel, getStatusTone } from '@/lib/utils';
+import {
+  CalendarClock,
+  Search,
+  PlusCircle,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  RotateCcw,
+  Calendar,
+  Layers,
+  ArrowRight,
+} from 'lucide-react';
+import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
 import { useSearchParams } from 'next/navigation';
-import { EmptyState, StatusDot, TableSkeleton } from '@/components/ui/tactile';
 
 function PreventiveScheduleContent() {
   const searchParams = useSearchParams();
@@ -42,7 +52,7 @@ function PreventiveScheduleContent() {
 
   const handleMarkComplete = async (schedule: PreventiveSchedule) => {
     if (!user) return;
-    if (confirm(`Mark "${schedule.title}" as Completed? This logs a record in equipment maintenance history.`)) {
+    if (confirm(`Mark "${schedule.title}" as Completed? This will log a record in equipment maintenance history.`)) {
       await dataProvider.updatePreventiveSchedule(
         schedule.id,
         { status: 'completed' },
@@ -73,115 +83,167 @@ function PreventiveScheduleContent() {
     return matchesSearch && matchesStatus && matchesFrequency && matchesEquipment;
   });
 
-  const statCards = [
-    {
-      key: 'all',
-      label: `Total (${complianceRate}% compliant)`,
-      count: totalSchedules,
-      dotColor: undefined,
-    },
-    {
-      key: 'scheduled',
-      label: 'Scheduled',
-      count: scheduledCount,
-      dotColor: 'var(--amber-9)',
-    },
-    {
-      key: 'in_progress',
-      label: 'In progress',
-      count: inProgressCount,
-      dotColor: 'var(--blue-9)',
-    },
-    {
-      key: 'overdue',
-      label: 'Overdue',
-      count: overdueCount,
-      dotColor: 'var(--red-9)',
-    },
-    {
-      key: 'completed',
-      label: 'Completed',
-      count: completedCount,
-      dotColor: 'var(--green-9)',
-    },
-  ];
-
   return (
     <Shell>
       <Header
-        title="Preventive Schedules"
-        subtitle="Calendar-driven preventive routines tracked separately from corrective breakdown work orders."
+        title="Preventive Maintenance Schedules"
+        subtitle="Dedicated calendar routine management for semiconductor equipment reliability"
         actions={
           isSupervisor ? (
-            <Link href="/preventive/new" className="tactile-btn-primary">
-              <PlusCircle className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
-              <span>New schedule</span>
+            <Link
+              href="/preventive/new"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
+            >
+              <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+              New PM Schedule
             </Link>
           ) : undefined
         }
       />
 
-      <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-6 pt-6 pb-16 space-y-6">
+      <div className="p-4 sm:p-6 space-y-6">
+        {/* Summary Statistics */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {statCards.map((card, idx) => {
-            const active = statusFilter === card.key;
-            return (
-              <button
-                key={card.key}
-                type="button"
-                onClick={() =>
-                  setStatusFilter(card.key !== 'all' && active ? 'all' : card.key)
-                }
-                className={`surface-raised tactile-card !p-4 text-left transition-all duration-[var(--dur-hover)] active:scale-[0.99] ${
-                  idx === 4 ? 'col-span-2 sm:col-span-1' : ''
-                } ${active ? '!bg-[var(--ink-2)] dark:!bg-[var(--ink-3)] ring-1 ring-[var(--ink-12)]' : ''}`}
-              >
-                <div className="text-[var(--text-figure)] leading-[var(--leading-figure)] text-[var(--ink-12)] font-medium tabular-nums">
-                  {card.count}
-                </div>
-                <div className="mt-1 flex items-center gap-2 text-[var(--text-body)] text-[var(--ink-11)]">
-                  {card.dotColor && (
-                    <span
-                      className="w-2 h-2 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: card.dotColor }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="truncate">{card.label}</span>
-                </div>
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            onClick={() => setStatusFilter('all')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+              statusFilter === 'all'
+                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Total PM</span>
+              <CalendarClock className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-mono font-bold text-slate-900 dark:text-white">{totalSchedules}</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{complianceRate}% compliant</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'scheduled' ? 'all' : 'scheduled')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+              statusFilter === 'scheduled'
+                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Scheduled</span>
+              <Calendar className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-mono font-bold text-slate-900 dark:text-white">{scheduledCount}</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Upcoming checks</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'in_progress' ? 'all' : 'in_progress')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+              statusFilter === 'in_progress'
+                ? 'border-blue-500 ring-1 ring-blue-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-blue-700 dark:text-blue-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">In Progress</span>
+              <Clock className="w-4 h-4 text-blue-500 group-hover:scale-110 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-mono font-bold text-blue-900 dark:text-white">{inProgressCount}</span>
+              <span className="text-[11px] text-blue-700 dark:text-blue-400 font-medium">Ongoing servicing</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'overdue' ? 'all' : 'overdue')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+              statusFilter === 'overdue'
+                ? 'border-rose-500 ring-1 ring-rose-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-rose-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-rose-700 dark:text-rose-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Overdue</span>
+              <AlertTriangle className="w-4 h-4 text-rose-500 group-hover:scale-110 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-mono font-bold text-rose-900 dark:text-white">{overdueCount}</span>
+              <span className="text-[11px] text-rose-700 dark:text-rose-400 font-medium">Immediate attention</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'completed' ? 'all' : 'completed')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group col-span-2 sm:col-span-1 ${
+              statusFilter === 'completed'
+                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Completed</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-mono font-bold text-emerald-900 dark:text-white">{completedCount}</span>
+              <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Compliant</span>
+            </div>
+          </button>
         </div>
 
-        {/* Search & Filters */}
-        <div className="surface-raised tactile-card !p-4">
-          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-            <div className="relative flex-1">
-              <Search
-                className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-10)] pointer-events-none"
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
+        {/* Core Differentiation Notice */}
+        <div className="bg-emerald-950/95 dark:bg-gradient-to-r dark:from-emerald-950/80 dark:to-[#111827] text-emerald-100 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs border border-emerald-800/70">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-emerald-400">
+              <CalendarClock className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white tracking-wide">
+                Dedicated Preventive Maintenance Table (`preventive_schedules`)
+              </h3>
+              <p className="text-xs text-emerald-200/80 mt-0.5">
+                Separate from Work Orders: Triggered by scheduled calendar intervals (Weekly, Monthly, Quarterly, Yearly) — NOT by breakdown incident reports.
+              </p>
+            </div>
+          </div>
+          <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
+            PREVENTIVE TABLE
+          </span>
+        </div>
+
+        {/* Filters and Search */}
+        <div className="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+          <div className="flex flex-col md:flex-row items-center gap-3">
+            <div className="relative flex-1 w-full">
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" aria-hidden="true" />
               <input
                 type="text"
-                placeholder="Search routines by title, equipment, or description…"
+                placeholder="Search preventive schedules by routine title, equipment, description..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="tactile-well pl-9"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter by Status"
-                className="tactile-well !w-auto min-w-[130px]"
+                className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All statuses</option>
+                <option value="all">All Statuses</option>
                 <option value="scheduled">Scheduled</option>
-                <option value="in_progress">In progress</option>
+                <option value="in_progress">In Progress</option>
                 <option value="completed">Completed</option>
                 <option value="overdue">Overdue</option>
               </select>
@@ -190,9 +252,9 @@ function PreventiveScheduleContent() {
                 value={frequencyFilter}
                 onChange={(e) => setFrequencyFilter(e.target.value)}
                 aria-label="Filter by Frequency"
-                className="tactile-well !w-auto min-w-[130px]"
+                className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All frequencies</option>
+                <option value="all">All Frequencies</option>
                 <option value="weekly">Weekly</option>
                 <option value="monthly">Monthly</option>
                 <option value="quarterly">Quarterly</option>
@@ -203,9 +265,9 @@ function PreventiveScheduleContent() {
                 value={equipmentFilter}
                 onChange={(e) => setEquipmentFilter(e.target.value)}
                 aria-label="Filter by Equipment"
-                className="tactile-well !w-auto min-w-[150px]"
+                className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All equipment</option>
+                <option value="all">All Equipment</option>
                 {equipmentList.map((eq) => (
                   <option key={eq.id} value={eq.id}>
                     {eq.name}
@@ -217,98 +279,79 @@ function PreventiveScheduleContent() {
         </div>
 
         {/* Schedules Table */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between text-[var(--text-body)] text-[var(--ink-11)]">
-            <span className="tabular-nums">{filteredSchedules.length} preventive schedules</span>
-            <span className="text-[var(--text-meta)] text-[var(--ink-10)]">
-              Calendar interval register
-            </span>
+        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div className="px-4 py-3 bg-slate-50 dark:bg-[#0B1120]/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 font-semibold">
+            <span>Showing {filteredSchedules.length} Preventive Maintenance Schedules</span>
+            <span className="text-[11px] text-slate-400 font-mono">AMKOR Semiconductor PM Register</span>
           </div>
 
-          {loading ? (
-            <TableSkeleton rows={5} columns={5} />
-          ) : filteredSchedules.length === 0 ? (
-            <EmptyState
-              icon={<CalendarClock className="w-[18px] h-[18px]" strokeWidth={1.6} />}
-              title="No preventive routines found"
-              description="Adjust search filters or create a new recurring preventive schedule."
-            />
-          ) : (
-            <div className="tactile-table-shell surface-raised overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="h-[var(--row-h)] border-b-[0.5px] border-[var(--line)] text-[var(--text-body)] text-[var(--ink-12)] font-medium">
-                    <th className="py-2 px-4 font-medium">Routine</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Equipment</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Interval</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Assignee</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Status</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Next due</th>
-                    {isSupervisor && (
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)] w-[1%]">Action</th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[var(--text-body)]">
-                  {filteredSchedules.map((ps) => {
-                    const isOverdue = ps.status === 'overdue';
-                    const isCompleted = ps.status === 'completed';
-                    return (
-                      <tr
-                        key={ps.id}
-                        className="h-[var(--row-h)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--root-ink-2)] dark:hover:bg-[var(--ink-3)]"
-                      >
-                        <td className="py-2.5 px-4 max-w-[260px]">
-                          <div className="text-[var(--ink-12)] font-medium truncate" title={ps.title}>
-                            {ps.title}
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] truncate max-w-[160px]">
-                          {ps.equipment?.name || 'Machine'}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] capitalize whitespace-nowrap">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {filteredSchedules.length === 0 ? (
+              <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                No preventive routines match your filter criteria.
+              </div>
+            ) : (
+              filteredSchedules.map((ps) => {
+                const isOverdue = ps.status === 'overdue';
+                const isCompleted = ps.status === 'completed';
+                return (
+                  <div
+                    key={ps.id}
+                    className="p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1.5 max-w-2xl">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${getStatusBadgeClass(
+                            ps.status
+                          )}`}
+                        >
+                          {formatStatusLabel(ps.status)}
+                        </span>
+                        <span className="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/35">
                           {ps.frequency}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] truncate max-w-[150px]">
-                          {ps.assignee?.full_name || 'Unassigned'}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)]">
-                          <StatusDot
-                            tone={getStatusTone(ps.status)}
-                            label={formatStatusLabel(ps.status)}
-                          />
-                        </td>
-                        <td
-                          className={`py-2.5 px-4 border-l-[0.5px] border-[var(--line)] tabular-nums whitespace-nowrap ${
-                            isOverdue ? 'text-[var(--red-11)]' : 'text-[var(--ink-11)]'
+                        </span>
+                      </div>
+
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">{ps.title}</h4>
+
+                      <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{ps.description}</p>
+
+                      <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
+                          {ps.equipment?.name || 'Machine'}
+                        </span>
+                        <span>&bull;</span>
+                        <span>Assignee: {ps.assignee?.full_name || 'Unassigned'}</span>
+                        <span>&bull;</span>
+                        <span
+                          className={`font-mono font-bold ${
+                            isOverdue ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'
                           }`}
                         >
-                          {formatDate(ps.next_due_date)}
-                        </td>
-                        {isSupervisor && (
-                          <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] whitespace-nowrap">
-                            {!isCompleted ? (
-                              <button
-                                type="button"
-                                onClick={() => handleMarkComplete(ps)}
-                                className="tactile-pill !h-[var(--control-h-inline)] !px-2.5 !text-[var(--text-meta)]"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5 text-[var(--green-11)]" strokeWidth={1.8} aria-hidden="true" />
-                                <span>Complete</span>
-                              </button>
-                            ) : (
-                              <span className="text-[var(--text-meta)] text-[var(--ink-10)]">Logged</span>
-                            )}
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                          Next Due Date: {formatDate(ps.next_due_date)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-end md:self-center flex-shrink-0">
+                      {!isCompleted && isSupervisor && (
+                        <button
+                          type="button"
+                          onClick={() => handleMarkComplete(ps)}
+                          className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shadow-xs"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          Mark Completed
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
       </div>
     </Shell>
   );
@@ -316,14 +359,9 @@ function PreventiveScheduleContent() {
 
 export default function PreventiveSchedulePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-center text-[var(--text-body)] text-[var(--ink-10)]">
-          Loading schedules…
-        </div>
-      }
-    >
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-500">Loading schedules...</div>}>
       <PreventiveScheduleContent />
     </Suspense>
   );
 }
+

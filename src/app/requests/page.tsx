@@ -4,11 +4,20 @@ import React, { useEffect, useState } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { dataProvider } from '@/lib/data-provider';
-import { MaintenanceRequest, Equipment } from '@/types';
+import { MaintenanceRequest, Equipment, RequestPriority, RequestStatus } from '@/types';
 import Link from 'next/link';
-import { ClipboardList, Search, PlusCircle, Image as ImageIcon } from 'lucide-react';
-import { formatDate, formatStatusLabel, getStatusTone } from '@/lib/utils';
-import { EmptyState, StatusDot, TableSkeleton } from '@/components/ui/tactile';
+import {
+  ClipboardList,
+  Search,
+  PlusCircle,
+  Filter,
+  Image as ImageIcon,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  ArrowRight,
+} from 'lucide-react';
+import { formatDate, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
 
 export default function MaintenanceRequestsPage() {
   const [requests, setRequests] = useState<MaintenanceRequest[]>([]);
@@ -53,115 +62,131 @@ export default function MaintenanceRequestsPage() {
     return matchesSearch && matchesStatus && matchesPriority && matchesEquipment;
   });
 
-  const summaryCards = [
-    {
-      key: 'all',
-      label: highPriorityActive > 0 ? `Total (${highPriorityActive} high)` : 'Total requests',
-      count: totalRequests,
-      dotColor: undefined,
-    },
-    {
-      key: 'open',
-      label: 'Open',
-      count: openRequests,
-      dotColor: 'var(--amber-9)',
-    },
-    {
-      key: 'in_progress',
-      label: 'In progress',
-      count: inProgressRequests,
-      dotColor: 'var(--blue-9)',
-    },
-    {
-      key: 'resolved',
-      label: 'Resolved',
-      count: resolvedRequests,
-      dotColor: 'var(--green-9)',
-    },
-  ];
-
   return (
     <Shell>
       <Header
-        title="Maintenance Requests"
-        subtitle="Submit and track semiconductor equipment incident reports and breakdown requests."
+        title="Maintenance Requests (Incident Reports)"
+        subtitle="Submit and track semiconductor equipment breakdowns and corrective assistance requests"
         actions={
-          <Link href="/requests/new" className="tactile-btn-primary">
-            <PlusCircle className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
-            <span>Submit request</span>
+          <Link
+            href="/requests/new"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
+          >
+            <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            Submit Request
           </Link>
         }
       />
 
-      <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-6 pt-6 pb-16 space-y-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {summaryCards.map((card) => {
-            const active =
-              card.key === 'all'
-                ? statusFilter === 'all' && priorityFilter === 'all'
-                : statusFilter === card.key;
-            return (
-              <button
-                key={card.key}
-                type="button"
-                onClick={() => {
-                  if (card.key === 'all') {
-                    setStatusFilter('all');
-                    setPriorityFilter('all');
-                  } else {
-                    setStatusFilter(statusFilter === card.key ? 'all' : card.key);
-                  }
-                }}
-                className={`surface-raised tactile-card !p-4 text-left transition-all duration-[var(--dur-hover)] active:scale-[0.99] ${
-                  active ? '!bg-[var(--ink-2)] dark:!bg-[var(--ink-3)] ring-1 ring-[var(--ink-12)]' : ''
-                }`}
-              >
-                <div className="text-[var(--text-figure)] leading-[var(--leading-figure)] text-[var(--ink-12)] font-medium tabular-nums">
-                  {card.count}
-                </div>
-                <div className="mt-1 flex items-center gap-2 text-[var(--text-body)] text-[var(--ink-11)]">
-                  {card.dotColor && (
-                    <span
-                      className="w-2 h-2 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: card.dotColor }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="truncate">{card.label}</span>
-                </div>
-              </button>
-            );
-          })}
+      <div className="p-4 sm:p-6 space-y-6">
+        {/* Summary Statistics */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              setStatusFilter('all');
+              setPriorityFilter('all');
+            }}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+              statusFilter === 'all' && priorityFilter === 'all'
+                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Total Requests</span>
+              <ClipboardList className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-mono font-bold text-slate-900 dark:text-white">{totalRequests}</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                {highPriorityActive > 0 ? `${highPriorityActive} active high priority` : 'All incident logs'}
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'open' ? 'all' : 'open')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+              statusFilter === 'open'
+                ? 'border-amber-500 ring-1 ring-amber-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-amber-700 dark:text-amber-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Open</span>
+              <AlertCircle className="w-4 h-4 text-amber-500 group-hover:scale-110 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-mono font-bold text-amber-900 dark:text-white">{openRequests}</span>
+              <span className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">Awaiting assignment</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'in_progress' ? 'all' : 'in_progress')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+              statusFilter === 'in_progress'
+                ? 'border-blue-500 ring-1 ring-blue-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-blue-700 dark:text-blue-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">In Progress</span>
+              <Clock className="w-4 h-4 text-blue-500 group-hover:scale-110 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-mono font-bold text-blue-900 dark:text-white">{inProgressRequests}</span>
+              <span className="text-[11px] text-blue-700 dark:text-blue-400 font-medium">Work order active</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'resolved' ? 'all' : 'resolved')}
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+              statusFilter === 'resolved'
+                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Resolved</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition" aria-hidden="true" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-mono font-bold text-emerald-900 dark:text-white">{resolvedRequests}</span>
+              <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Closed &amp; verified</span>
+            </div>
+          </button>
         </div>
 
-        {/* Search & Filter Toolbar */}
-        <div className="surface-raised tactile-card !p-4">
-          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-            <div className="relative flex-1">
-              <Search
-                className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-10)] pointer-events-none"
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
+        {/* Search and Filters Bar */}
+        <div className="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+          <div className="flex flex-col md:flex-row items-center gap-3">
+            <div className="relative flex-1 w-full">
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" aria-hidden="true" />
               <input
                 type="text"
-                placeholder="Search incident reports by title, description, or machine…"
+                placeholder="Search requests by title, description or machine..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="tactile-well pl-9"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter by Status"
-                className="tactile-well !w-auto min-w-[130px]"
+                className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All statuses</option>
+                <option value="all">All Statuses</option>
                 <option value="open">Open</option>
-                <option value="in_progress">In progress</option>
+                <option value="in_progress">In Progress</option>
                 <option value="resolved">Resolved</option>
               </select>
 
@@ -169,9 +194,9 @@ export default function MaintenanceRequestsPage() {
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
                 aria-label="Filter by Priority"
-                className="tactile-well !w-auto min-w-[130px]"
+                className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All priorities</option>
+                <option value="all">All Priorities</option>
                 <option value="high">High</option>
                 <option value="medium">Medium</option>
                 <option value="low">Low</option>
@@ -181,9 +206,9 @@ export default function MaintenanceRequestsPage() {
                 value={equipmentFilter}
                 onChange={(e) => setEquipmentFilter(e.target.value)}
                 aria-label="Filter by Equipment"
-                className="tactile-well !w-auto min-w-[150px]"
+                className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All equipment</option>
+                <option value="all">All Equipment</option>
                 {equipmentList.map((eq) => (
                   <option key={eq.id} value={eq.id}>
                     {eq.name}
@@ -194,96 +219,85 @@ export default function MaintenanceRequestsPage() {
           </div>
         </div>
 
-        {/* Requests Table */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between text-[var(--text-body)] text-[var(--ink-11)]">
-            <span className="tabular-nums">{filteredRequests.length} incident reports</span>
-            <span className="text-[var(--text-meta)] text-[var(--ink-10)]">
-              Image attachments optional
-            </span>
+        {/* Requests Table / Cards */}
+        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div className="px-4 py-3 bg-slate-50 dark:bg-[#0B1120]/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 font-semibold">
+            <span>Showing {filteredRequests.length} incident reports</span>
+            <span className="text-[11px] text-slate-400 font-mono">Image upload optional</span>
           </div>
 
-          {loading ? (
-            <TableSkeleton rows={5} columns={6} />
-          ) : filteredRequests.length === 0 ? (
-            <EmptyState
-              icon={<ClipboardList className="w-[18px] h-[18px]" strokeWidth={1.6} />}
-              title="No maintenance requests match filters"
-              description="Try clearing search or filter criteria, or submit a new incident report."
-            />
-          ) : (
-            <div className="tactile-table-shell surface-raised overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="h-[var(--row-h)] border-b-[0.5px] border-[var(--line)] text-[var(--text-body)] text-[var(--ink-12)] font-medium">
-                    <th className="py-2 px-4 font-medium">Request title</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Equipment</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Priority</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Status</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Reporter</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Submitted</th>
-                    <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)] w-[1%]">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[var(--text-body)]">
-                  {filteredRequests.map((req) => (
-                    <tr
-                      key={req.id}
-                      className="h-[var(--row-h)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--root-ink-2)] dark:hover:bg-[var(--ink-3)]"
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {filteredRequests.length === 0 ? (
+              <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                No maintenance requests match the current filters.
+              </div>
+            ) : (
+              filteredRequests.map((req) => (
+                <div
+                  key={req.id}
+                  className="p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5 max-w-2xl">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${getStatusBadgeClass(
+                          req.status
+                        )}`}
+                      >
+                        {formatStatusLabel(req.status)}
+                      </span>
+                      <span
+                        className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${getStatusBadgeClass(
+                          req.priority
+                        )}`}
+                      >
+                        {req.priority.toUpperCase()} PRIORITY
+                      </span>
+                      {req.images && req.images.length > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[10px] text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 rounded">
+                          <ImageIcon className="w-3 h-3 text-slate-400" aria-hidden="true" />
+                          Has Image
+                        </span>
+                      )}
+                    </div>
+
+                    <Link
+                      href={`/requests/${req.id}`}
+                      className="text-sm font-bold text-slate-900 dark:text-slate-100 hover:text-emerald-600 dark:hover:text-emerald-400 block"
                     >
-                      <td className="py-2.5 px-4 max-w-[260px]">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Link
-                            href={`/requests/${req.id}`}
-                            className="text-[var(--ink-12)] font-medium hover:underline truncate"
-                            title={req.title}
-                          >
-                            {req.title}
-                          </Link>
-                          {req.images && req.images.length > 0 && (
-                            <ImageIcon
-                              className="w-3.5 h-3.5 text-[var(--ink-10)] flex-shrink-0"
-                              aria-label="Has attached photo"
-                            />
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] truncate max-w-[160px]">
+                      {req.title}
+                    </Link>
+
+                    <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
+                      {req.description}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">
                         {req.equipment?.name || 'Equipment'}
-                      </td>
-                      <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)]">
-                        <StatusDot
-                          tone={getStatusTone(req.priority)}
-                          label={formatStatusLabel(req.priority)}
-                        />
-                      </td>
-                      <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)]">
-                        <StatusDot
-                          tone={getStatusTone(req.status)}
-                          label={formatStatusLabel(req.status)}
-                        />
-                      </td>
-                      <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] truncate max-w-[150px]">
-                        {req.reporter?.full_name || 'Staff'}
-                      </td>
-                      <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] tabular-nums whitespace-nowrap">
-                        {formatDate(req.created_at)}
-                      </td>
-                      <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] whitespace-nowrap">
-                        <Link
-                          href={`/requests/${req.id}`}
-                          className="tactile-pill !h-[var(--control-h-inline)] !px-2.5 !text-[var(--text-meta)]"
-                        >
-                          View
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                      </span>
+                      <span>&bull;</span>
+                      <span>Location: {req.equipment?.location}</span>
+                      <span>&bull;</span>
+                      <span>Reported by: {req.reporter?.full_name}</span>
+                      <span>&bull;</span>
+                      <span className="font-mono">{formatDate(req.created_at)}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 self-end md:self-center flex-shrink-0">
+                    <Link
+                      href={`/requests/${req.id}`}
+                      className="px-3.5 py-2 bg-slate-100 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-lg transition flex items-center gap-1"
+                    >
+                      View Details <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
       </div>
     </Shell>
   );

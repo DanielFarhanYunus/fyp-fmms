@@ -22,23 +22,25 @@ export default function DashboardRedirectPage() {
   }, [user, isLoading, router]);
 
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--ground)] p-5">
-      <div className="surface-raised tactile-card max-w-sm w-full text-center space-y-4">
-        <div className="w-6 h-6 mx-auto border-2 border-[var(--ink-10)] border-t-[var(--ink-12)] rounded-full animate-spin" />
+    <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-[#0F172A] p-4">
+      <div className="flex flex-col items-center gap-4 bg-white dark:bg-[#111827] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md max-w-sm text-center">
+        <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
         <div>
-          <h2 className="text-[var(--text-title)] leading-[var(--leading-title)] text-[var(--ink-12)] font-medium">
-            Routing to workspace…
-          </h2>
-          <p className="text-[var(--text-body)] text-[var(--ink-11)] mt-1">
-            Select a workspace below if you are not redirected automatically.
-          </p>
+          <h2 className="text-sm font-bold text-slate-800 dark:text-white">Directing to Dashboard...</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">If you are not redirected automatically, click below:</p>
         </div>
-        <div className="flex flex-col gap-2 pt-1">
-          <Link href="/dashboard/supervisor" className="tactile-btn-primary w-full">
-            Supervisor Dashboard
+        <div className="flex flex-col gap-2 w-full pt-2">
+          <Link
+            href="/dashboard/supervisor"
+            className="w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition"
+          >
+            Supervisor Dashboard &rarr;
           </Link>
-          <Link href="/dashboard/engineer" className="tactile-btn-secondary w-full">
-            Engineer Workspace
+          <Link
+            href="/dashboard/engineer"
+            className="w-full py-2 bg-slate-100 dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+          >
+            Engineer Workspace &rarr;
           </Link>
         </div>
       </div>

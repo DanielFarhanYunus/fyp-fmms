@@ -18,13 +18,6 @@ const ThemeContext = createContext<ThemeContextType>({
 
 const THEME_STORAGE_KEY = 'amkor_fmms_theme';
 
-function applyThemeToDocument(next: Theme) {
-  if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  root.classList.toggle('dark', next === 'dark');
-  root.setAttribute('data-theme', next);
-}
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('dark');
 
@@ -33,9 +26,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
       const initial: Theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
       setThemeState(initial);
-      applyThemeToDocument(initial);
+      document.documentElement.classList.toggle('dark', initial === 'dark');
     } catch {
-      applyThemeToDocument('dark');
+      document.documentElement.classList.add('dark');
     }
   }, []);
 
@@ -46,7 +39,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore storage errors
     }
-    applyThemeToDocument(next);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', next === 'dark');
+    }
   };
 
   const toggleTheme = () => {

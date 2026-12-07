@@ -3,10 +3,23 @@
 import React, { useEffect, useState } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
+import { useAuth } from '@/lib/auth-context';
 import { dataProvider } from '@/lib/data-provider';
 import { WorkOrder, PreventiveSchedule, Equipment } from '@/types';
-import { Download, FileText, RotateCcw, FileSpreadsheet } from 'lucide-react';
-import { formatDate, formatStatusLabel, getStatusTone } from '@/lib/utils';
+import {
+  FileSpreadsheet,
+  Download,
+  FileText,
+  Filter,
+  Calendar,
+  Cpu,
+  Wrench,
+  CalendarClock,
+  CheckCircle2,
+  AlertTriangle,
+  RotateCcw,
+} from 'lucide-react';
+import { formatDate, formatDateTime, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
 import {
   exportWorkOrderSummaryPDF,
   exportPreventiveCompliancePDF,
@@ -17,17 +30,18 @@ import {
   exportPreventiveComplianceCSV,
   exportEquipmentConditionCSV,
 } from '@/lib/export-csv';
-import { EmptyState, SegmentedToggle, StatusDot, TableSkeleton } from '@/components/ui/tactile';
 
 type ReportTab = 'work_orders' | 'preventive' | 'equipment';
 
 export default function ReportsPage() {
+  const { isSupervisor } = useAuth();
   const [activeTab, setActiveTab] = useState<ReportTab>('work_orders');
 
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
   const [schedules, setSchedules] = useState<PreventiveSchedule[]>([]);
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
 
+  // Filter States
   const [statusFilter, setStatusFilter] = useState('all');
   const [equipmentFilter, setEquipmentFilter] = useState('all');
   const [startDate, setStartDate] = useState('');
@@ -49,6 +63,7 @@ export default function ReportsPage() {
     loadAll();
   }, []);
 
+  // Filter logic for Work Orders
   const filteredWorkOrders = workOrders.filter((wo) => {
     const matchesStatus = statusFilter === 'all' || wo.status === statusFilter;
     const matchesEq = equipmentFilter === 'all' || wo.equipment_id === equipmentFilter;
@@ -57,6 +72,7 @@ export default function ReportsPage() {
     return matchesStatus && matchesEq && matchesStart && matchesEnd;
   });
 
+  // Filter logic for Preventive Schedules
   const filteredSchedules = schedules.filter((ps) => {
     const matchesStatus = statusFilter === 'all' || ps.status === statusFilter;
     const matchesEq = equipmentFilter === 'all' || ps.equipment_id === equipmentFilter;
@@ -65,6 +81,7 @@ export default function ReportsPage() {
     return matchesStatus && matchesEq && matchesStart && matchesEnd;
   });
 
+  // Filter logic for Equipment Condition
   const filteredEquipment = equipmentList.filter((eq) => {
     const matchesCondition = statusFilter === 'all' || eq.condition === statusFilter;
     const matchesEq = equipmentFilter === 'all' || eq.id === equipmentFilter;
@@ -77,6 +94,7 @@ export default function ReportsPage() {
     return found ? found.name.replace('[DEMO] ', '') : 'Selected Equipment';
   };
 
+  // Export handlers
   const handleExportPDF = () => {
     const filters = {
       status: statusFilter !== 'all' ? formatStatusLabel(statusFilter) : 'All Statuses',
@@ -111,78 +129,124 @@ export default function ReportsPage() {
     setEndDate('');
   };
 
-  const activeCount =
-    activeTab === 'work_orders'
-      ? filteredWorkOrders.length
-      : activeTab === 'preventive'
-      ? filteredSchedules.length
-      : filteredEquipment.length;
-
   return (
     <Shell requiredRole="supervisor">
       <Header
-        title="Reports & Export"
-        subtitle="Generate formatted PDF summaries and CSV spreadsheets from live maintenance data."
+        title="Maintenance Reports & Audit Exports"
+        subtitle="Generate formatted PDF & CSV reports for management review, compliance audits, and meetings"
         actions={
-          <>
-            <button type="button" onClick={handleExportCSV} className="tactile-btn-secondary">
-              <Download className="w-4 h-4 text-[var(--ink-9)]" strokeWidth={1.6} aria-hidden="true" />
-              <span>Export CSV</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportPDF}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
+            >
+              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+              Export PDF (jsPDF)
             </button>
-            <button type="button" onClick={handleExportPDF} className="tactile-btn-primary">
-              <FileText className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
-              <span>Export PDF</span>
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              Export CSV
             </button>
-          </>
+          </div>
         }
       />
 
-      <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-6 pt-6 pb-16 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <SegmentedToggle
-            value={activeTab}
-            onChange={(tab) => {
-              setActiveTab(tab);
+      <div className="p-4 sm:p-6 space-y-6">
+        {/* Report Tabs */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('work_orders');
               handleResetFilters();
             }}
-            ariaLabel="Report dataset"
-            options={[
-              { value: 'work_orders', label: 'Work orders' },
-              { value: 'preventive', label: 'Preventive compliance' },
-              { value: 'equipment', label: 'Equipment condition' },
-            ]}
-          />
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
+              activeTab === 'work_orders'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Wrench className="w-4 h-4" aria-hidden="true" />
+            (a) Work Order Summary (Corrective)
+          </button>
 
-          <button type="button" onClick={handleResetFilters} className="tactile-pill">
-            <RotateCcw className="w-3.5 h-3.5 text-[var(--ink-9)]" strokeWidth={1.8} aria-hidden="true" />
-            <span>Reset filters</span>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('preventive');
+              handleResetFilters();
+            }}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
+              activeTab === 'preventive'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`}
+          >
+            <CalendarClock className="w-4 h-4" aria-hidden="true" />
+            (b) Preventive Compliance (Schedule)
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('equipment');
+              handleResetFilters();
+            }}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
+              activeTab === 'equipment'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Cpu className="w-4 h-4" aria-hidden="true" />
+            (c) Equipment Condition Report
           </button>
         </div>
 
-        {/* Filter Bar */}
-        <div className="surface-raised tactile-card !p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Working Filters Box */}
+        <div className="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              Active Report Filters
+            </span>
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium flex items-center gap-1"
+            >
+              <RotateCcw className="w-3 h-3" aria-hidden="true" /> Reset Filters
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            {/* Status / Condition Filter */}
             <div>
-              <label className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
-                {activeTab === 'equipment' ? 'Condition' : 'Status'}
+              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                {activeTab === 'equipment' ? 'Equipment Condition' : 'Maintenance Status'}
               </label>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="tactile-well"
+                className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-800 dark:text-slate-100 font-medium outline-none"
               >
-                <option value="all">All values</option>
+                <option value="all">All Values</option>
                 {activeTab === 'work_orders' && (
                   <>
                     <option value="pending">Pending</option>
-                    <option value="in_progress">In progress</option>
+                    <option value="in_progress">In Progress</option>
                     <option value="completed">Completed</option>
                   </>
                 )}
                 {activeTab === 'preventive' && (
                   <>
                     <option value="scheduled">Scheduled</option>
-                    <option value="in_progress">In progress</option>
+                    <option value="in_progress">In Progress</option>
                     <option value="completed">Completed</option>
                     <option value="overdue">Overdue</option>
                   </>
@@ -192,22 +256,23 @@ export default function ReportsPage() {
                     <option value="good">Good</option>
                     <option value="fair">Fair</option>
                     <option value="poor">Poor</option>
-                    <option value="out_of_service">Out of service</option>
+                    <option value="out_of_service">Out of Service</option>
                   </>
                 )}
               </select>
             </div>
 
+            {/* Equipment Filter */}
             <div>
-              <label className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
-                Equipment
+              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                Filter by Machine
               </label>
               <select
                 value={equipmentFilter}
                 onChange={(e) => setEquipmentFilter(e.target.value)}
-                className="tactile-well"
+                className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-800 dark:text-slate-100 font-medium outline-none"
               >
-                <option value="all">All equipment</option>
+                <option value="all">All Equipment</option>
                 {equipmentList.map((eq) => (
                   <option key={eq.id} value={eq.id}>
                     {eq.name}
@@ -216,177 +281,166 @@ export default function ReportsPage() {
               </select>
             </div>
 
+            {/* Date Range Start */}
             <div>
-              <label className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
-                From date
+              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                From Date
               </label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="tactile-well"
+                className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-800 dark:text-slate-100 font-medium outline-none"
               />
             </div>
 
+            {/* Date Range End */}
             <div>
-              <label className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
-                To date
+              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                To Date
               </label>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="tactile-well"
+                className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-800 dark:text-slate-100 font-medium outline-none"
               />
             </div>
           </div>
         </div>
 
-        {/* Live Data Preview */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between text-[var(--text-body)] text-[var(--ink-11)]">
-            <span className="tabular-nums">{activeCount} records in preview</span>
-            <span className="text-[var(--text-meta)] text-[var(--ink-10)]">
-              Matches generated PDF and CSV output
-            </span>
+        {/* Live Data Table Preview */}
+        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div className="p-4 bg-slate-50 dark:bg-[#0B1120]/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                {activeTab === 'work_orders' && 'Work Order Summary (Corrective) Preview'}
+                {activeTab === 'preventive' && 'Preventive Maintenance Compliance Preview'}
+                {activeTab === 'equipment' && 'Equipment Health & Condition Preview'}
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Exact dataset that will be generated into the single PDF / CSV file.
+              </p>
+            </div>
+
+            <div className="text-xs font-mono font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 rounded border border-emerald-200 dark:border-emerald-500/35">
+              {activeTab === 'work_orders' && `${filteredWorkOrders.length} records`}
+              {activeTab === 'preventive' && `${filteredSchedules.length} routines`}
+              {activeTab === 'equipment' && `${filteredEquipment.length} machines`}
+            </div>
           </div>
 
-          {loading ? (
-            <TableSkeleton rows={5} columns={5} />
-          ) : activeCount === 0 ? (
-            <EmptyState
-              icon={<FileSpreadsheet className="w-[18px] h-[18px]" strokeWidth={1.6} />}
-              title="No records match these report filters"
-              description="Reset filters to preview and export available records."
-            />
-          ) : (
-            <div className="tactile-table-shell surface-raised overflow-x-auto">
-              {activeTab === 'work_orders' && (
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="h-[var(--row-h)] border-b-[0.5px] border-[var(--line)] text-[var(--text-body)] text-[var(--ink-12)] font-medium">
-                      <th className="py-2 px-4 font-medium w-12">#</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Title</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Equipment</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Assignee</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Status</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Due date</th>
+          <div className="overflow-x-auto">
+            {activeTab === 'work_orders' && (
+              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                <thead className="bg-slate-100 dark:bg-[#0B1120] text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th className="py-2.5 px-4">#</th>
+                    <th className="py-2.5 px-4">Title</th>
+                    <th className="py-2.5 px-4">Equipment</th>
+                    <th className="py-2.5 px-4">Assignee</th>
+                    <th className="py-2.5 px-4">Status</th>
+                    <th className="py-2.5 px-4">Due Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {filteredWorkOrders.map((wo, i) => (
+                    <tr key={wo.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="py-2.5 px-4 font-mono text-slate-400">{i + 1}</td>
+                      <td className="py-2.5 px-4 font-bold text-slate-900 dark:text-slate-100">{wo.title}</td>
+                      <td className="py-2.5 px-4">{wo.equipment?.name}</td>
+                      <td className="py-2.5 px-4">{wo.assignee?.full_name}</td>
+                      <td className="py-2.5 px-4">
+                        <span
+                          className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${getStatusBadgeClass(
+                            wo.status
+                          )}`}
+                        >
+                          {formatStatusLabel(wo.status)}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-4 font-mono">{formatDate(wo.due_date)}</td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[var(--text-body)]">
-                    {filteredWorkOrders.map((wo, i) => (
-                      <tr
-                        key={wo.id}
-                        className="h-[var(--row-h)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--root-ink-2)] dark:hover:bg-[var(--ink-3)]"
-                      >
-                        <td className="py-2.5 px-4 text-[var(--ink-10)] tabular-nums">{i + 1}</td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-12)] font-medium max-w-[240px] truncate">
-                          {wo.title}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)]">
-                          {wo.equipment?.name}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)]">
-                          {wo.assignee?.full_name}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)]">
-                          <StatusDot tone={getStatusTone(wo.status)} label={formatStatusLabel(wo.status)} />
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] tabular-nums">
-                          {formatDate(wo.due_date)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
+                  ))}
+                </tbody>
+              </table>
+            )}
 
-              {activeTab === 'preventive' && (
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="h-[var(--row-h)] border-b-[0.5px] border-[var(--line)] text-[var(--text-body)] text-[var(--ink-12)] font-medium">
-                      <th className="py-2 px-4 font-medium w-12">#</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Routine</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Equipment</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Frequency</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Next due</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Assignee</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Status</th>
+            {activeTab === 'preventive' && (
+              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                <thead className="bg-slate-100 dark:bg-[#0B1120] text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th className="py-2.5 px-4">#</th>
+                    <th className="py-2.5 px-4">PM Routine Title</th>
+                    <th className="py-2.5 px-4">Equipment</th>
+                    <th className="py-2.5 px-4">Frequency</th>
+                    <th className="py-2.5 px-4">Next Due Date</th>
+                    <th className="py-2.5 px-4">Assignee</th>
+                    <th className="py-2.5 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {filteredSchedules.map((ps, i) => (
+                    <tr key={ps.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="py-2.5 px-4 font-mono text-slate-400">{i + 1}</td>
+                      <td className="py-2.5 px-4 font-bold text-slate-900 dark:text-slate-100">{ps.title}</td>
+                      <td className="py-2.5 px-4">{ps.equipment?.name}</td>
+                      <td className="py-2.5 px-4 font-mono uppercase font-bold text-emerald-700 dark:text-emerald-400">
+                        {ps.frequency}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono">{formatDate(ps.next_due_date)}</td>
+                      <td className="py-2.5 px-4">{ps.assignee?.full_name}</td>
+                      <td className="py-2.5 px-4">
+                        <span
+                          className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${getStatusBadgeClass(
+                            ps.status
+                          )}`}
+                        >
+                          {formatStatusLabel(ps.status)}
+                        </span>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[var(--text-body)]">
-                    {filteredSchedules.map((ps, i) => (
-                      <tr
-                        key={ps.id}
-                        className="h-[var(--row-h)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--root-ink-2)] dark:hover:bg-[var(--ink-3)]"
-                      >
-                        <td className="py-2.5 px-4 text-[var(--ink-10)] tabular-nums">{i + 1}</td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-12)] font-medium max-w-[240px] truncate">
-                          {ps.title}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)]">
-                          {ps.equipment?.name}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] capitalize">
-                          {ps.frequency}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] tabular-nums">
-                          {formatDate(ps.next_due_date)}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)]">
-                          {ps.assignee?.full_name}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)]">
-                          <StatusDot tone={getStatusTone(ps.status)} label={formatStatusLabel(ps.status)} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
+                  ))}
+                </tbody>
+              </table>
+            )}
 
-              {activeTab === 'equipment' && (
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="h-[var(--row-h)] border-b-[0.5px] border-[var(--line)] text-[var(--text-body)] text-[var(--ink-12)] font-medium">
-                      <th className="py-2 px-4 font-medium w-12">#</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Equipment</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Type</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Location</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Condition</th>
-                      <th className="py-2 px-4 font-medium border-l-[0.5px] border-[var(--line)]">Added</th>
+            {activeTab === 'equipment' && (
+              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                <thead className="bg-slate-100 dark:bg-[#0B1120] text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th className="py-2.5 px-4">#</th>
+                    <th className="py-2.5 px-4">Equipment Tag</th>
+                    <th className="py-2.5 px-4">Type</th>
+                    <th className="py-2.5 px-4">Location</th>
+                    <th className="py-2.5 px-4">Condition</th>
+                    <th className="py-2.5 px-4">Added Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {filteredEquipment.map((eq, i) => (
+                    <tr key={eq.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="py-2.5 px-4 font-mono text-slate-400">{i + 1}</td>
+                      <td className="py-2.5 px-4 font-bold text-slate-900 dark:text-slate-100">{eq.name}</td>
+                      <td className="py-2.5 px-4">{eq.equipment_type}</td>
+                      <td className="py-2.5 px-4">{eq.location}</td>
+                      <td className="py-2.5 px-4">
+                        <span
+                          className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${getStatusBadgeClass(
+                            eq.condition
+                          )}`}
+                        >
+                          {formatStatusLabel(eq.condition)}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-4 font-mono">{formatDate(eq.created_at)}</td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y-[0.5px] divide-[var(--line)] text-[var(--text-body)]">
-                    {filteredEquipment.map((eq, i) => (
-                      <tr
-                        key={eq.id}
-                        className="h-[var(--row-h)] transition-colors duration-[var(--dur-hover)] hover:bg-[var(--root-ink-2)] dark:hover:bg-[var(--ink-3)]"
-                      >
-                        <td className="py-2.5 px-4 text-[var(--ink-10)] tabular-nums">{i + 1}</td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-12)] font-medium">
-                          {eq.name}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)]">
-                          {eq.equipment_type}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)]">
-                          {eq.location}
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)]">
-                          <StatusDot tone={getStatusTone(eq.condition)} label={formatStatusLabel(eq.condition)} />
-                        </td>
-                        <td className="py-2.5 px-4 border-l-[0.5px] border-[var(--line)] text-[var(--ink-11)] tabular-nums">
-                          {formatDate(eq.created_at)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          )}
-        </section>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
       </div>
     </Shell>
   );

@@ -8,7 +8,7 @@ import { dataProvider } from '@/lib/data-provider';
 import { EquipmentCondition } from '@/types';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { Cpu, ArrowLeft, AlertCircle } from 'lucide-react';
 
 const COMMON_SEMICONDUCTOR_TYPES = [
   'Test Handler',
@@ -40,12 +40,12 @@ export default function NewEquipmentPage() {
     setError(null);
 
     if (!isSupervisor) {
-      setError('Only active Supervisors are authorized to add equipment.');
+      setError('Access Denied: Only Supervisors are authorized to manage Equipment.');
       return;
     }
 
     if (!name.trim() || !equipmentType || !location.trim()) {
-      setError('Please fill in Name, Type, and Location.');
+      setError('Please fill in Name, Equipment Type, and Location.');
       return;
     }
 
@@ -60,8 +60,8 @@ export default function NewEquipmentPage() {
       });
 
       router.push(`/equipment/${created.id}`);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to register equipment');
+    } catch (err: any) {
+      setError(err?.message || 'Failed to add equipment');
       setSubmitting(false);
     }
   };
@@ -69,62 +69,61 @@ export default function NewEquipmentPage() {
   return (
     <Shell requiredRole="supervisor">
       <Header
-        title="Register Equipment"
-        subtitle="Add a semiconductor production machine to the AMKOR registry."
+        title="Register New Semiconductor Equipment"
+        subtitle="Add a cleanroom machine to the factory maintenance inventory"
         actions={
-          <Link href="/equipment" className="tactile-btn-secondary">
-            <ArrowLeft className="w-4 h-4 text-[var(--ink-9)]" strokeWidth={1.6} aria-hidden="true" />
-            <span>Back to registry</span>
+          <Link
+            href="/equipment"
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            Back to Catalog
           </Link>
         }
       />
 
-      <div className="w-full max-w-[620px] mx-auto px-5 sm:px-6 pt-6 pb-16">
-        <div className="surface-raised tactile-card space-y-6">
-          <div>
-            <h2 className="text-[var(--text-title)] leading-[var(--leading-title)] text-[var(--ink-12)] font-medium">
-              Machine specifications
-            </h2>
-            <p className="text-[var(--text-body)] leading-[var(--leading-body)] text-[var(--ink-11)] mt-0.5">
-              Equipment records link incident requests, corrective work orders, and PM history.
+      <div className="p-4 sm:p-6 max-w-3xl">
+        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-6">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">Machine Registration Form</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Equipment is the primary maintained entity in AMKOR (no school buildings, no separate asset hierarchies).
             </p>
           </div>
 
           {error && (
-            <div
-              role="alert"
-              className="rounded-[var(--radius-control)] bg-[var(--red-3)] text-[var(--red-11)] ring-[0.5px] ring-[var(--red-6)] p-3 text-[var(--text-body)]"
-            >
-              {error}
+            <div className="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs rounded-lg p-3 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Equipment Name */}
             <div>
-              <label htmlFor="eq-name" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
-                Equipment tag / name
+              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                Equipment Tag / Name *
               </label>
               <input
-                id="eq-name"
                 type="text"
-                placeholder="Wire Bonder WB-14"
+                placeholder="e.g. Wire Bonder WB-14 or Curing Oven CO-05"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="tactile-well"
+                className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
               />
             </div>
 
+            {/* Type & Condition */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="eq-type" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
-                  Equipment type
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  Semiconductor Equipment Type *
                 </label>
                 <select
-                  id="eq-type"
                   value={equipmentType}
                   onChange={(e) => setEquipmentType(e.target.value)}
-                  className="tactile-well"
+                  className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
                 >
                   {COMMON_SEMICONDUCTOR_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -135,66 +134,64 @@ export default function NewEquipmentPage() {
               </div>
 
               <div>
-                <label htmlFor="eq-cond" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
-                  Initial condition
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  Initial Condition *
                 </label>
                 <select
-                  id="eq-cond"
                   value={condition}
                   onChange={(e) => setCondition(e.target.value as EquipmentCondition)}
-                  className="tactile-well"
+                  className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
                 >
-                  <option value="good">Good (Operational)</option>
-                  <option value="fair">Fair (Minor wear)</option>
-                  <option value="poor">Poor (Needs attention)</option>
-                  <option value="out_of_service">Out of service (Lockout)</option>
+                  <option value="good">Good (Fully Operational)</option>
+                  <option value="fair">Fair (Operable with Wear)</option>
+                  <option value="poor">Poor (Requires Attention)</option>
+                  <option value="out_of_service">Out of Service (Lockout)</option>
                 </select>
               </div>
             </div>
 
+            {/* Factory Location */}
             <div>
-              <label htmlFor="eq-loc" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
-                Factory location
+              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                Factory Location / Production Area *
               </label>
               <input
-                id="eq-loc"
                 type="text"
-                placeholder="Cleanroom Bay 2, Line 3"
+                placeholder="e.g. Cleanroom Bay 2, Line 3 or Sub-Assembly Hall A"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 required
-                className="tactile-well"
+                className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
               />
             </div>
 
+            {/* Description */}
             <div>
-              <label htmlFor="eq-desc" className="block text-[var(--text-body)] text-[var(--ink-12)] mb-1.5">
-                Technical notes <span className="text-[var(--ink-10)]">(optional)</span>
+              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                Technical Specifications &amp; Notes
               </label>
               <textarea
-                id="eq-desc"
                 rows={3}
-                placeholder="Capacity ratings, process temperatures, and maintenance guidelines…"
+                placeholder="Capacity ratings, process temperatures, supplier details, maintenance guidelines..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="tactile-textarea"
+                className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"
               />
             </div>
 
-            <div className="pt-4 relative flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
-              <div className="absolute inset-x-0 top-0 h-[0.5px] bg-[var(--line)]" aria-hidden="true" />
-              <Link href="/equipment" className="tactile-btn-secondary w-full sm:w-auto">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <Link
+                href="/equipment"
+                className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              >
                 Cancel
               </Link>
-              <button type="submit" disabled={submitting} className="tactile-btn-primary w-full sm:w-auto">
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2} aria-hidden="true" />
-                    <span>Registering…</span>
-                  </>
-                ) : (
-                  <span>Register equipment</span>
-                )}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition disabled:opacity-50"
+              >
+                {submitting ? 'Registering...' : 'Register Equipment'}
               </button>
             </div>
           </form>
