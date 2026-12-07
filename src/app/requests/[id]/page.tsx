@@ -9,18 +9,13 @@ import { MaintenanceRequest } from '@/types';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ClipboardList,
   ArrowLeft,
   Wrench,
-  Clock,
-  User,
-  Cpu,
-  Image as ImageIcon,
-  CheckCircle2,
   ExternalLink,
   PlusCircle,
 } from 'lucide-react';
-import { formatDate, formatDateTime, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
+import { formatDateTime, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
+import { RequestImagesGallery } from '@/components/requests/request-images-gallery';
 
 export default function MaintenanceRequestDetailPage() {
   const params = useParams();
@@ -174,34 +169,10 @@ export default function MaintenanceRequestDetailPage() {
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
               Incident Inspection Image (Optional Attachment)
             </h3>
-            {request.images && request.images.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {request.images.map((img) => (
-                  <div
-                    key={img.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-[#1E293B] p-2"
-                  >
-                    <div className="h-48 bg-slate-900 rounded-lg flex flex-col items-center justify-center text-slate-300 p-4 text-center">
-                      <ImageIcon className="w-10 h-10 text-emerald-400 mb-2" aria-hidden="true" />
-                      <span className="text-xs font-mono font-semibold text-slate-200">
-                        {img.storage_path}
-                      </span>
-                      <span className="text-[10px] text-slate-400 mt-1">
-                        Stored in Supabase Storage bucket <code>request-images</code>
-                      </span>
-                    </div>
-                    <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-400 flex justify-between px-1">
-                      <span>Uploaded: {formatDate(img.uploaded_at)}</span>
-                      <span className="font-mono text-emerald-700 dark:text-emerald-400">Verified</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#1E293B]/60 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
-                No photo was attached for this incident. As specified in PRD v1.3, image upload is optional and not mandatory for maintenance execution.
-              </div>
-            )}
+            <RequestImagesGallery
+              images={request.images}
+              emptyMessage="No photo was attached for this incident. As specified in PRD v1.3, image upload is optional and not mandatory for maintenance execution."
+            />
           </div>
         </div>
       </div>

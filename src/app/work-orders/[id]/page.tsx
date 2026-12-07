@@ -25,6 +25,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { formatDate, formatDateTime, getStatusBadgeClass, formatStatusLabel } from '@/lib/utils';
+import { RequestImagesGallery } from '@/components/requests/request-images-gallery';
 
 export default function WorkOrderDetailPage() {
   const params = useParams();
@@ -280,6 +281,15 @@ export default function WorkOrderDetailPage() {
               </div>
               <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">{order.request.title}</p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">{order.request.description}</p>
+            </div>
+          )}
+
+          {order.images && order.images.length > 0 && (
+            <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                Incident Inspection Image
+              </h3>
+              <RequestImagesGallery images={order.images} />
             </div>
           )}
         </div>

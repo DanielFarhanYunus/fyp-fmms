@@ -5,6 +5,7 @@ import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
 import { dataProvider } from '@/lib/data-provider';
+import { uploadRequestImage } from '@/lib/image-upload';
 import { Equipment, RequestPriority } from '@/types';
 import { useRouter } from 'next/navigation';
 import {
@@ -40,15 +41,42 @@ export default function NewMaintenanceRequestPage() {
     loadEq();
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const applySelectedFile = (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      setError('Please select a valid image file (JPEG, PNG, WebP).');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Image size must be 10MB or smaller.');
+      return;
+    }
+    setError(null);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
+      applySelectedFile(e.target.files[0]);
+    }
+  };
+
+  const handleDropFile = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      applySelectedFile(e.dataTransfer.files[0]);
     }
   };
 
   const handleRemoveImage = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedFile(null);
     setPreviewUrl(null);
   };
@@ -69,8 +97,8 @@ export default function NewMaintenanceRequestPage() {
     try {
       let imageStoragePath: string | undefined = undefined;
       if (selectedFile) {
-        // Simulated or real Supabase storage path
-        imageStoragePath = `request-images/${Date.now()}-${selectedFile.name.replace(/\s+/g, '_')}`;
+        const uploaded = await uploadRequestImage(selectedFile);
+        imageStoragePath = uploaded.storagePath;
       }
 
       await dataProvider.createMaintenanceRequest(
@@ -218,7 +246,11 @@ export default function NewMaintenanceRequestPage() {
               </div>
 
               {!previewUrl ? (
-                <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer transition bg-slate-50/50 dark:bg-[#1E293B]/50 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20">
+                <label
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={handleDropFile}
+                  className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer transition bg-slate-50/50 dark:bg-[#1E293B]/50 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20"
+                >
                   <Upload className="w-6 h-6 text-slate-400 mb-2" aria-hidden="true" />
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                     Click to select photo or drag here
