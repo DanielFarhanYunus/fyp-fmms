@@ -10,11 +10,12 @@
 
 ![AMKOR FMMS System Architecture Diagram](./01-system-architecture-fmms.png)
 
-### Architecture Summary
-- **Actors Layer (Strictly 2 Roles):** `Facility Supervisor` (full governance, staff provisioning, equipment management, corrective & preventive assignment, PDF/CSV exports) and `Maintenance Engineer` (incident reporting with optional photos, status updates/reversals with mandatory audit logging, assigned PM routines). Public registration is disabled.
-- **Presentation & Client Layer (`src/app/*`, `src/components/*`, `src/lib/*`):** Next.js 14 App Router UI featuring a collapsible viewport-locked navigation rail (`Shell`, `Sidebar`, `Header`, `NotificationMenu`), in-place creation pop-up modals (`SubmitRequestModal`, `CreateWorkOrderModal`, `CreatePreventiveModal`, `CreateEquipmentModal`, user modal), `Recharts` visualizations, and single-file export utilities (`jsPDF + jspdf-autotable` and CSV).
-- **Edge & Server Application Layer (`src/middleware.ts`, `src/app/api/admin/users/route.ts`):** Server-side SSR session refresh (`@supabase/ssr`), RBAC route protection, and privileged Supervisor-only user provisioning backed by `SUPABASE_SERVICE_ROLE_KEY`.
-- **Supabase Backend Platform:** Managed `auth.users`, 9 Postgres tables guarded by Row-Level Security (`current_app_user_id()`, `is_supervisor()`, `is_active_staff()`), and the `request-images` Storage bucket with compressed JPEG inline fallback.
+### Architecture Summary (Monochrome MVC + Supabase Architecture)
+- **Actor (`Supervisor / Engineer`):** Strictly two closed-access staff roles interact with the Next.js interface; public registration is disabled.
+- **View (`Next.js Pages & Modals` — `src/app/*`, `src/components/*`):** React App Router pages and in-place pop-up modals (`SubmitRequestModal`, `CreateWorkOrderModal`, `CreatePreventiveModal`, `CreateEquipmentModal`, user modal) styled with Tailwind CSS, paired with `Recharts` analytics and single-file `jsPDF` / CSV exports.
+- **Controller (`Next.js Middleware & API` — `src/middleware.ts`, `src/app/api/admin/users/route.ts`):** Intercepts user requests to handle cookie-based SSR session refresh (`@supabase/ssr`), RBAC route protection, and Supervisor-only user provisioning via `SUPABASE_SERVICE_ROLE_KEY`.
+- **Model (`DataProvider & Domain Logic` — `src/lib/*`, `src/types/index.ts`):** Coordinates domain state, Supabase SSR/browser clients, image upload helpers (`image-upload.ts` with compressed inline fallback), and Row-Level Security queries across all entity modules.
+- **Database (`Supabase PostgreSQL DB`):** Managed `auth.users`, 9 Postgres tables guarded by RLS helpers (`current_app_user_id()`, `is_supervisor()`, `is_active_staff()`), and the `request-images` Storage bucket.
 
 ---
 
