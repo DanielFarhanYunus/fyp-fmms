@@ -2,7 +2,8 @@
 
 **System:** Facility Maintenance Management System (FMMS)  
 **Facility:** AMKOR Technology Malaysia Sdn. Bhd. (Telok Panglima Garang, Selangor)  
-**Baseline:** PRD v1.3 • Next.js 14 App Router • Supabase (Auth, Postgres RLS, Storage) • Vercel
+**Baseline:** PRD v1.3 • Next.js 14 App Router • Supabase (Auth, Postgres RLS, Storage) • Vercel  
+**Diagram Format:** A4 Landscape (`3369 × 2382 px`, @3x print-grade resolution)
 
 ---
 
