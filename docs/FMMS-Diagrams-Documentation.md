@@ -151,3 +151,11 @@ classDiagram
 4. **WF-04 Work Order Detail & Audit Trail (`/work-orders/[id]`):** Bidirectional status transition buttons, linked inspection photo zoom lightbox, and immutable `work_order_status_log` history.
 5. **WF-05 Preventive Schedules, Equipment & Reports (`/preventive`, `/equipment`, `/reports`):** Dedicated PM schedule table (`+ New PM Modal`), Equipment catalog (`+ Add Equipment Modal`), and single-file PDF (`jsPDF`) / CSV reporting.
 6. **WF-06 Engineer Workspace & User Provisioning (`/dashboard/engineer`, `/users`):** Assigned work overview (`+ Report Modal`) and Supervisor-only user management modal (`supervisor | engineer` strict role switch).
+
+### Individual Per-Screen UI Wireframes (A4 Landscape, 1 Screen per Page)
+- **WF-01 Staff Authentication Portal:** [03a-wf01-staff-login.png](./03a-wf01-staff-login.png)
+- **WF-02 Supervisor Operations Dashboard:** [03b-wf02-supervisor-dashboard.png](./03b-wf02-supervisor-dashboard.png)
+- **WF-03 Maintenance Requests & Pop-Up Modal:** [03c-wf03-maintenance-requests-modal.png](./03c-wf03-maintenance-requests-modal.png)
+- **WF-04 Work Order Detail & Audit Trail:** [03d-wf04-work-order-detail-audit.png](./03d-wf04-work-order-detail-audit.png)
+- **WF-05 Preventive Schedules, Equipment & Reports Export:** [03e-wf05-preventive-equipment-reports.png](./03e-wf05-preventive-equipment-reports.png)
+- **WF-06 Engineer Workspace & User Provisioning:** [03f-wf06-engineer-workspace-users.png](./03f-wf06-engineer-workspace-users.png)
