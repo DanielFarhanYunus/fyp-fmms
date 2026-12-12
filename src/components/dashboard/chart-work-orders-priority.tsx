@@ -28,15 +28,16 @@ export function ChartWorkOrdersPriority({ data }: Props) {
   if (!mounted) {
     return (
       <div className="h-[280px] flex items-center justify-center glass-card">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-[#C9A55C] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
+  // Distinct from status colors & harmonized with Amkor Deep Navy + Soft Gold
   const priorityPalette: Record<string, string> = {
-    high: '#be123c',
-    medium: '#b45309',
-    low: '#64748b',
+    high: '#0B1F3F',
+    medium: '#C9A55C',
+    low: '#94a3b8',
   };
 
   const styledData = data.map((item) => ({
@@ -69,7 +70,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
             <span>Requests: <strong>{item.count}</strong></span>
             <span>({item.percentage}%)</span>
           </div>
-          <p className="text-[10px] text-emerald-300 mt-1 flex items-center gap-0.5">
+          <p className="text-[10px] text-[#C9A55C] mt-1 flex items-center gap-0.5">
             Click to filter incident requests <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
@@ -83,7 +84,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-2 rounded-xl bg-slate-900/10 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700 flex-shrink-0">
+            <span className="p-2 rounded-xl bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#C9A55C] border border-[#0B1F3F]/15 dark:border-[#C9A55C]/30 flex-shrink-0">
               <AlertTriangle className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -146,11 +147,11 @@ export function ChartWorkOrdersPriority({ data }: Props) {
       </div>
 
       <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-        <span>Rose (High) / Ochre (Medium) / Slate (Low)</span>
+        <span>Deep Navy (High) / Soft Gold (Medium) / Slate (Low)</span>
         <button
           type="button"
           onClick={() => router.push('/requests')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
+          className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
           Incident reports &rarr;
         </button>

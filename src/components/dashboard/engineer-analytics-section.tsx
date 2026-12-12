@@ -197,7 +197,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
                   <Bar
                     dataKey="completed"
                     name="Completed Orders"
-                    fill="#10b981"
+                    fill="#16a34a"
                     radius={[6, 6, 0, 0]}
                     cursor="pointer"
                     onClick={() => router.push('/work-orders')}
@@ -251,7 +251,15 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
                 <PieChart>
                   <Tooltip content={<StatusTooltip />} />
                   <Pie
-                    data={data?.myWorkByStatus || []}
+                    data={(data?.myWorkByStatus || []).map((item) => ({
+                      ...item,
+                      color:
+                        item.status === 'completed'
+                          ? '#16a34a'
+                          : item.status === 'in_progress'
+                          ? '#d97706'
+                          : '#dc2626',
+                    }))}
                     cx="50%"
                     cy="50%"
                     innerRadius={52}
@@ -262,10 +270,16 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
                     cursor="pointer"
                     onClick={() => router.push('/work-orders')}
                   >
-                    {data?.myWorkByStatus.map((entry, index) => (
+                    {(data?.myWorkByStatus || []).map((entry, index) => (
                       <Cell
                         key={`cell-${index}`}
-                        fill={entry.color}
+                        fill={
+                          entry.status === 'completed'
+                            ? '#16a34a'
+                            : entry.status === 'in_progress'
+                            ? '#d97706'
+                            : '#dc2626'
+                        }
                         className="hover:opacity-85 transition cursor-pointer"
                       />
                     ))}

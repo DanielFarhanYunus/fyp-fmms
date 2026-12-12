@@ -29,12 +29,24 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
   if (!mounted) {
     return (
       <div className="h-[280px] flex items-center justify-center glass-card">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-[#C9A55C] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
-  const hasData = data && data.length > 0 && total > 0;
+  // Refined semantic status tones (Green = Completed, Amber = In Progress, Red = Pending/Overdue)
+  const statusPalette: Record<string, string> = {
+    completed: '#16a34a',
+    in_progress: '#d97706',
+    pending: '#dc2626',
+  };
+
+  const styledData = data.map((item) => ({
+    ...item,
+    color: statusPalette[item.status] || item.color,
+  }));
+
+  const hasData = styledData && styledData.length > 0 && total > 0;
 
   const handleClick = (entry: any) => {
     if (entry && entry.status) {
@@ -58,7 +70,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
             <span>Orders: <strong>{item.count}</strong></span>
             <span>({item.percentage}%)</span>
           </div>
-          <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-0.5">
+          <p className="text-[10px] text-[#C9A55C] mt-1 flex items-center gap-0.5">
             Click to filter work orders <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
@@ -101,7 +113,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
             <PieChart>
               <Tooltip content={<CustomTooltip />} />
               <Pie
-                data={data}
+                data={styledData}
                 cx="50%"
                 cy="50%"
                 innerRadius={55}
@@ -112,7 +124,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
                 cursor="pointer"
                 onClick={handleClick}
               >
-                {data.map((entry, index) => (
+                {styledData.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
                     fill={entry.color}
@@ -139,7 +151,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
         <button
           type="button"
           onClick={() => router.push('/work-orders')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
+          className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
           View all &rarr;
         </button>

@@ -25,8 +25,8 @@ export function ChartEquipmentType({ data }: Props) {
   const [mounted, setMounted] = useState(false);
 
   const isDark = theme === 'dark';
-  const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
-  const axisStroke = isDark ? '#334155' : '#cbd5e1';
+  const gridStroke = isDark ? '#1e293b' : '#ebe4d6';
+  const axisStroke = isDark ? '#334155' : '#dfd7c7';
   const tickColor = isDark ? '#94a3b8' : '#475569';
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function ChartEquipmentType({ data }: Props) {
   if (!mounted) {
     return (
       <div className="h-[280px] flex items-center justify-center glass-card">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-[#C9A55C] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -132,7 +132,7 @@ export function ChartEquipmentType({ data }: Props) {
               <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? 'rgba(30,41,59,0.45)' : 'rgba(226,232,240,0.45)' }} />
               <Bar
                 dataKey="count"
-                fill={isDark ? '#C9A55C' : '#0B1F3F'}
+                fill={isDark ? '#C9A55C' : '#143B73'}
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"
                 onClick={handleBarClick}

@@ -26,10 +26,10 @@ export function ChartEquipmentDowntime({ data }: Props) {
   const [mounted, setMounted] = useState(false);
 
   const isDark = theme === 'dark';
-  const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
-  const axisStroke = isDark ? '#334155' : '#cbd5e1';
+  const gridStroke = isDark ? '#1e293b' : '#ebe4d6';
+  const axisStroke = isDark ? '#334155' : '#dfd7c7';
   const tickColor = isDark ? '#94a3b8' : '#475569';
-  const nameTickColor = isDark ? '#e2e8f0' : '#1e293b';
+  const nameTickColor = isDark ? '#e2e8f0' : '#0B1F3F';
 
   useEffect(() => {
     setMounted(true);
@@ -64,7 +64,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
               <strong className="text-white text-xs">{item.count}</strong>
             </div>
           </div>
-          <p className="text-[10px] text-emerald-300 mt-2 flex items-center gap-0.5">
+          <p className="text-[10px] text-[#C9A55C] mt-2 flex items-center gap-0.5">
             Click to view equipment lifecycle history <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
@@ -79,8 +79,10 @@ export function ChartEquipmentDowntime({ data }: Props) {
     }
   };
 
-  // Semantic ranking colors: highest downtime risk red -> amber -> emerald
-  const barColors = ['#ef4444', '#f59e0b', '#f59e0b', '#10b981', '#10b981'];
+  // Ranked activity gradient harmonized with Amkor Corporate Navy (highest -> lowest)
+  const barColors = isDark
+    ? ['#C9A55C', '#b8944c', '#60a5fa', '#3b82f6', '#2563eb']
+    : ['#0B1F3F', '#143B73', '#1E549F', '#4A79B8', '#8AA9D6'];
 
   return (
     <div className="glass-card glass-card-hover p-5 flex flex-col justify-between h-full">
@@ -99,7 +101,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-amber-900 dark:text-amber-300 bg-amber-500/15 border border-amber-500/35 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
+          <span className="text-[10px] font-bold text-[#0B1F3F] dark:text-[#C9A55C] bg-[#F9F6EF] dark:bg-[#C9A55C]/15 border border-[#C9A55C]/50 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
             High &rarr; Low
           </span>
         </div>
