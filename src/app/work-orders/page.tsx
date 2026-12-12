@@ -170,19 +170,19 @@ function WorkOrdersContent() {
           <button
             type="button"
             onClick={() => setStatusFilter(statusFilter === 'in_progress' ? 'all' : 'in_progress')}
-            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+            className={`text-left glass-card glass-card-hover p-4 transition group ${
               statusFilter === 'in_progress'
-                ? 'border-blue-500 ring-1 ring-blue-500/30'
-                : 'border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-slate-700'
+                ? 'border-amber-500 ring-2 ring-amber-500/30'
+                : ''
             }`}
           >
-            <div className="flex items-center justify-between text-blue-700 dark:text-blue-400">
+            <div className="flex items-center justify-between text-amber-800 dark:text-amber-300">
               <span className="text-[11px] font-bold uppercase tracking-wider">In Progress</span>
-              <Activity className="w-4 h-4 text-blue-500 group-hover:scale-110 transition" aria-hidden="true" />
+              <Activity className="w-4 h-4 text-amber-500 group-hover:scale-110 transition" aria-hidden="true" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-mono font-bold text-blue-900 dark:text-white">{inProgressOrders}</span>
-              <span className="text-[11px] text-blue-700 dark:text-blue-400 font-medium">Active technician repair</span>
+              <span className="text-2xl font-mono font-bold text-slate-900 dark:text-white">{inProgressOrders}</span>
+              <span className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">Active technician repair</span>
             </div>
           </button>
 

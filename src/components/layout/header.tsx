@@ -17,7 +17,7 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
   const { open } = useSidebar();
 
   return (
-    <header className="bg-white/78 dark:bg-slate-900/80 backdrop-blur-xl border-b border-white/70 dark:border-slate-800/80 ring-1 ring-slate-200/60 dark:ring-slate-800/60 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.06)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <header className="bg-white/90 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.05)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"

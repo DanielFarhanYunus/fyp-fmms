@@ -7,33 +7,33 @@
     --font-sans: 'Fira Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --background: 210 40% 96%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 150 20% 99%; /* Crisp almost-white #f9fbfa */
+    --foreground: 222.2 47.4% 11.2%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 222.2 47.4% 11.2%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 222.2 47.4% 11.2%;
 
-    --primary: 142 76% 36%; /* Operational green #16A34A */
+    --primary: 158 64% 34%; /* Deep operational forest green */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 93%;
+    --secondary: 150 14% 95%;
     --secondary-foreground: 222.2 47.4% 11.2%;
 
-    --muted: 210 40% 94%;
-    --muted-foreground: 215.4 16.3% 40%;
+    --muted: 150 12% 95%;
+    --muted-foreground: 215.4 16.3% 42%;
 
-    --accent: 142 71% 45%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 152 69% 40%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 86%;
-    --input: 214.3 31.8% 86%;
-    --ring: 142 76% 36%;
+    --border: 214 20% 90%;
+    --input: 214 20% 88%;
+    --ring: 158 64% 34%;
 
     --radius: 0.625rem;
   }
@@ -71,11 +71,10 @@
 
 @layer components {
   .fmms-canvas {
-    background-color: #eef3f7;
+    background-color: #f9fbfa;
     background-image:
-      radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 48%),
-      radial-gradient(at 100% 0%, rgba(148, 163, 184, 0.16) 0px, transparent 45%),
-      radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.04) 0px, transparent 50%);
+      radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 42%),
+      radial-gradient(at 100% 0%, rgba(226, 232, 240, 0.28) 0px, transparent 40%);
   }
 
   .dark .fmms-canvas {
@@ -86,15 +85,15 @@
   }
 
   .glass-card {
-    @apply bg-white/75 dark:bg-slate-900/75 backdrop-blur-md border border-white/70 dark:border-slate-700/60 ring-1 ring-slate-200/75 dark:ring-slate-800/80 shadow-[0_8px_28px_-8px_rgba(15,23,42,0.07)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] rounded-2xl;
+    @apply bg-white/95 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/60 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.06)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] rounded-2xl;
   }
 
   .glass-card-hover {
-    @apply transition-[transform,box-shadow,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:bg-white/90 dark:hover:bg-slate-900/90 hover:shadow-[0_14px_34px_-10px_rgba(15,23,42,0.11)] dark:hover:shadow-[0_16px_36px_-10px_rgba(0,0,0,0.55)];
+    @apply transition-[transform,box-shadow,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:bg-white dark:hover:bg-slate-900/95 hover:shadow-[0_12px_30px_-8px_rgba(15,23,42,0.09)] dark:hover:shadow-[0_16px_36px_-10px_rgba(0,0,0,0.55)];
   }
 
   .glass-control {
-    @apply bg-white/75 dark:bg-slate-800/75 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700/80 transition-colors duration-150;
+    @apply bg-white/90 dark:bg-slate-800/75 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700/80 transition-colors duration-150;
   }
 
   .fmms-page-enter {

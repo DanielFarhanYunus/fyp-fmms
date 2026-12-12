@@ -160,7 +160,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
               />
               <Bar
                 dataKey="preventive"
-                fill="#64748b"
+                fill="#94a3b8"
                 name="preventive"
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"

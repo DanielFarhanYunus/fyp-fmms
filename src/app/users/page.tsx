@@ -169,21 +169,21 @@ export default function UserManagementPage() {
 
       <div className="p-4 sm:p-6 space-y-6">
         {/* Strict RBAC Notice */}
-        <div className="bg-slate-900 dark:bg-gradient-to-r dark:from-purple-950/50 dark:to-[#111827] text-slate-100 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs border border-slate-800 dark:border-purple-800/50">
+        <div className="bg-gradient-to-r from-[#073b2c] to-[#062f23] text-emerald-50 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm border border-emerald-700/40">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-500/15 border border-purple-500/30 text-purple-300 rounded-xl">
+            <div className="p-2 bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 rounded-xl">
               <Shield className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-white tracking-wide">
                 Role-Based Access Control Specification (PRD v1.3)
               </h3>
-              <p className="text-xs text-slate-300 mt-0.5">
+              <p className="text-xs text-emerald-100/80 mt-0.5">
                 Public registration is disabled. Only 2 valid roles exist: <strong>Supervisor (Admin)</strong> and <strong>Engineer (Maintenance Staff + Engineer merged)</strong>.
               </p>
             </div>
           </div>
-          <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
+          <span className="bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
             SECURITY ENFORCED
           </span>
         </div>
@@ -246,12 +246,12 @@ export default function UserManagementPage() {
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${
                           u.role === 'supervisor'
-                            ? 'bg-purple-100 dark:bg-purple-500/15 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-500/35'
+                            ? 'bg-[#073b2c] text-white border-[#073b2c]'
                             : 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
                         }`}
                       >
                         {u.role === 'supervisor' ? (
-                          <Shield className="w-3 h-3 text-purple-700 dark:text-purple-400" aria-hidden="true" />
+                          <Shield className="w-3 h-3 text-emerald-200" aria-hidden="true" />
                         ) : (
                           <Wrench className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                         )}
@@ -369,7 +369,7 @@ export default function UserManagementPage() {
               <label
                 className={`p-3 rounded-lg border text-xs font-bold cursor-pointer transition flex flex-col items-center gap-1 ${
                   role === 'supervisor'
-                    ? 'bg-purple-50 dark:bg-purple-500/15 border-purple-500 text-purple-900 dark:text-purple-200'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-600 text-emerald-900 dark:text-emerald-200'
                     : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -381,7 +381,7 @@ export default function UserManagementPage() {
                   onChange={() => setRole('supervisor')}
                   className="sr-only"
                 />
-                <Shield className="w-4 h-4 text-purple-600 dark:text-purple-400" aria-hidden="true" />
+                <Shield className="w-4 h-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 <span>Supervisor (Admin)</span>
               </label>
 
