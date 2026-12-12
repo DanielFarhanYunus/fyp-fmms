@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   WorkOrder,
@@ -25,6 +25,8 @@ import {
   RotateCcw,
   AlertCircle,
   Flag,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 export type DashboardStatusFilter = 'all' | 'pending' | 'in_progress' | 'completed' | 'overdue';
@@ -58,6 +60,7 @@ interface CombinedMaintenanceTableProps {
   onExportCSV?: (filteredWorkOrders: WorkOrder[]) => void;
   title?: string;
   subtitle?: string;
+  pageSize?: number;
 }
 
 type SortField = 'dueDate' | 'equipmentName' | 'status' | 'priority';
@@ -78,12 +81,14 @@ export function CombinedMaintenanceTable({
   onExportCSV,
   title = 'Combined Maintenance Operations (Corrective + Preventive)',
   subtitle = 'Unified view of Corrective Work Orders and Scheduled Preventive Maintenance',
+  pageSize = 10,
 }: CombinedMaintenanceTableProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [priorityFilter, setPriorityFilter] = useState<'all' | RequestPriority>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'corrective' | 'preventive'>('all');
   const [sortField, setSortField] = useState<SortField>('dueDate');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   const combinedRows: CombinedRow[] = useMemo(() => {
     const now = Date.now();
@@ -185,6 +190,38 @@ export function CombinedMaintenanceTable({
         return 0;
       });
   }, [combinedRows, typeFilter, statusFilter, priorityFilter, searchQuery, sortField, sortDir]);
+
+  // Reset to page 1 whenever filters, search, or sorting change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, priorityFilter, typeFilter, statusFilter, sortField, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, filteredRows.length);
+
+  const paginatedRows = useMemo(
+    () => filteredRows.slice(startIndex, endIndex),
+    [filteredRows, startIndex, endIndex]
+  );
+
+  // Build compact page number list (with ellipsis when many pages)
+  const pageNumbers = useMemo(() => {
+    const pages: (number | 'ellipsis')[] = [];
+    if (totalPages <= 5) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+      return pages;
+    }
+    pages.push(1);
+    if (safePage > 3) pages.push('ellipsis');
+    const start = Math.max(2, safePage - 1);
+    const end = Math.min(totalPages - 1, safePage + 1);
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (safePage < totalPages - 2) pages.push('ellipsis');
+    pages.push(totalPages);
+    return pages;
+  }, [safePage, totalPages]);
 
   const filteredWorkOrdersForExport = useMemo(() => {
     const ids = new Set(
@@ -403,7 +440,7 @@ export function CombinedMaintenanceTable({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/65 dark:divide-slate-800/80 text-xs">
-                {filteredRows.map((row) => {
+                {paginatedRows.map((row) => {
                   const tone = getMaintenanceTone(row.status, row.dueDate);
                   return (
                     <tr
@@ -523,7 +560,7 @@ export function CombinedMaintenanceTable({
 
           {/* Mobile Stacked Card List (On-Site Engineer Friendly, 44px Touch Targets) */}
           <div className="md:hidden divide-y divide-slate-200/70 dark:divide-slate-800">
-            {filteredRows.map((row) => {
+            {paginatedRows.map((row) => {
               const tone = getMaintenanceTone(row.status, row.dueDate);
               return (
                 <div key={row.id} className="p-4 relative space-y-2.5">
@@ -589,6 +626,84 @@ export function CombinedMaintenanceTable({
                 </div>
               );
             })}
+          </div>
+
+          {/* Pagination Bar (10 records per page) */}
+          <div className="px-4 sm:px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Showing{' '}
+              <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                {startIndex + 1}&ndash;{endIndex}
+              </span>{' '}
+              of{' '}
+              <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                {filteredRows.length}
+              </span>{' '}
+              records
+              {totalPages > 1 && (
+                <span className="ml-2 text-slate-500 dark:text-slate-400">
+                  (Page {safePage} of {totalPages})
+                </span>
+              )}
+            </p>
+
+            {totalPages > 1 && (
+              <nav
+                aria-label="Maintenance table pagination"
+                className="flex items-center gap-1.5 flex-wrap"
+              >
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage <= 1}
+                  aria-label="Previous page"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl glass-control hover:bg-white dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors duration-150"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  Prev
+                </button>
+
+                <div className="flex items-center gap-1">
+                  {pageNumbers.map((item, idx) =>
+                    item === 'ellipsis' ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="px-2 text-xs text-slate-400 select-none"
+                        aria-hidden="true"
+                      >
+                        &hellip;
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setCurrentPage(item)}
+                        aria-current={item === safePage ? 'page' : undefined}
+                        aria-label={`Page ${item}`}
+                        className={`min-w-[36px] min-h-[40px] sm:min-h-[36px] px-2.5 rounded-xl font-mono text-xs font-bold transition-colors duration-150 ${
+                          item === safePage
+                            ? 'bg-emerald-600 text-white shadow-sm'
+                            : 'glass-control text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage >= totalPages}
+                  aria-label="Next page"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl glass-control hover:bg-white dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors duration-150"
+                >
+                  Next
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </nav>
+            )}
           </div>
         </>
       )}
