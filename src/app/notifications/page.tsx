@@ -69,21 +69,21 @@ export default function NotificationsPage() {
 
       <div className="p-4 sm:p-6 max-w-4xl space-y-6">
         {/* Timing Protocol Notice */}
-        <div className="bg-slate-900 dark:bg-gradient-to-r dark:from-emerald-950/70 dark:to-[#111827] text-slate-100 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs border border-slate-800 dark:border-emerald-800/60">
+        <div className="bg-gradient-to-r from-[#0E2A57] to-[#0B1F3F] text-white p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm border border-[#C9A55C]/30">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 rounded-xl">
+            <div className="p-2 bg-white/10 border border-[#C9A55C]/40 text-[#C9A55C] rounded-xl">
               <Bell className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-white tracking-wide">
                 Notification Channel Protocol (In-App Only)
               </h3>
-              <p className="text-xs text-slate-300 mt-0.5">
+              <p className="text-xs text-blue-100/80 mt-0.5">
                 Engineer alerts: <strong>1 day before + on due day</strong> (before maintenance), and <strong>when completed</strong>. Supervisor alerts: <strong>when work order is closed</strong>.
               </p>
             </div>
           </div>
-          <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
+          <span className="bg-[#C9A55C] text-[#0B1F3F] text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
             IN-APP ONLY
           </span>
         </div>
@@ -107,7 +107,7 @@ export default function NotificationsPage() {
                 <div
                   key={n.id}
                   className={`p-4 transition hover:bg-slate-50 dark:hover:bg-slate-800/40 flex flex-col sm:flex-row sm:items-start justify-between gap-4 ${
-                    !n.is_read ? 'bg-emerald-50/30 dark:bg-emerald-950/25 border-l-4 border-emerald-500' : ''
+                    !n.is_read ? 'bg-[#F9F6EF]/80 dark:bg-[#0B1F3F]/40 border-l-4 border-[#C9A55C]' : ''
                   }`}
                 >
                   <div className="space-y-1 max-w-2xl">
@@ -136,7 +136,7 @@ export default function NotificationsPage() {
                           <span>&bull;</span>
                           <Link
                             href={`/work-orders/${n.related_work_order_id}`}
-                            className="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-0.5"
+                            className="text-[#0B4A8B] dark:text-[#C9A55C] hover:underline font-semibold flex items-center gap-0.5"
                           >
                             Open Work Order <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                           </Link>
@@ -148,7 +148,7 @@ export default function NotificationsPage() {
                           <span>&bull;</span>
                           <Link
                             href="/preventive"
-                            className="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-0.5"
+                            className="text-[#0B4A8B] dark:text-[#C9A55C] hover:underline font-semibold flex items-center gap-0.5"
                           >
                             Open PM Schedule <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                           </Link>
@@ -161,7 +161,7 @@ export default function NotificationsPage() {
                     <button
                       type="button"
                       onClick={() => handleMarkAsRead(n.id)}
-                      className="px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-500/15 hover:bg-emerald-200/70 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/35 rounded-md transition flex-shrink-0 flex items-center gap-1 self-start"
+                      className="px-2.5 py-1.5 text-[11px] font-semibold text-[#0B1F3F] dark:text-[#C9A55C] bg-[#0B1F3F]/10 dark:bg-[#C9A55C]/15 hover:bg-[#0B1F3F] hover:text-white dark:hover:bg-[#C9A55C] dark:hover:text-[#0B1F3F] border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35 rounded-md transition flex-shrink-0 flex items-center gap-1 self-start"
                     >
                       <CheckCheck className="w-3 h-3" aria-hidden="true" /> Mark read
                     </button>

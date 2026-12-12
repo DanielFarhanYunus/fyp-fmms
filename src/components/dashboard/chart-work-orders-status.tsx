@@ -72,7 +72,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
+            <span className="p-2 rounded-xl bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#C9A55C] border border-[#0B1F3F]/15 dark:border-[#C9A55C]/30 flex-shrink-0">
               <Wrench className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">

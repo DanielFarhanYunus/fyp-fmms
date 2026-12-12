@@ -95,7 +95,7 @@ export function NotificationMenu() {
                   <div
                     key={n.id}
                     className={`p-3.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
-                      !n.is_read ? 'bg-emerald-50/40 dark:bg-emerald-950/25 border-l-4 border-emerald-500' : ''
+                      !n.is_read ? 'bg-[#F9F6EF]/80 dark:bg-[#0B1F3F]/40 border-l-4 border-[#C9A55C]' : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">

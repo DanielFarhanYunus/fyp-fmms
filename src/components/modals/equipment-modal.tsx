@@ -97,7 +97,7 @@ export function CreateEquipmentForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
         />
       </div>
 
@@ -109,7 +109,7 @@ export function CreateEquipmentForm({
           <select
             value={equipmentType}
             onChange={(e) => setEquipmentType(e.target.value)}
-            className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+            className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
           >
             {COMMON_SEMICONDUCTOR_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -126,7 +126,7 @@ export function CreateEquipmentForm({
           <select
             value={condition}
             onChange={(e) => setCondition(e.target.value as EquipmentCondition)}
-            className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+            className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
           >
             <option value="good">Good (Fully Operational)</option>
             <option value="fair">Fair (Operable with Wear)</option>
@@ -146,7 +146,7 @@ export function CreateEquipmentForm({
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           required
-          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
         />
       </div>
 
@@ -159,7 +159,7 @@ export function CreateEquipmentForm({
           placeholder="Capacity ratings, process temperatures, supplier details, maintenance guidelines..."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"
+          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none leading-relaxed"
         />
       </div>
 

@@ -169,21 +169,21 @@ export default function UserManagementPage() {
 
       <div className="p-4 sm:p-6 space-y-6">
         {/* Strict RBAC Notice */}
-        <div className="bg-gradient-to-r from-[#073b2c] to-[#062f23] text-emerald-50 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm border border-emerald-700/40">
+        <div className="bg-gradient-to-r from-[#0E2A57] to-[#0B1F3F] text-white p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm border border-[#C9A55C]/30">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 rounded-xl">
+            <div className="p-2 bg-white/10 border border-[#C9A55C]/40 text-[#C9A55C] rounded-xl">
               <Shield className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-white tracking-wide">
                 Role-Based Access Control Specification (PRD v1.3)
               </h3>
-              <p className="text-xs text-emerald-100/80 mt-0.5">
+              <p className="text-xs text-blue-100/80 mt-0.5">
                 Public registration is disabled. Only 2 valid roles exist: <strong>Supervisor (Admin)</strong> and <strong>Engineer (Maintenance Staff + Engineer merged)</strong>.
               </p>
             </div>
           </div>
-          <span className="bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
+          <span className="bg-[#C9A55C] text-[#0B1F3F] text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
             SECURITY ENFORCED
           </span>
         </div>
@@ -198,7 +198,7 @@ export default function UserManagementPage() {
                 placeholder="Search staff by name or work email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-[#C9A55C] outline-none"
               />
             </div>
 
@@ -247,7 +247,7 @@ export default function UserManagementPage() {
                         className={`inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${
                           u.role === 'supervisor'
                             ? 'bg-[#0B1F3F] text-white border-[#0B1F3F]'
-                            : 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
+                            : 'bg-[#C9A55C]/20 text-[#0B1F3F] dark:text-[#C9A55C] border-[#C9A55C]/50'
                         }`}
                       >
                         {u.role === 'supervisor' ? (
@@ -327,7 +327,7 @@ export default function UserManagementPage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
-              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
             />
           </div>
 
@@ -341,7 +341,7 @@ export default function UserManagementPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
             />
           </div>
 
@@ -357,7 +357,7 @@ export default function UserManagementPage() {
               required={!editingUser}
               minLength={password || !editingUser ? 8 : undefined}
               autoComplete="new-password"
-              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
             />
           </div>
 
@@ -369,7 +369,7 @@ export default function UserManagementPage() {
               <label
                 className={`p-3 rounded-lg border text-xs font-bold cursor-pointer transition flex flex-col items-center gap-1 ${
                   role === 'supervisor'
-                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-600 text-emerald-900 dark:text-emerald-200'
+                    ? 'bg-[#0B1F3F]/10 dark:bg-[#C9A55C]/15 border-[#0B1F3F] dark:border-[#C9A55C] text-[#0B1F3F] dark:text-[#C9A55C]'
                     : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -388,7 +388,7 @@ export default function UserManagementPage() {
               <label
                 className={`p-3 rounded-lg border text-xs font-bold cursor-pointer transition flex flex-col items-center gap-1 ${
                   role === 'engineer'
-                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200'
+                    ? 'bg-[#0B1F3F]/10 dark:bg-[#C9A55C]/15 border-[#0B1F3F] dark:border-[#C9A55C] text-[#0B1F3F] dark:text-[#C9A55C]'
                     : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -412,7 +412,7 @@ export default function UserManagementPage() {
               id="activeCheck"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500"
+              className="rounded border-slate-300 dark:border-slate-600 text-[#0B1F3F] focus:ring-[#C9A55C]"
             />
             <label htmlFor="activeCheck" className="text-xs text-slate-700 dark:text-slate-300 font-medium cursor-pointer">
               Account is active and authorized to log in

@@ -45,7 +45,7 @@ export default function MyProfilePage() {
                     className={`inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full border ${
                       isSupervisor
                         ? 'bg-slate-900 text-white border-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:border-slate-200'
-                        : 'bg-emerald-500/15 text-emerald-800 border-emerald-500/35 dark:text-emerald-300'
+                        : 'bg-[#C9A55C]/20 text-[#0B1F3F] border-[#C9A55C]/50 dark:text-[#C9A55C]'
                     }`}
                   >
                     {isSupervisor ? (
@@ -125,7 +125,7 @@ export default function MyProfilePage() {
         {isSupervisor && (
           <section className="glass-card glass-card-hover p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex-shrink-0">
+              <div className="p-2.5 rounded-xl bg-[#0B1F3F]/10 border border-[#0B1F3F]/20 text-[#0B1F3F] dark:bg-[#C9A55C]/15 dark:border-[#C9A55C]/30 dark:text-[#C9A55C] flex-shrink-0">
                 <Users className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>

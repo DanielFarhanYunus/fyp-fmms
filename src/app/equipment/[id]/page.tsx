@@ -139,7 +139,7 @@ export default function EquipmentDetailPage() {
                 >
                   Condition: {formatStatusLabel(equipment.condition)}
                 </span>
-                <span className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 text-[9px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+                <span className="bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/15 dark:text-[#C9A55C] border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35 text-[9px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
                   AMKOR ASSET
                 </span>
               </div>
@@ -176,7 +176,7 @@ export default function EquipmentDetailPage() {
             <div className="bg-slate-50 dark:bg-[#1E293B]/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
               <div className="flex items-center justify-between text-slate-700 dark:text-slate-200 text-xs font-bold">
                 <span className="flex items-center gap-1.5">
-                  <Wrench className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /> Linked Corrective Work Orders
+                  <Wrench className="w-4 h-4 text-[#0B4A8B] dark:text-[#C9A55C]" aria-hidden="true" /> Linked Corrective Work Orders
                 </span>
                 <span className="font-mono">{activeOrders.length}</span>
               </div>
@@ -188,7 +188,7 @@ export default function EquipmentDetailPage() {
                     <Link
                       key={wo.id}
                       href={`/work-orders/${wo.id}`}
-                      className="py-1.5 flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400"
+                      className="py-1.5 flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 hover:text-[#0B4A8B] dark:hover:text-[#C9A55C]"
                     >
                       <span className="truncate max-w-xs">{wo.title}</span>
                       <span
@@ -207,7 +207,7 @@ export default function EquipmentDetailPage() {
             <div className="bg-slate-50 dark:bg-[#1E293B]/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
               <div className="flex items-center justify-between text-slate-700 dark:text-slate-200 text-xs font-bold">
                 <span className="flex items-center gap-1.5">
-                  <CalendarClock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /> Linked Preventive Schedules
+                  <CalendarClock className="w-4 h-4 text-[#0B4A8B] dark:text-[#C9A55C]" aria-hidden="true" /> Linked Preventive Schedules
                 </span>
                 <span className="font-mono">{activeSchedules.length}</span>
               </div>
@@ -219,10 +219,10 @@ export default function EquipmentDetailPage() {
                     <Link
                       key={ps.id}
                       href="/preventive"
-                      className="py-1.5 flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400"
+                      className="py-1.5 flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 hover:text-[#0B4A8B] dark:hover:text-[#C9A55C]"
                     >
                       <span className="truncate max-w-xs">{ps.title}</span>
-                      <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+                      <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-[#0B1F3F]/10 dark:bg-[#C9A55C]/15 text-[#0B1F3F] dark:text-[#C9A55C]">
                         {ps.frequency}
                       </span>
                     </Link>
@@ -237,7 +237,7 @@ export default function EquipmentDetailPage() {
         <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
           <div className="p-4 bg-slate-50/70 dark:bg-[#0B1120]/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <History className="w-4 h-4 text-[#0B4A8B] dark:text-[#C9A55C]" aria-hidden="true" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
                 Equipment Maintenance History (`maintenance_history`)
               </h3>
@@ -278,7 +278,7 @@ export default function EquipmentDetailPage() {
                     {h.work_order && (
                       <Link
                         href={`/work-orders/${h.work_order.id}`}
-                        className="text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-0.5 font-semibold"
+                        className="text-[#0B4A8B] dark:text-[#C9A55C] hover:underline flex items-center gap-0.5 font-semibold"
                       >
                         Ref: {h.work_order.title} <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                       </Link>
@@ -286,7 +286,7 @@ export default function EquipmentDetailPage() {
                     {h.preventive_schedule && (
                       <Link
                         href="/preventive"
-                        className="text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-0.5 font-semibold"
+                        className="text-[#0B4A8B] dark:text-[#C9A55C] hover:underline flex items-center gap-0.5 font-semibold"
                       >
                         Ref: {h.preventive_schedule.title} <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                       </Link>
@@ -318,7 +318,7 @@ export default function EquipmentDetailPage() {
                 <select
                   value={newCondition}
                   onChange={(e) => setNewCondition(e.target.value as EquipmentCondition)}
-                  className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+                  className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
                 >
                   <option value="good">Good (100% Operational)</option>
                   <option value="fair">Fair (Operable, Minor Drift/Wear)</option>

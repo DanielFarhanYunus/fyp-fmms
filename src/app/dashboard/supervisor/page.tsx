@@ -166,7 +166,7 @@ export default function SupervisorDashboardPage() {
               href="/reports"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] glass-control hover:bg-white dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl transition-colors duration-150"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+              <FileSpreadsheet className="w-4 h-4 text-[#0B4A8B] dark:text-[#C9A55C]" aria-hidden="true" />
               Generate Reports
             </Link>
             <button
@@ -194,7 +194,7 @@ export default function SupervisorDashboardPage() {
                   type="button"
                   onClick={() => handleCardFilter(card.key)}
                   aria-pressed={isActive}
-                  className={`text-left glass-card summary-card-lift p-5 min-h-[120px] flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                  className={`text-left glass-card summary-card-lift p-5 min-h-[120px] flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A55C] ${
                     isActive ? card.activeRing : ''
                   }`}
                 >

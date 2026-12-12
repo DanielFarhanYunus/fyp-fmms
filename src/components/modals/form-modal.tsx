@@ -60,7 +60,7 @@ export function FormModal({
         <div className="flex-shrink-0 px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1120]/60 flex items-start justify-between gap-4">
           <div className="flex items-start gap-3 min-w-0">
             {icon && (
-              <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5">
+              <div className="p-2 rounded-xl bg-[#0B1F3F]/10 border border-[#0B1F3F]/20 text-[#0B1F3F] dark:bg-[#C9A55C]/15 dark:border-[#C9A55C]/35 dark:text-[#C9A55C] flex-shrink-0 mt-0.5">
                 {icon}
               </div>
             )}

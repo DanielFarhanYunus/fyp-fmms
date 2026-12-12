@@ -92,13 +92,13 @@ function EquipmentContent() {
             onClick={() => setConditionFilter('all')}
             className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
               conditionFilter === 'all'
-                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
-                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+                ? 'border-[#0B1F3F] ring-1 ring-[#0B1F3F]/30 dark:border-[#C9A55C] dark:ring-[#C9A55C]/30'
+                : 'border-[#E8E2D5] dark:border-slate-800 hover:border-[#C9A55C] dark:hover:border-slate-700'
             }`}
           >
             <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
               <span className="text-[11px] font-bold uppercase tracking-wider">Total Machines</span>
-              <Cpu className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" aria-hidden="true" />
+              <Cpu className="w-4 h-4 text-slate-400 group-hover:text-[#0B1F3F] dark:group-hover:text-[#C9A55C] transition" aria-hidden="true" />
             </div>
             <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{totalEquipment}</div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{equipmentTypes.length} equipment types</p>
@@ -172,21 +172,21 @@ function EquipmentContent() {
         </div>
 
         {/* Semiconductor Equipment Notice */}
-        <div className="bg-slate-900 dark:bg-gradient-to-r dark:from-emerald-950/70 dark:to-[#111827] text-slate-100 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs border border-slate-800 dark:border-emerald-800/60">
+        <div className="bg-gradient-to-r from-[#0E2A57] to-[#0B1F3F] text-white p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm border border-[#C9A55C]/30">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 rounded-xl">
+            <div className="p-2 bg-white/10 border border-[#C9A55C]/40 text-[#C9A55C] rounded-xl">
               <Cpu className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-white tracking-wide">
                 Semiconductor Machine Catalog (Equipment Only)
               </h3>
-              <p className="text-xs text-slate-300 mt-0.5">
+              <p className="text-xs text-blue-100/80 mt-0.5">
                 Test Handlers, Curing Ovens, Wire Bonders, Die Attach, Molding, Plating, AOI, and Chillers. No separate facility/asset entities.
               </p>
             </div>
           </div>
-          <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
+          <span className="bg-[#C9A55C] text-[#0B1F3F] text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
             AMKOR PRODUCTION
           </span>
         </div>
@@ -201,7 +201,7 @@ function EquipmentContent() {
                 placeholder="Search equipment by name, type, location or description..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-[#C9A55C] outline-none"
               />
             </div>
 
@@ -246,7 +246,7 @@ function EquipmentContent() {
             filteredEquipment.map((eq) => (
               <div
                 key={eq.id}
-                className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500/60 shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between group"
+                className="bg-white dark:bg-[#111827] rounded-2xl border border-[#E8E2D5] dark:border-slate-800 hover:border-[#C9A55C] dark:hover:border-[#C9A55C]/60 shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between group"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -290,7 +290,7 @@ function EquipmentContent() {
                   >
                     Maintenance History &rarr;
                   </Link>
-                  <span className="bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/35 text-[9px] font-bold px-1.5 py-0.5 rounded font-mono">
+                  <span className="bg-[#0B1F3F]/10 dark:bg-[#C9A55C]/15 text-[#0B1F3F] dark:text-[#C9A55C] border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35 text-[9px] font-bold px-1.5 py-0.5 rounded font-mono">
                     ACTIVE
                   </span>
                 </div>

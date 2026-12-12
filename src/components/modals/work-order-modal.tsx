@@ -117,7 +117,7 @@ export function CreateWorkOrderForm({
       )}
 
       {initialRequestId && (
-        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-lg text-xs text-emerald-900 dark:text-emerald-200">
+        <div className="p-3 bg-[#F9F6EF] dark:bg-[#0B1F3F]/40 border border-[#C9A55C]/40 rounded-lg text-xs text-[#0B1F3F] dark:text-[#F9F6EF]">
           <span className="font-bold">Linking Incident Request ID:</span>{' '}
           <span className="font-mono break-all">{initialRequestId}</span>
         </div>
@@ -131,7 +131,7 @@ export function CreateWorkOrderForm({
           value={equipmentId}
           onChange={(e) => setEquipmentId(e.target.value)}
           required
-          className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+          className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
         >
           {equipmentList.map((eq) => (
             <option key={eq.id} value={eq.id}>
@@ -149,7 +149,7 @@ export function CreateWorkOrderForm({
           value={assignedTo}
           onChange={(e) => setAssignedTo(e.target.value)}
           required
-          className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+          className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
         >
           {engineers.map((eng) => (
             <option key={eng.id} value={eng.id}>
@@ -169,7 +169,7 @@ export function CreateWorkOrderForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
-          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
         />
       </div>
 
@@ -182,7 +182,7 @@ export function CreateWorkOrderForm({
           value={dueDate}
           onChange={(e) => setDueDate(e.target.value)}
           required
-          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
         />
       </div>
 
@@ -195,7 +195,7 @@ export function CreateWorkOrderForm({
           placeholder="Detailed technical procedure, cleanroom safety protocols, lockout-tagout instructions, required tools and calibration metrics..."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"
+          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none leading-relaxed"
         />
       </div>
 

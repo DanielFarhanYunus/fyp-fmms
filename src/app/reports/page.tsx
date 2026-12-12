@@ -323,7 +323,7 @@ export default function ReportsPage() {
               </p>
             </div>
 
-            <div className="text-xs font-mono font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 rounded border border-emerald-200 dark:border-emerald-500/35">
+            <div className="text-xs font-mono font-semibold text-[#0B1F3F] dark:text-[#C9A55C] bg-[#0B1F3F]/10 dark:bg-[#C9A55C]/15 px-2.5 py-1 rounded border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35">
               {activeTab === 'work_orders' && `${filteredWorkOrders.length} records`}
               {activeTab === 'preventive' && `${filteredSchedules.length} routines`}
               {activeTab === 'equipment' && `${filteredEquipment.length} machines`}

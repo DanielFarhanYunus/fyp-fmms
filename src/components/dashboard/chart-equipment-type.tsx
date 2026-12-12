@@ -65,7 +65,7 @@ export function ChartEquipmentType({ data }: Props) {
               <strong>{item.active}</strong>
             </div>
           </div>
-          <p className="text-[10px] text-emerald-300 mt-2 flex items-center gap-0.5">
+          <p className="text-[10px] text-[#C9A55C] mt-2 flex items-center gap-0.5">
             Click to view work orders <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
@@ -83,7 +83,7 @@ export function ChartEquipmentType({ data }: Props) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
+            <span className="p-2 rounded-xl bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#C9A55C] border border-[#0B1F3F]/15 dark:border-[#C9A55C]/30 flex-shrink-0">
               <Layers className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -132,7 +132,7 @@ export function ChartEquipmentType({ data }: Props) {
               <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? 'rgba(30,41,59,0.45)' : 'rgba(226,232,240,0.45)' }} />
               <Bar
                 dataKey="count"
-                fill="#10b981"
+                fill={isDark ? '#C9A55C' : '#0B1F3F'}
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"
                 onClick={handleBarClick}
@@ -148,7 +148,7 @@ export function ChartEquipmentType({ data }: Props) {
         <button
           type="button"
           onClick={() => router.push('/work-orders')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
+          className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
           View all &rarr;
         </button>

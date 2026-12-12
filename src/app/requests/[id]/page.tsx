@@ -105,7 +105,7 @@ export default function MaintenanceRequestDetailPage() {
                 >
                   {request.priority.toUpperCase()} PRIORITY
                 </span>
-                <span className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 text-[9px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+                <span className="bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/15 dark:text-[#C9A55C] border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35 text-[9px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
                   INCIDENT REPORT
                 </span>
               </div>
@@ -116,7 +116,7 @@ export default function MaintenanceRequestDetailPage() {
             </div>
 
             {request.work_order && (
-              <div className="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 p-3 rounded-xl flex items-center gap-2">
+              <div className="bg-[#F9F6EF] dark:bg-[#0B1F3F]/40 border border-[#C9A55C]/40 p-3 rounded-xl flex items-center gap-2">
                 <Wrench className="w-4 h-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 <div className="text-xs">
                   <span className="text-emerald-900 dark:text-emerald-200 font-semibold block">Converted to Work Order:</span>

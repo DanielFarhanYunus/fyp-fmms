@@ -145,7 +145,7 @@ export function SubmitRequestForm({
           value={equipmentId}
           onChange={(e) => setEquipmentId(e.target.value)}
           required
-          className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+          className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
         >
           {equipmentList.map((eq) => (
             <option key={eq.id} value={eq.id}>
@@ -165,7 +165,7 @@ export function SubmitRequestForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
-          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
+          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
         />
       </div>
 
@@ -211,7 +211,7 @@ export function SubmitRequestForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           required
-          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"
+          className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none leading-relaxed"
         />
       </div>
 
@@ -229,7 +229,7 @@ export function SubmitRequestForm({
           <label
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDropFile}
-            className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition bg-slate-50/50 dark:bg-[#1E293B]/50 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20"
+            className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-[#C9A55C] rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition bg-slate-50/50 dark:bg-[#1E293B]/50 hover:bg-[#F9F6EF]/60 dark:hover:bg-[#0B1F3F]/30"
           >
             <Upload className="w-6 h-6 text-slate-400 mb-2" aria-hidden="true" />
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">

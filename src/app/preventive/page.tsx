@@ -112,13 +112,13 @@ function PreventiveScheduleContent() {
             onClick={() => setStatusFilter('all')}
             className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
               statusFilter === 'all'
-                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
-                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+                ? 'border-[#0B1F3F] ring-1 ring-[#0B1F3F]/30 dark:border-[#C9A55C] dark:ring-[#C9A55C]/30'
+                : 'border-[#E8E2D5] dark:border-slate-800 hover:border-[#C9A55C] dark:hover:border-slate-700'
             }`}
           >
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span className="text-[11px] font-bold uppercase tracking-wider">Total PM</span>
-              <CalendarClock className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" aria-hidden="true" />
+              <CalendarClock className="w-4 h-4 text-slate-400 group-hover:text-[#0B1F3F] dark:group-hover:text-[#C9A55C] transition" aria-hidden="true" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-mono font-bold text-slate-900 dark:text-white">{totalSchedules}</span>
@@ -131,13 +131,13 @@ function PreventiveScheduleContent() {
             onClick={() => setStatusFilter(statusFilter === 'scheduled' ? 'all' : 'scheduled')}
             className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
               statusFilter === 'scheduled'
-                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
-                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+                ? 'border-[#0B1F3F] ring-1 ring-[#0B1F3F]/30 dark:border-[#C9A55C] dark:ring-[#C9A55C]/30'
+                : 'border-[#E8E2D5] dark:border-slate-800 hover:border-[#C9A55C] dark:hover:border-slate-700'
             }`}
           >
             <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
               <span className="text-[11px] font-bold uppercase tracking-wider">Scheduled</span>
-              <Calendar className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" aria-hidden="true" />
+              <Calendar className="w-4 h-4 text-slate-400 group-hover:text-[#0B1F3F] dark:group-hover:text-[#C9A55C] transition" aria-hidden="true" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-mono font-bold text-slate-900 dark:text-white">{scheduledCount}</span>
@@ -204,21 +204,21 @@ function PreventiveScheduleContent() {
         </div>
 
         {/* Core Differentiation Notice */}
-        <div className="bg-emerald-950/95 dark:bg-gradient-to-r dark:from-emerald-950/80 dark:to-[#111827] text-emerald-100 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs border border-emerald-800/70">
+        <div className="bg-gradient-to-r from-[#0E2A57] to-[#0B1F3F] text-white p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm border border-[#C9A55C]/30">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-emerald-400">
+            <div className="p-2 bg-white/10 border border-[#C9A55C]/40 rounded-xl text-[#C9A55C]">
               <CalendarClock className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-white tracking-wide">
                 Dedicated Preventive Maintenance Table (`preventive_schedules`)
               </h3>
-              <p className="text-xs text-emerald-200/80 mt-0.5">
+              <p className="text-xs text-blue-100/80 mt-0.5">
                 Separate from Work Orders: Triggered by scheduled calendar intervals (Weekly, Monthly, Quarterly, Yearly) — NOT by breakdown incident reports.
               </p>
             </div>
           </div>
-          <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
+          <span className="bg-[#C9A55C] text-[#0B1F3F] text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
             PREVENTIVE TABLE
           </span>
         </div>
@@ -233,7 +233,7 @@ function PreventiveScheduleContent() {
                 placeholder="Search preventive schedules by routine title, equipment, description..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-[#C9A55C] outline-none"
               />
             </div>
 
@@ -311,7 +311,7 @@ function PreventiveScheduleContent() {
                         >
                           {formatStatusLabel(ps.status)}
                         </span>
-                        <span className="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/35">
+                        <span className="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded bg-[#0B1F3F]/10 dark:bg-[#C9A55C]/15 text-[#0B1F3F] dark:text-[#C9A55C] border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35">
                           {ps.frequency}
                         </span>
                       </div>

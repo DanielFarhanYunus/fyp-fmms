@@ -145,7 +145,7 @@ export default function WorkOrderDetailPage() {
                 <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                   CORRECTIVE ONLY
                 </span>
-                <span className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 text-[9px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
+                <span className="bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/15 dark:text-[#C9A55C] border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35 text-[9px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
                   AMKOR WO
                 </span>
               </div>
@@ -401,7 +401,7 @@ export default function WorkOrderDetailPage() {
                   onChange={(e) => setStatusNote(e.target.value)}
                   placeholder="e.g. Completed optical recalibration with golden board; or Reverting to in_progress due to secondary vacuum test failure..."
                   required
-                  className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"
+                  className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none leading-relaxed"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
                   Mandatory under PRD v1.3: Audit trail will record your user identity, old status, new status, timestamp, and this note.
@@ -409,7 +409,7 @@ export default function WorkOrderDetailPage() {
               </div>
 
               {targetStatus === 'completed' && (
-                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-lg text-xs text-emerald-900 dark:text-emerald-200">
+                <div className="p-3 bg-[#F9F6EF] dark:bg-[#0B1F3F]/40 border border-[#C9A55C]/40 rounded-lg text-xs text-[#0B1F3F] dark:text-[#F9F6EF]">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 inline mr-1.5" aria-hidden="true" />
                   Marking as <strong>Completed</strong> will automatically create a permanent record in <strong>maintenance_history</strong> for this equipment and notify the Supervisor.
                 </div>

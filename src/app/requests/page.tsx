@@ -117,13 +117,13 @@ export default function MaintenanceRequestsPage() {
             }}
             className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
               statusFilter === 'all' && priorityFilter === 'all'
-                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
-                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+                ? 'border-[#0B1F3F] ring-1 ring-[#0B1F3F]/30 dark:border-[#C9A55C] dark:ring-[#C9A55C]/30'
+                : 'border-[#E8E2D5] dark:border-slate-800 hover:border-[#C9A55C] dark:hover:border-slate-700'
             }`}
           >
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span className="text-[11px] font-bold uppercase tracking-wider">Total Requests</span>
-              <ClipboardList className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 transition" aria-hidden="true" />
+              <ClipboardList className="w-4 h-4 text-slate-400 group-hover:text-[#0B1F3F] dark:group-hover:text-[#C9A55C] transition" aria-hidden="true" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-mono font-bold text-slate-900 dark:text-white">{totalRequests}</span>
@@ -201,7 +201,7 @@ export default function MaintenanceRequestsPage() {
                 placeholder="Search requests by title, description or machine..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-[#C9A55C] outline-none"
               />
             </div>
 
