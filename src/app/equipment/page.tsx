@@ -75,7 +75,7 @@ function EquipmentContent() {
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
             >
               <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
               Add Equipment
@@ -90,10 +90,10 @@ function EquipmentContent() {
           <button
             type="button"
             onClick={() => setConditionFilter('all')}
-            className={`text-left glass-card glass-card-hover p-4 transition group ${
+            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
               conditionFilter === 'all'
-                ? 'border-indigo-600 ring-2 ring-indigo-600/30'
-                : ''
+                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
+                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
             }`}
           >
             <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
@@ -201,7 +201,7 @@ function EquipmentContent() {
                 placeholder="Search equipment by name, type, location or description..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 min-h-[44px] text-xs glass-control text-slate-900 dark:text-slate-100 rounded-xl focus:ring-2 focus:ring-indigo-600/35 focus:border-indigo-600 outline-none"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
               />
             </div>
 
@@ -246,7 +246,7 @@ function EquipmentContent() {
             filteredEquipment.map((eq) => (
               <div
                 key={eq.id}
-                className="glass-card glass-card-hover hover:border-indigo-500/60 p-5 flex flex-col justify-between group"
+                className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500/60 shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between group"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">

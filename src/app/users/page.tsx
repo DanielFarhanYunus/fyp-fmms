@@ -159,7 +159,7 @@ export default function UserManagementPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
           >
             <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
             Provision New User
@@ -169,36 +169,36 @@ export default function UserManagementPage() {
 
       <div className="p-4 sm:p-6 space-y-6">
         {/* Strict RBAC Notice */}
-        <div className="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-slate-900 dark:bg-gradient-to-r dark:from-purple-950/50 dark:to-[#111827] text-slate-100 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs border border-slate-800 dark:border-purple-800/50">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-indigo-600/10 border border-indigo-600/25 text-indigo-600 dark:text-indigo-400 rounded-xl">
+            <div className="p-2 bg-purple-500/15 border border-purple-500/30 text-purple-300 rounded-xl">
               <Shield className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-wide">
+              <h3 className="text-sm font-bold text-white tracking-wide">
                 Role-Based Access Control Specification (PRD v1.3)
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+              <p className="text-xs text-slate-300 mt-0.5">
                 Public registration is disabled. Only 2 valid roles exist: <strong>Supervisor (Admin)</strong> and <strong>Engineer (Maintenance Staff + Engineer merged)</strong>.
               </p>
             </div>
           </div>
-          <span className="bg-indigo-600/10 text-indigo-700 dark:text-indigo-300 border border-indigo-600/25 text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wide font-mono">
+          <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
             SECURITY ENFORCED
           </span>
         </div>
 
         {/* Filter and Search Bar */}
-        <div className="glass-card p-4 space-y-3">
+        <div className="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
           <div className="flex flex-col md:flex-row items-center gap-3">
             <div className="relative flex-1 w-full">
-              <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" aria-hidden="true" />
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" aria-hidden="true" />
               <input
                 type="text"
                 placeholder="Search staff by name or work email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 min-h-[44px] text-xs glass-control text-slate-900 dark:text-slate-100 rounded-xl focus:ring-2 focus:ring-indigo-600/35 focus:border-indigo-600 outline-none"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
               />
             </div>
 
@@ -246,14 +246,14 @@ export default function UserManagementPage() {
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${
                           u.role === 'supervisor'
-                            ? 'bg-slate-900 text-white border-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:border-slate-200'
-                            : 'bg-indigo-600/10 text-indigo-700 dark:text-indigo-300 border-indigo-600/25'
+                            ? 'bg-purple-100 dark:bg-purple-500/15 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-500/35'
+                            : 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
                         }`}
                       >
                         {u.role === 'supervisor' ? (
-                          <Shield className="w-3 h-3" aria-hidden="true" />
+                          <Shield className="w-3 h-3 text-purple-700 dark:text-purple-400" aria-hidden="true" />
                         ) : (
-                          <Wrench className="w-3 h-3 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                          <Wrench className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                         )}
                         {u.role}
                       </span>
@@ -327,7 +327,7 @@ export default function UserManagementPage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
-              className="w-full text-xs glass-control rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-600/35 focus:border-indigo-600 outline-none"
+              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
             />
           </div>
 
@@ -341,7 +341,7 @@ export default function UserManagementPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full text-xs glass-control rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-600/35 focus:border-indigo-600 outline-none"
+              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
             />
           </div>
 
@@ -357,7 +357,7 @@ export default function UserManagementPage() {
               required={!editingUser}
               minLength={password || !editingUser ? 8 : undefined}
               autoComplete="new-password"
-              className="w-full text-xs glass-control rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-600/35 focus:border-indigo-600 outline-none"
+              className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"
             />
           </div>
 
@@ -369,7 +369,7 @@ export default function UserManagementPage() {
               <label
                 className={`p-3 rounded-lg border text-xs font-bold cursor-pointer transition flex flex-col items-center gap-1 ${
                   role === 'supervisor'
-                    ? 'bg-indigo-600/10 border-indigo-600 text-indigo-900 dark:text-indigo-200'
+                    ? 'bg-purple-50 dark:bg-purple-500/15 border-purple-500 text-purple-900 dark:text-purple-200'
                     : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -381,14 +381,14 @@ export default function UserManagementPage() {
                   onChange={() => setRole('supervisor')}
                   className="sr-only"
                 />
-                <Shield className="w-4 h-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <Shield className="w-4 h-4 text-purple-600 dark:text-purple-400" aria-hidden="true" />
                 <span>Supervisor (Admin)</span>
               </label>
 
               <label
                 className={`p-3 rounded-lg border text-xs font-bold cursor-pointer transition flex flex-col items-center gap-1 ${
                   role === 'engineer'
-                    ? 'bg-indigo-600/10 border-indigo-600 text-indigo-900 dark:text-indigo-200'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200'
                     : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -400,7 +400,7 @@ export default function UserManagementPage() {
                   onChange={() => setRole('engineer')}
                   className="sr-only"
                 />
-                <Wrench className="w-4 h-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <Wrench className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 <span>Engineer (Staff)</span>
               </label>
             </div>
@@ -412,7 +412,7 @@ export default function UserManagementPage() {
               id="activeCheck"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-600"
+              className="rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500"
             />
             <label htmlFor="activeCheck" className="text-xs text-slate-700 dark:text-slate-300 font-medium cursor-pointer">
               Account is active and authorized to log in
@@ -431,7 +431,7 @@ export default function UserManagementPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition disabled:opacity-50"
+              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition disabled:opacity-50"
             >
               {submitting ? 'Saving...' : editingUser ? 'Update Account' : 'Provision User'}
             </button>

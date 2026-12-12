@@ -38,7 +38,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
   if (!mounted) {
     return (
       <div className="h-[320px] flex items-center justify-center glass-card">
-        <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -64,7 +64,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
               <strong className="text-white text-xs">{item.count}</strong>
             </div>
           </div>
-          <p className="text-[10px] text-indigo-300 mt-2 flex items-center gap-0.5">
+          <p className="text-[10px] text-emerald-300 mt-2 flex items-center gap-0.5">
             Click to view equipment lifecycle history <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
@@ -87,7 +87,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-2 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 border border-indigo-600/20 flex-shrink-0">
+            <span className="p-2 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
               <Cpu className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -167,7 +167,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
         <button
           type="button"
           onClick={() => router.push('/equipment')}
-          className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
+          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
           Equipment &rarr;
         </button>

@@ -11,24 +11,24 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'light',
+  theme: 'dark',
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
-const THEME_STORAGE_KEY = 'amkor_fmms_theme_v2';
+const THEME_STORAGE_KEY = 'amkor_fmms_theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('light');
+  const [theme, setThemeState] = useState<Theme>('dark');
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
-      const initial: Theme = saved === 'light' || saved === 'dark' ? saved : 'light';
+      const initial: Theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
       setThemeState(initial);
       document.documentElement.classList.toggle('dark', initial === 'dark');
     } catch {
-      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('dark');
     }
   }, []);
 
