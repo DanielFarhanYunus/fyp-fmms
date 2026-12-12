@@ -27,14 +27,25 @@ export function ChartWorkOrdersPriority({ data }: Props) {
 
   if (!mounted) {
     return (
-      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">
-        <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+      <div className="h-[280px] flex items-center justify-center glass-card">
+        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
-  const hasData = data && data.length > 0 && data.some((d) => d.count > 0);
-  const total = data.reduce((acc, cur) => acc + cur.count, 0);
+  const priorityPalette: Record<string, string> = {
+    high: '#be123c',
+    medium: '#b45309',
+    low: '#64748b',
+  };
+
+  const styledData = data.map((item) => ({
+    ...item,
+    color: priorityPalette[item.priority] || item.color,
+  }));
+
+  const hasData = styledData && styledData.length > 0 && styledData.some((d) => d.count > 0);
+  const total = styledData.reduce((acc, cur) => acc + cur.count, 0);
 
   const handleClick = (entry: any) => {
     if (entry && entry.priority) {
@@ -68,40 +79,40 @@ export function ChartWorkOrdersPriority({ data }: Props) {
   };
 
   return (
-    <div className="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+    <div className="glass-card glass-card-hover p-5 flex flex-col justify-between h-full">
       <div>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/30">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="p-2 rounded-xl bg-slate-900/8 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700 flex-shrink-0">
               <AlertTriangle className="w-4 h-4" aria-hidden="true" />
             </span>
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
+            <div className="min-w-0">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
                 Work Orders by Priority
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Severity weighting derived from machine incident reports
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Urgency split: High / Medium / Low (distinct from status)
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full font-mono">
+          <span className="text-[10px] font-bold text-slate-700 dark:text-slate-200 glass-control px-2.5 py-1 rounded-full font-mono flex-shrink-0">
             {total} Evaluated
           </span>
         </div>
       </div>
 
-      <div className="h-[250px] w-full mt-2 relative flex items-center justify-center">
+      <div className="h-[245px] w-full mt-2 relative flex items-center justify-center">
         {!hasData ? (
-          <div className="flex flex-col items-center justify-center text-slate-400 text-xs">
-            <AlertCircle className="w-6 h-6 text-slate-300 dark:text-slate-600 mb-1" aria-hidden="true" />
-            <span>No data yet for selected filters</span>
+          <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
+            <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
+            <span>No maintenance records yet</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Tooltip content={<CustomTooltip />} />
               <Pie
-                data={data}
+                data={styledData}
                 cx="50%"
                 cy="50%"
                 innerRadius={55}
@@ -112,11 +123,11 @@ export function ChartWorkOrdersPriority({ data }: Props) {
                 cursor="pointer"
                 onClick={handleClick}
               >
-                {data.map((entry, index) => (
+                {styledData.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
                     fill={entry.color}
-                    className="hover:opacity-80 transition cursor-pointer"
+                    className="hover:opacity-85 transition cursor-pointer"
                   />
                 ))}
               </Pie>
@@ -124,7 +135,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
                 verticalAlign="bottom"
                 height={36}
                 formatter={(value, entry: any) => (
-                  <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                     {value} ({entry?.payload?.count || 0})
                   </span>
                 )}
@@ -134,12 +145,12 @@ export function ChartWorkOrdersPriority({ data }: Props) {
         )}
       </div>
 
-      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-        <span className="italic">Red (High) / Yellow (Medium) / Blue (Low)</span>
+      <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+        <span>Rose (High) / Ochre (Medium) / Slate (Low)</span>
         <button
           type="button"
           onClick={() => router.push('/requests')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5"
+          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
           Incident reports &rarr;
         </button>

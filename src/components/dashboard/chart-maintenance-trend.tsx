@@ -26,9 +26,9 @@ export function ChartMaintenanceTrend({ data }: Props) {
   const [mounted, setMounted] = useState(false);
 
   const isDark = theme === 'dark';
-  const gridStroke = isDark ? '#1e293b' : '#f1f5f9';
+  const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
   const axisStroke = isDark ? '#334155' : '#cbd5e1';
-  const tickColor = isDark ? '#94a3b8' : '#64748b';
+  const tickColor = isDark ? '#94a3b8' : '#475569';
 
   useEffect(() => {
     setMounted(true);
@@ -36,8 +36,8 @@ export function ChartMaintenanceTrend({ data }: Props) {
 
   if (!mounted) {
     return (
-      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">
-        <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+      <div className="h-[320px] flex items-center justify-center glass-card">
+        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -61,9 +61,9 @@ export function ChartMaintenanceTrend({ data }: Props) {
               </span>
               <strong className="text-white">{corrective}</strong>
             </div>
-            <div className="flex items-center justify-between gap-4 text-blue-400">
+            <div className="flex items-center justify-between gap-4 text-slate-300">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-blue-500" />
+                <span className="w-2 h-2 rounded-full bg-slate-400" />
                 Preventive Schedules:
               </span>
               <strong className="text-white">{preventive}</strong>
@@ -91,39 +91,39 @@ export function ChartMaintenanceTrend({ data }: Props) {
   };
 
   return (
-    <div className="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+    <div className="glass-card glass-card-hover p-5 flex flex-col justify-between h-full">
       <div>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/30">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="p-2 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
               <TrendingUp className="w-4 h-4" aria-hidden="true" />
             </span>
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-                Maintenance Trends (Proposal 2.6.2)
+            <div className="min-w-0">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
+                Maintenance Trends
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Monthly Breakdown: Corrective Work Orders vs Preventive Routines
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Corrective Work Orders vs Preventive Schedules over time
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 px-2.5 py-0.5 rounded-full font-mono">
-            6-Month Progression
+          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/12 border border-emerald-500/30 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
+            Corrective + PM
           </span>
         </div>
       </div>
 
-      <div className="h-[250px] w-full mt-2 relative flex items-center justify-center">
+      <div className="h-[260px] w-full mt-3 relative flex items-center justify-center">
         {!hasData ? (
-          <div className="flex flex-col items-center justify-center text-slate-400 text-xs">
-            <AlertCircle className="w-6 h-6 text-slate-300 dark:text-slate-600 mb-1" aria-hidden="true" />
-            <span>No data yet for selected filters</span>
+          <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
+            <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
+            <span>No maintenance records yet</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
-              margin={{ top: 12, right: 10, left: -20, bottom: 4 }}
+              margin={{ top: 12, right: 12, left: -18, bottom: 4 }}
             >
               <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
               <XAxis
@@ -138,12 +138,12 @@ export function ChartMaintenanceTrend({ data }: Props) {
                 axisLine={{ stroke: axisStroke }}
                 tickLine={false}
               />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? 'rgba(30,41,59,0.5)' : 'rgba(241,245,249,0.7)' }} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? 'rgba(30,41,59,0.45)' : 'rgba(226,232,240,0.45)' }} />
               <Legend
                 verticalAlign="bottom"
-                height={30}
+                height={32}
                 formatter={(val) => (
-                  <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                     {val === 'corrective'
                       ? 'Corrective Maintenance (Work Orders)'
                       : 'Preventive Maintenance (Schedules)'}
@@ -152,17 +152,17 @@ export function ChartMaintenanceTrend({ data }: Props) {
               />
               <Bar
                 dataKey="corrective"
-                fill="#22c55e"
+                fill="#10b981"
                 name="corrective"
-                radius={[4, 4, 0, 0]}
+                radius={[6, 6, 0, 0]}
                 cursor="pointer"
                 onClick={(entry) => handleBarClick(entry, 'corrective')}
               />
               <Bar
                 dataKey="preventive"
-                fill="#3b82f6"
+                fill="#64748b"
                 name="preventive"
-                radius={[4, 4, 0, 0]}
+                radius={[6, 6, 0, 0]}
                 cursor="pointer"
                 onClick={(entry) => handleBarClick(entry, 'preventive')}
               />
@@ -171,12 +171,12 @@ export function ChartMaintenanceTrend({ data }: Props) {
         )}
       </div>
 
-      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-        <span className="italic">Comparing breakdown events vs scheduled servicing</span>
+      <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+        <span>Comparing breakdown events vs scheduled servicing</span>
         <button
           type="button"
           onClick={() => router.push('/work-orders')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5"
+          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
           Work orders &rarr;
         </button>

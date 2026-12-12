@@ -46,7 +46,7 @@ export function NotificationMenu() {
         onClick={() => setIsOpen(!isOpen)}
         aria-label="In-app Notifications"
         aria-expanded={isOpen}
-        className="relative p-2.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/70 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition"
+        className="relative inline-flex items-center justify-center w-11 h-11 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white glass-control hover:bg-white dark:hover:bg-slate-800 rounded-xl transition-all duration-150"
         title="In-app Notifications"
       >
         <Bell className="w-4 h-4" aria-hidden="true" />
@@ -63,7 +63,7 @@ export function NotificationMenu() {
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white dark:bg-[#111827] shadow-2xl border border-slate-200 dark:border-slate-700 z-50 overflow-hidden">
+          <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl border border-white/80 dark:border-slate-700/80 ring-1 ring-slate-200/80 dark:ring-slate-800 z-50 overflow-hidden">
             <div className="px-4 py-3 bg-slate-50 dark:bg-[#0B1120] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-slate-800 dark:text-slate-100 text-sm">Notifications</span>

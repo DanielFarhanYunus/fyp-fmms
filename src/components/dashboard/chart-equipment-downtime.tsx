@@ -26,10 +26,10 @@ export function ChartEquipmentDowntime({ data }: Props) {
   const [mounted, setMounted] = useState(false);
 
   const isDark = theme === 'dark';
-  const gridStroke = isDark ? '#1e293b' : '#f1f5f9';
+  const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
   const axisStroke = isDark ? '#334155' : '#cbd5e1';
-  const tickColor = isDark ? '#94a3b8' : '#64748b';
-  const nameTickColor = isDark ? '#e2e8f0' : '#334155';
+  const tickColor = isDark ? '#94a3b8' : '#475569';
+  const nameTickColor = isDark ? '#e2e8f0' : '#1e293b';
 
   useEffect(() => {
     setMounted(true);
@@ -37,8 +37,8 @@ export function ChartEquipmentDowntime({ data }: Props) {
 
   if (!mounted) {
     return (
-      <div className="h-[280px] flex items-center justify-center bg-slate-50/50 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl">
-        <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+      <div className="h-[320px] flex items-center justify-center glass-card">
+        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -79,52 +79,52 @@ export function ChartEquipmentDowntime({ data }: Props) {
     }
   };
 
-  // Color gradient for ranking: highest activity gets orange/red hue, descending to emerald
-  const barColors = ['#ef4444', '#f97316', '#f59e0b', '#059669', '#10b981'];
+  // Semantic ranking colors: highest downtime risk red -> amber -> emerald
+  const barColors = ['#ef4444', '#f59e0b', '#f59e0b', '#10b981', '#10b981'];
 
   return (
-    <div className="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+    <div className="glass-card glass-card-hover p-5 flex flex-col justify-between h-full">
       <div>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/30">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="p-2 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
               <Cpu className="w-4 h-4" aria-hidden="true" />
             </span>
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-                Equipment Downtime &amp; Activity (Proposal 2.6.2)
+            <div className="min-w-0">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
+                Equipment Downtime &amp; Activity
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Top 5 Semiconductor Machines by Maintenance Interventions
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Top 5 facilities equipment by maintenance records
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 px-2.5 py-0.5 rounded-full font-mono">
-            Ranked High &rarr; Low
+          <span className="text-[10px] font-bold text-amber-900 dark:text-amber-300 bg-amber-500/15 border border-amber-500/35 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
+            High &rarr; Low
           </span>
         </div>
 
         {/* Mandatory Scope Clarification (No IoT sensor data) */}
-        <div className="mt-2.5 bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-300">
-          <Info className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" aria-hidden="true" />
+        <div className="mt-2.5 glass-control rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300">
+          <Info className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
           <span>
-            Computed strictly from <strong>maintenance records</strong> (corrective work orders &amp; service logs). No IoT/sensor measurements.
+            Based on <strong>maintenance records only</strong> (work orders &amp; service logs). No IoT/sensor data.
           </span>
         </div>
       </div>
 
-      <div className="h-[235px] w-full mt-2 relative flex items-center justify-center">
+      <div className="h-[225px] w-full mt-2 relative flex items-center justify-center">
         {!hasData ? (
-          <div className="flex flex-col items-center justify-center text-slate-400 text-xs">
-            <AlertCircle className="w-6 h-6 text-slate-300 dark:text-slate-600 mb-1" aria-hidden="true" />
-            <span>No data yet for selected filters</span>
+          <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
+            <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
+            <span>No maintenance records yet</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
               layout="vertical"
-              margin={{ top: 8, right: 20, left: 25, bottom: 0 }}
+              margin={{ top: 8, right: 20, left: 16, bottom: 0 }}
             >
               <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
               <XAxis
@@ -142,10 +142,10 @@ export function ChartEquipmentDowntime({ data }: Props) {
                 axisLine={{ stroke: axisStroke }}
                 tickLine={false}
               />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? 'rgba(30,41,59,0.5)' : 'rgba(241,245,249,0.7)' }} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? 'rgba(30,41,59,0.45)' : 'rgba(226,232,240,0.45)' }} />
               <Bar
                 dataKey="count"
-                radius={[0, 4, 4, 0]}
+                radius={[0, 6, 6, 0]}
                 cursor="pointer"
                 onClick={(entry: any) => handleClick(entry)}
               >
@@ -153,7 +153,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
                   <Cell
                     key={`bar-${index}`}
                     fill={barColors[index % barColors.length]}
-                    className="hover:opacity-80 transition cursor-pointer"
+                    className="hover:opacity-85 transition cursor-pointer"
                   />
                 ))}
               </Bar>
@@ -162,14 +162,14 @@ export function ChartEquipmentDowntime({ data }: Props) {
         )}
       </div>
 
-      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-        <span className="italic">Click any machine bar to view full service history</span>
+      <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+        <span>Click any bar to inspect service history</span>
         <button
           type="button"
           onClick={() => router.push('/equipment')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5"
+          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
-          Equipment inventory &rarr;
+          Equipment &rarr;
         </button>
       </div>
     </div>
