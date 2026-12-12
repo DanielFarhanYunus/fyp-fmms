@@ -6,6 +6,7 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -74,6 +75,17 @@ export function ChartEquipmentType({ data }: Props) {
     return null;
   };
 
+  const categoryColors = [
+    '#2563EB',
+    '#0D9488',
+    '#7C3AED',
+    '#EA580C',
+    '#0284C7',
+    '#D97706',
+    '#4F46E5',
+    '#059669',
+  ];
+
   const handleBarClick = () => {
     router.push('/work-orders');
   };
@@ -132,12 +144,18 @@ export function ChartEquipmentType({ data }: Props) {
               <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? 'rgba(30,41,59,0.45)' : 'rgba(226,232,240,0.45)' }} />
               <Bar
                 dataKey="count"
-                fill={isDark ? '#C9A55C' : '#143B73'}
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"
                 onClick={handleBarClick}
-                className="hover:opacity-85 transition"
-              />
+              >
+                {data.map((_, index) => (
+                  <Cell
+                    key={`cat-bar-${index}`}
+                    fill={categoryColors[index % categoryColors.length]}
+                    className="hover:opacity-85 transition cursor-pointer"
+                  />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         )}

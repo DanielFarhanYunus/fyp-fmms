@@ -34,11 +34,11 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
     );
   }
 
-  // Refined semantic status tones (Green = Completed, Amber = In Progress, Red = Pending/Overdue)
+  // Clean semantic status colors (Green = Completed, Amber = In Progress, Red = Pending/Overdue)
   const statusPalette: Record<string, string> = {
-    completed: '#16a34a',
-    in_progress: '#d97706',
-    pending: '#dc2626',
+    completed: '#10B981',
+    in_progress: '#F59E0B',
+    pending: '#EF4444',
   };
 
   const styledData = data.map((item) => ({

@@ -54,16 +54,16 @@ export function ChartMaintenanceTrend({ data }: Props) {
             {label} Maintenance Operations
           </div>
           <div className="space-y-1.5 font-mono text-[11px]">
-            <div className="flex items-center justify-between gap-4 text-blue-300">
+            <div className="flex items-center justify-between gap-4 text-blue-400">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#3B82F6]" />
+                <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
                 Corrective (Work Orders):
               </span>
               <strong className="text-white">{corrective}</strong>
             </div>
-            <div className="flex items-center justify-between gap-4 text-[#E3C98D]">
+            <div className="flex items-center justify-between gap-4 text-teal-300">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#C9A55C]" />
+                <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
                 Preventive Schedules:
               </span>
               <strong className="text-white">{preventive}</strong>
@@ -152,7 +152,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
               />
               <Bar
                 dataKey="corrective"
-                fill={isDark ? '#3b82f6' : '#143B73'}
+                fill="#2563EB"
                 name="corrective"
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"
@@ -160,7 +160,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
               />
               <Bar
                 dataKey="preventive"
-                fill="#C9A55C"
+                fill="#0D9488"
                 name="preventive"
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"

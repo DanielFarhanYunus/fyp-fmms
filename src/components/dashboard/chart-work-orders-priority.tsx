@@ -33,11 +33,11 @@ export function ChartWorkOrdersPriority({ data }: Props) {
     );
   }
 
-  // Distinct from status colors & harmonized with Amkor Deep Navy + Soft Gold
+  // Intuitive urgency palette (clearly distinct from status Green/Amber/Red)
   const priorityPalette: Record<string, string> = {
-    high: '#0B1F3F',
-    medium: '#C9A55C',
-    low: '#94a3b8',
+    high: '#E11D48',
+    medium: '#F97316',
+    low: '#38BDF8',
   };
 
   const styledData = data.map((item) => ({
@@ -147,7 +147,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
       </div>
 
       <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-        <span>Deep Navy (High) / Soft Gold (Medium) / Slate (Low)</span>
+        <span>Rose (High) / Orange (Medium) / Sky Blue (Low)</span>
         <button
           type="button"
           onClick={() => router.push('/requests')}

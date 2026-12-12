@@ -197,7 +197,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
                   <Bar
                     dataKey="completed"
                     name="Completed Orders"
-                    fill="#16a34a"
+                    fill="#10B981"
                     radius={[6, 6, 0, 0]}
                     cursor="pointer"
                     onClick={() => router.push('/work-orders')}
@@ -255,10 +255,10 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
                       ...item,
                       color:
                         item.status === 'completed'
-                          ? '#16a34a'
+                          ? '#10B981'
                           : item.status === 'in_progress'
-                          ? '#d97706'
-                          : '#dc2626',
+                          ? '#F59E0B'
+                          : '#EF4444',
                     }))}
                     cx="50%"
                     cy="50%"
@@ -275,10 +275,10 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
                         key={`cell-${index}`}
                         fill={
                           entry.status === 'completed'
-                            ? '#16a34a'
+                            ? '#10B981'
                             : entry.status === 'in_progress'
-                            ? '#d97706'
-                            : '#dc2626'
+                            ? '#F59E0B'
+                            : '#EF4444'
                         }
                         className="hover:opacity-85 transition cursor-pointer"
                       />

@@ -35,12 +35,12 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
     );
   }
 
-  // Refined semantic status tones (Green = Completed, Amber = Scheduled/In Progress, Red = Overdue)
+  // Clean semantic status colors (Green = Completed, Amber = Scheduled/In Progress, Red = Overdue)
   const compliancePalette: Record<string, string> = {
-    completed: '#16a34a',
-    scheduled: '#d97706',
-    in_progress: '#d97706',
-    overdue: '#dc2626',
+    completed: '#10B981',
+    scheduled: '#F59E0B',
+    in_progress: '#F59E0B',
+    overdue: '#EF4444',
   };
 
   const styledData = data.map((item) => ({

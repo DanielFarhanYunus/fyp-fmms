@@ -79,10 +79,8 @@ export function ChartEquipmentDowntime({ data }: Props) {
     }
   };
 
-  // Ranked activity gradient harmonized with Amkor Corporate Navy (highest -> lowest)
-  const barColors = isDark
-    ? ['#C9A55C', '#b8944c', '#60a5fa', '#3b82f6', '#2563eb']
-    : ['#0B1F3F', '#143B73', '#1E549F', '#4A79B8', '#8AA9D6'];
+  // Intuitive intensity ranking (highest breakdown frequency -> lowest)
+  const barColors = ['#E11D48', '#F97316', '#F59E0B', '#3B82F6', '#64748B'];
 
   return (
     <div className="glass-card glass-card-hover p-5 flex flex-col justify-between h-full">
