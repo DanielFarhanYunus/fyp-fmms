@@ -194,7 +194,7 @@ export default function SupervisorDashboardPage() {
                   type="button"
                   onClick={() => handleCardFilter(card.key)}
                   aria-pressed={isActive}
-                  className={`text-left glass-card glass-card-hover p-5 min-h-[120px] flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                  className={`text-left glass-card summary-card-lift p-5 min-h-[120px] flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                     isActive ? card.activeRing : ''
                   }`}
                 >

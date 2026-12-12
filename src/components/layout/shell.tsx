@@ -47,18 +47,18 @@ function ContentLoadingSkeleton() {
       aria-busy="true"
       className="p-4 sm:p-6 space-y-5 max-w-[1600px] w-full mx-auto"
     >
-      <div className="h-14 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/60 dark:border-slate-700/50 animate-pulse" />
+      <div className="h-14 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/50 animate-pulse" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[0, 1, 2, 3].map((i) => (
           <div
             key={i}
-            className="h-28 rounded-2xl bg-white/65 dark:bg-slate-800/60 border border-white/60 dark:border-slate-700/50 animate-pulse"
+            className="h-28 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/50 animate-pulse"
           />
         ))}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 h-72 rounded-2xl bg-white/65 dark:bg-slate-800/60 border border-white/60 dark:border-slate-700/50 animate-pulse" />
-        <div className="lg:col-span-5 h-72 rounded-2xl bg-white/65 dark:bg-slate-800/60 border border-white/60 dark:border-slate-700/50 animate-pulse" />
+        <div className="lg:col-span-7 h-72 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/50 animate-pulse" />
+        <div className="lg:col-span-5 h-72 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/50 animate-pulse" />
       </div>
     </div>
   );
@@ -132,45 +132,56 @@ export function PersistentAppFrame({ children }: { children: React.ReactNode }) 
         inPersistentFrame: true,
       }}
     >
-      <div className="h-[100dvh] flex flex-col fmms-canvas text-slate-900 dark:text-slate-50 antialiased font-sans overflow-hidden">
+      {/* OUTER SHELL: Whole page is DARK GREEN glassy forest-emerald frame */}
+      <div
+        style={{
+          backgroundColor: '#042f24',
+          backgroundImage:
+            'radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.24) 0%, transparent 44%), radial-gradient(circle at 88% 86%, rgba(5, 150, 105, 0.18) 0%, transparent 46%), linear-gradient(145deg, #064e3b 0%, #05382a 48%, #03261d 100%)',
+        }}
+        className="h-[100dvh] flex flex-col fmms-dark-shell text-slate-900 dark:text-slate-50 antialiased font-sans overflow-hidden"
+      >
         <div className="flex-shrink-0">
           <DemoBanner />
         </div>
-        <div className="flex-1 min-h-0 flex overflow-hidden relative">
+        <div className="flex-1 min-h-0 flex overflow-hidden relative p-2.5 sm:p-3.5 lg:p-4 gap-0 lg:gap-4">
           {mobileOpen && (
             <div
-              className="fixed inset-0 bg-slate-950/55 z-40 lg:hidden backdrop-blur-sm transition-opacity duration-200"
+              className="fixed inset-0 bg-slate-950/60 z-40 lg:hidden backdrop-blur-sm transition-opacity duration-200"
               onClick={() => setMobileOpen(false)}
               aria-hidden="true"
             />
           )}
 
-          {/* Fixed Persistent Glassy Sidebar — never unmounts across route changes */}
+          {/* NARROW FIXED DARK-GREEN GLASSY SIDEBAR — sits directly on dark green outer shell */}
           <Sidebar />
 
-          {/* Main Content Area — ONLY this region transitions (220ms ease-out) */}
-          <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden overscroll-y-contain relative">
-            {isLoading || !user ? (
-              <ContentLoadingSkeleton />
-            ) : (
-              <>
-                {isNavigating && (
+          {/* LARGE FLOATING WHITE PANEL — big rounded corners inside the dark green shell */}
+          <div className="flex-1 min-h-0 min-w-0 flex flex-col bg-white dark:bg-[#0b1220] rounded-[24px] lg:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(2,22,16,0.65)] ring-1 ring-white/25 dark:ring-slate-700/60 overflow-hidden relative">
+            {/* Scrollable inner workspace — ONLY this inner content transitions (220ms ease-out) */}
+            <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden overscroll-y-contain relative">
+              {isLoading || !user ? (
+                <ContentLoadingSkeleton />
+              ) : (
+                <>
+                  {isNavigating && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 z-20 bg-white/85 dark:bg-slate-950/85 backdrop-blur-[2px] pointer-events-none transition-opacity duration-150"
+                    >
+                      <ContentLoadingSkeleton />
+                    </div>
+                  )}
                   <div
-                    aria-hidden="true"
-                    className="absolute inset-0 z-20 fmms-canvas/90 backdrop-blur-[2px] pointer-events-none transition-opacity duration-150"
+                    key={pathname}
+                    className="fmms-page-enter flex-1 min-h-0 flex flex-col"
                   >
-                    <ContentLoadingSkeleton />
+                    {children}
                   </div>
-                )}
-                <div
-                  key={pathname}
-                  className="fmms-page-enter flex-1 min-h-0 flex flex-col"
-                >
-                  {children}
-                </div>
-              </>
-            )}
-          </main>
+                </>
+              )}
+            </main>
+          </div>
         </div>
       </div>
     </SidebarContext.Provider>
