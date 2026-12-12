@@ -66,7 +66,7 @@ export default function MyProfilePage() {
             <button
               type="button"
               onClick={logout}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-rose-500/10 hover:bg-rose-500/18 text-rose-700 dark:text-rose-400 border border-rose-500/30 text-xs font-semibold transition-colors duration-150"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30 text-xs font-semibold transition-colors duration-150"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
               Log Out
@@ -125,7 +125,7 @@ export default function MyProfilePage() {
         {isSupervisor && (
           <section className="glass-card glass-card-hover p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex-shrink-0">
+              <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex-shrink-0">
                 <Users className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>

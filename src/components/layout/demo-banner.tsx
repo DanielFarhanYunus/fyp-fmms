@@ -10,7 +10,7 @@ export function DemoBanner() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="bg-white/92 dark:bg-slate-950/90 backdrop-blur-xl text-slate-800 dark:text-slate-200 px-4 py-2 text-xs font-medium border-b border-slate-200/80 dark:border-slate-800/90 flex flex-wrap items-center justify-between gap-2.5 z-40">
+    <div className="bg-white/95 dark:bg-slate-950/90 backdrop-blur-xl text-slate-800 dark:text-slate-200 px-4 py-2 text-xs font-medium border-b border-slate-200/80 dark:border-slate-800/90 flex flex-wrap items-center justify-between gap-2.5 z-40">
       <div className="flex items-center gap-2.5">
         <span className="inline-flex items-center gap-1.5 font-mono font-semibold tracking-wider uppercase bg-emerald-600/10 text-emerald-800 dark:text-emerald-400 border border-emerald-600/25 px-2 py-0.5 rounded-md text-[11px]">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" />
@@ -31,7 +31,7 @@ export function DemoBanner() {
               className={`font-mono uppercase font-bold text-[10px] px-1.5 py-0.5 rounded ${
                 user.role === 'supervisor'
                   ? 'bg-[#073b2c] text-white'
-                  : 'bg-emerald-600/12 text-emerald-800 dark:text-emerald-300 border border-emerald-600/25'
+                  : 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/25'
               }`}
             >
               {user.role}

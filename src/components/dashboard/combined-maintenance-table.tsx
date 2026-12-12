@@ -508,7 +508,7 @@ export function CombinedMaintenanceTable({
                       <td className="py-3.5 pl-3 pr-5 whitespace-nowrap text-right">
                         <Link
                           href={row.href}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-600/12 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white border border-emerald-600/30 font-semibold text-xs transition-colors duration-150"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-600/15 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white border border-emerald-600/30 font-semibold text-xs transition-colors duration-150"
                         >
                           {row.actionLabel}
                           <ExternalLink className="w-3 h-3" aria-hidden="true" />

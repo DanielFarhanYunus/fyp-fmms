@@ -112,7 +112,7 @@ export default function SupervisorDashboardPage() {
       value: counts.pending,
       hint: 'Awaiting assignment or start',
       icon: Clock,
-      accentBg: 'bg-rose-500/12 border-rose-500/30',
+      accentBg: 'bg-rose-500/15 border-rose-500/30',
       accentText: 'text-rose-700 dark:text-rose-400',
       activeRing: 'ring-2 ring-rose-500 border-rose-500/50',
       dot: 'bg-rose-500',
@@ -253,7 +253,7 @@ export default function SupervisorDashboardPage() {
         <section className="glass-card p-5">
           <div className="flex items-center justify-between gap-2 mb-3.5">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+              <span className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
                 <Bell className="w-4 h-4" aria-hidden="true" />
               </span>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">

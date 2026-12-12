@@ -83,7 +83,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-2 rounded-xl bg-slate-900/8 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700 flex-shrink-0">
+            <span className="p-2 rounded-xl bg-slate-900/10 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700 flex-shrink-0">
               <AlertTriangle className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">

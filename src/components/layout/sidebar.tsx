@@ -131,12 +131,16 @@ export function Sidebar() {
   return (
     <aside
       aria-label="Primary Navigation"
-      className={`fixed inset-y-0 left-0 z-50 h-[100dvh] lg:h-[calc(100%-1.5rem)] lg:my-3 lg:ml-3 w-64 bg-gradient-to-b from-[#073b2c]/92 via-[#062f23]/90 to-[#04241b]/92 backdrop-blur-xl text-white flex flex-col flex-shrink-0 rounded-r-2xl lg:rounded-2xl border border-emerald-400/20 ring-1 ring-white/10 shadow-[0_14px_38px_-10px_rgba(4,36,27,0.45)] transition-transform duration-200 lg:static lg:translate-x-0 overflow-hidden ${
+      style={{
+        background:
+          'linear-gradient(180deg, rgba(6, 95, 70, 0.96) 0%, rgba(6, 78, 59, 0.97) 52%, rgba(4, 58, 44, 0.98) 100%)',
+      }}
+      className={`fixed inset-y-0 left-0 z-50 h-[100dvh] lg:h-[calc(100%-1.5rem)] lg:my-3 lg:ml-3 w-64 bg-[#064E3B] backdrop-blur-xl text-white flex flex-col flex-shrink-0 rounded-r-2xl lg:rounded-2xl border border-emerald-400/25 ring-1 ring-white/10 shadow-[0_14px_38px_-10px_rgba(4,36,27,0.5)] transition-transform duration-200 lg:static lg:translate-x-0 overflow-hidden ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       }`}
     >
       {/* Top: FMMS Wordmark + AMKOR Facilities Subtitle */}
-      <div className="flex-shrink-0 px-4 py-4 border-b border-white/10 bg-white/[0.04] flex items-center justify-between gap-2">
+      <div className="flex-shrink-0 px-4 py-4 border-b border-white/15 bg-black/15 flex items-center justify-between gap-2">
         <Link
           href={dashboardHref}
           onClick={() => {
@@ -145,14 +149,14 @@ export function Sidebar() {
           }}
           className="flex items-center gap-3 min-w-0"
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/25 border border-emerald-300/35 flex items-center justify-center shadow-inner text-white font-bold text-sm tracking-wide flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/30 border border-emerald-300/40 flex items-center justify-center shadow-inner text-white font-bold text-sm tracking-wide flex-shrink-0">
             AK
           </div>
           <div className="min-w-0">
             <div className="font-bold text-base tracking-tight text-white leading-tight truncate">
               FMMS
             </div>
-            <p className="text-[11px] font-medium text-emerald-100/75 leading-tight mt-0.5 truncate">
+            <p className="text-[11px] font-medium text-emerald-100/90 leading-tight mt-0.5 truncate">
               AMKOR Facilities
             </p>
           </div>
@@ -162,7 +166,7 @@ export function Sidebar() {
           type="button"
           onClick={close}
           aria-label="Close Navigation Menu"
-          className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-emerald-100/80 hover:text-white hover:bg-white/10 transition-colors duration-150"
+          className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-white/85 hover:text-white hover:bg-white/15 transition-colors duration-150"
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -187,8 +191,8 @@ export function Sidebar() {
               aria-current={active ? 'page' : undefined}
               className={`group relative flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm border transition-all duration-150 ${
                 active
-                  ? 'bg-emerald-500 border-emerald-300/50 text-white font-bold shadow-[0_6px_18px_-4px_rgba(16,185,129,0.5)]'
-                  : 'border-transparent text-emerald-50/70 font-medium hover:bg-white/10 hover:border-white/10 hover:text-white hover:translate-x-1'
+                  ? 'bg-emerald-500 border-emerald-300/60 text-white font-bold shadow-[0_6px_18px_-4px_rgba(16,185,129,0.5)]'
+                  : 'border-transparent text-white/85 font-medium hover:bg-white/15 hover:border-white/15 hover:text-white hover:translate-x-1'
               }`}
             >
               {/* Left Active Indicator Bar */}
@@ -204,11 +208,11 @@ export function Sidebar() {
                   className={`w-[18px] h-[18px] flex-shrink-0 transition-colors duration-150 ${
                     active
                       ? 'text-white'
-                      : 'text-emerald-100/65 group-hover:text-white'
+                      : 'text-emerald-100/80 group-hover:text-white'
                   }`}
                   fill={active ? 'currentColor' : 'none'}
-                  fillOpacity={active ? 0.28 : 0}
-                  strokeWidth={active ? 2.25 : 1.75}
+                  fillOpacity={active ? 0.3 : 0}
+                  strokeWidth={active ? 2.25 : 1.85}
                   aria-hidden="true"
                 />
                 <span className="truncate">{item.label}</span>
@@ -220,7 +224,7 @@ export function Sidebar() {
                   aria-label={`${unreadCount} unread notifications`}
                   className={`inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full font-mono text-[11px] font-bold flex-shrink-0 ${
                     active
-                      ? 'bg-white text-emerald-700'
+                      ? 'bg-white text-emerald-800'
                       : 'bg-rose-500 text-white shadow-xs'
                   }`}
                 >
@@ -233,16 +237,16 @@ export function Sidebar() {
       </nav>
 
       {/* Bottom: Pinned User Profile + Role + Log Out */}
-      <div className="flex-shrink-0 p-3.5 border-t border-white/10 bg-black/15 space-y-2.5">
+      <div className="flex-shrink-0 p-3.5 border-t border-white/15 bg-black/20 space-y-2.5">
         <Link
           href="/profile"
           onClick={() => {
             startNavigation('/profile');
             close();
           }}
-          className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/10 transition-colors duration-150 min-w-0"
+          className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/15 transition-colors duration-150 min-w-0"
         >
-          <div className="w-9 h-9 rounded-xl bg-emerald-400/20 border border-emerald-300/30 text-white flex items-center justify-center font-bold text-xs uppercase flex-shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-emerald-400/25 border border-emerald-300/40 text-white flex items-center justify-center font-bold text-xs uppercase flex-shrink-0">
             {user?.full_name?.charAt(0) || 'U'}
           </div>
           <div className="min-w-0 flex-1">
@@ -253,8 +257,8 @@ export function Sidebar() {
               <span
                 className={`inline-flex text-[10px] uppercase font-mono font-bold tracking-wider px-1.5 py-0.5 rounded-md border ${
                   isSupervisor
-                    ? 'bg-white/15 text-white border-white/25'
-                    : 'bg-emerald-400/20 text-emerald-100 border-emerald-300/35'
+                    ? 'bg-white/20 text-white border-white/30'
+                    : 'bg-emerald-400/25 text-white border-emerald-300/40'
                 }`}
               >
                 {user?.role || 'Guest'}
@@ -268,7 +272,7 @@ export function Sidebar() {
           onClick={logout}
           title="Log Out"
           aria-label="Log Out"
-          className="w-full flex items-center justify-center gap-2 text-xs text-rose-100 hover:text-white font-semibold rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/25 transition-colors duration-150 min-h-[44px] px-3"
+          className="w-full flex items-center justify-center gap-2 text-xs text-white hover:text-white font-semibold rounded-xl bg-rose-600/30 hover:bg-rose-600/45 border border-rose-300/35 transition-colors duration-150 min-h-[44px] px-3"
         >
           <LogOut className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <span>Log Out</span>

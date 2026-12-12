@@ -95,7 +95,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-2 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
+            <span className="p-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
               <TrendingUp className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -107,7 +107,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/12 border border-emerald-500/30 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
+          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
             Corrective + PM
           </span>
         </div>
