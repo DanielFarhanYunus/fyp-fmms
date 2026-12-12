@@ -163,23 +163,19 @@ export function Sidebar() {
   return (
     <aside
       aria-label="Primary Navigation"
-      style={{
-        background:
-          'linear-gradient(180deg, rgba(6, 95, 70, 0.84) 0%, rgba(5, 72, 54, 0.90) 52%, rgba(3, 46, 35, 0.95) 100%)',
-      }}
-      className={`fixed inset-y-0 left-0 z-50 h-[100dvh] lg:h-full w-60 lg:w-[228px] bg-[#064E3B] backdrop-blur-xl text-white flex flex-col flex-shrink-0 rounded-r-2xl lg:rounded-[24px] border border-white/15 ring-1 ring-emerald-300/10 shadow-[0_14px_38px_-10px_rgba(2,22,16,0.55)] transition-transform duration-200 lg:static lg:translate-x-0 overflow-hidden ${
+      className={`fixed inset-y-0 left-0 z-50 h-[100dvh] lg:h-full w-64 lg:w-[236px] bg-[#064E3B] lg:bg-transparent text-white flex flex-col flex-shrink-0 rounded-r-2xl lg:rounded-none shadow-[0_14px_38px_-10px_rgba(2,22,16,0.55)] lg:shadow-none transition-transform duration-200 lg:static lg:translate-x-0 lg:z-20 lg:-mr-[2px] overflow-hidden lg:overflow-visible ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       }`}
     >
       {/* Top: FMMS Wordmark + AMKOR Facilities Subtitle */}
-      <div className="flex-shrink-0 px-4 py-4 border-b border-white/15 bg-black/15 flex items-center justify-between gap-2">
+      <div className="flex-shrink-0 px-4 py-4 lg:pr-5 border-b border-white/10 lg:border-b-0 flex items-center justify-between gap-2">
         <Link
           href={dashboardHref}
           onClick={() => {
             startNavigation(dashboardHref);
             close();
           }}
-          className="flex items-center gap-2.5 min-w-0"
+          className="flex items-center gap-2.5 min-w-0 px-1"
         >
           <div className="w-9 h-9 rounded-xl bg-white text-[#064E3B] flex items-center justify-center shadow-sm font-extrabold text-sm tracking-tight flex-shrink-0">
             AK
@@ -204,13 +200,13 @@ export function Sidebar() {
         </button>
       </div>
 
-      {/* Middle: Navigation Menu with Gliding Solid White Active Pill */}
+      {/* Middle: Navigation Menu with Gliding Connected White Bridge */}
       <nav
-        className="flex-1 min-h-0 px-2.5 py-4 overflow-y-auto overflow-x-hidden"
+        className="flex-1 min-h-0 pl-3 pr-3 lg:pl-2.5 lg:pr-0 py-5 overflow-y-auto overflow-x-hidden"
         aria-label="Main Menu"
       >
         <div ref={navContainerRef} className="relative space-y-1.5">
-          {/* Gliding SOLID WHITE Pill behind active item */}
+          {/* Gliding SOLID WHITE Bridge — rounded left, SQUARE/FLUSH right merging seamlessly into white content panel */}
           {activeIndex >= 0 && pill.ready && (
             <div
               aria-hidden="true"
@@ -218,10 +214,31 @@ export function Sidebar() {
                 transform: `translateY(${pill.top}px)`,
                 height: `${pill.height}px`,
                 transition:
-                  'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  'transform 230ms cubic-bezier(0.22, 1, 0.36, 1), height 230ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="pointer-events-none absolute left-0 right-0 top-0 z-0 rounded-2xl bg-white shadow-[0_8px_22px_-6px_rgba(2,22,16,0.45)]"
-            />
+              className="pointer-events-none absolute left-0 right-0 top-0 z-0 rounded-2xl lg:rounded-l-2xl lg:rounded-r-none bg-white dark:bg-[#0b1220]"
+            >
+              {/* Top concave fillet curving smoothly into the white content panel (desktop only) */}
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                aria-hidden="true"
+                className="hidden lg:block absolute -top-[17px] right-[1px] text-white dark:text-[#0b1220] pointer-events-none"
+              >
+                <path d="M18 0 L18 18 L0 18 A18 18 0 0 0 18 0 Z" fill="currentColor" />
+              </svg>
+              {/* Bottom concave fillet curving smoothly into the white content panel (desktop only) */}
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                aria-hidden="true"
+                className="hidden lg:block absolute -bottom-[17px] right-[1px] text-white dark:text-[#0b1220] pointer-events-none"
+              >
+                <path d="M18 18 L18 0 L0 0 A18 18 0 0 1 18 18 Z" fill="currentColor" />
+              </svg>
+            </div>
           )}
 
           {visibleNavItems.map((item, idx) => {
@@ -239,17 +256,21 @@ export function Sidebar() {
                   close();
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`group relative z-10 flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[44px] rounded-2xl text-sm transition-colors duration-200 ${
+                className={`group relative z-10 flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[44px] text-sm transition-colors duration-200 ${
                   active
-                    ? `${!pill.ready ? 'bg-white shadow-[0_8px_22px_-6px_rgba(2,22,16,0.45)]' : ''} text-[#064E3B] font-bold`
-                    : 'text-white/85 font-medium hover:bg-white/10 hover:text-white'
+                    ? `${
+                        !pill.ready
+                          ? 'bg-white dark:bg-[#0b1220] rounded-2xl lg:rounded-l-2xl lg:rounded-r-none'
+                          : 'rounded-2xl lg:rounded-l-2xl lg:rounded-r-none'
+                      } lg:pr-5 text-[#064E3B] dark:text-emerald-300 font-bold`
+                    : 'lg:mr-4 rounded-2xl text-white/85 font-medium hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Icon
                     className={`w-[18px] h-[18px] flex-shrink-0 transition-colors duration-200 ${
                       active
-                        ? 'text-[#064E3B]'
+                        ? 'text-[#064E3B] dark:text-emerald-300'
                         : 'text-emerald-100/85 group-hover:text-white'
                     }`}
                     fill={active ? 'currentColor' : 'none'}
@@ -266,7 +287,7 @@ export function Sidebar() {
                     aria-label={`${unreadCount} unread notifications`}
                     className={`inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full font-mono text-[11px] font-bold flex-shrink-0 transition-colors duration-200 ${
                       active
-                        ? 'bg-[#064E3B] text-white'
+                        ? 'bg-[#064E3B] text-white dark:bg-emerald-500 dark:text-slate-950'
                         : 'bg-rose-500 text-white shadow-xs'
                     }`}
                   >
@@ -280,14 +301,14 @@ export function Sidebar() {
       </nav>
 
       {/* Bottom: Pinned User Profile + Role + Log Out */}
-      <div className="flex-shrink-0 p-3 border-t border-white/15 bg-black/20 space-y-2.5">
+      <div className="flex-shrink-0 p-3 lg:pr-5 border-t border-white/10 lg:border-t-0 space-y-2.5">
         <Link
           href="/profile"
           onClick={() => {
             startNavigation('/profile');
             close();
           }}
-          className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white/15 transition-colors duration-150 min-w-0"
+          className="flex items-center gap-2.5 p-2 rounded-xl bg-black/20 hover:bg-white/15 border border-white/10 transition-colors duration-150 min-w-0"
         >
           <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center font-bold text-xs uppercase flex-shrink-0">
             {user?.full_name?.charAt(0) || 'U'}

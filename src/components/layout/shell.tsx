@@ -144,7 +144,7 @@ export function PersistentAppFrame({ children }: { children: React.ReactNode }) 
         <div className="flex-shrink-0">
           <DemoBanner />
         </div>
-        <div className="flex-1 min-h-0 flex overflow-hidden relative p-2.5 sm:p-3.5 lg:p-4 gap-0 lg:gap-4">
+        <div className="flex-1 min-h-0 flex overflow-hidden relative p-2.5 sm:p-3.5 lg:py-4 lg:pr-4 lg:pl-2 gap-0">
           {mobileOpen && (
             <div
               className="fixed inset-0 bg-slate-950/60 z-40 lg:hidden backdrop-blur-sm transition-opacity duration-200"
@@ -153,11 +153,11 @@ export function PersistentAppFrame({ children }: { children: React.ReactNode }) 
             />
           )}
 
-          {/* NARROW FIXED DARK-GREEN GLASSY SIDEBAR — sits directly on dark green outer shell */}
+          {/* NARROW FIXED DARK-GREEN SIDEBAR — flush against white panel so active white tab merges seamlessly */}
           <Sidebar />
 
-          {/* LARGE FLOATING WHITE PANEL — big rounded corners inside the dark green shell */}
-          <div className="flex-1 min-h-0 min-w-0 flex flex-col bg-white dark:bg-[#0b1220] rounded-[24px] lg:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(2,22,16,0.65)] ring-1 ring-white/25 dark:ring-slate-700/60 overflow-hidden relative">
+          {/* LARGE FLOATING WHITE PANEL — exact #FFFFFF matching active connected tab, zero left-edge seam */}
+          <div className="flex-1 min-h-0 min-w-0 flex flex-col bg-white dark:bg-[#0b1220] rounded-[24px] lg:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(2,22,16,0.65)] overflow-hidden relative z-10">
             {/* Scrollable inner workspace — ONLY this inner content transitions (220ms ease-out) */}
             <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden overscroll-y-contain relative">
               {isLoading || !user ? (
