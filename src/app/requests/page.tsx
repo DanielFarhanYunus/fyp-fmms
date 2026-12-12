@@ -98,7 +98,7 @@ export default function MaintenanceRequestsPage() {
           <button
             type="button"
             onClick={() => setShowSubmitModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-lg hover:bg-[#B69147] transition shadow-xs"
           >
             <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
             Submit Request

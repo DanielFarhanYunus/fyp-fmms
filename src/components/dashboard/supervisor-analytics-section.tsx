@@ -75,10 +75,10 @@ export function SupervisorAnalyticsSection() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="p-2 rounded-xl bg-emerald-600 text-white shadow-sm">
+            <div className="p-2 rounded-xl bg-[#0B1F3F] text-[#C9A55C] shadow-sm">
               <BarChart3 className="w-4 h-4" aria-hidden="true" />
             </div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-base font-bold text-[#0B1F3F] dark:text-white tracking-tight">
               Data Visualization &amp; Maintenance Analytics
             </h2>
           </div>
@@ -89,7 +89,7 @@ export function SupervisorAnalyticsSection() {
 
         {/* Academic Reference Pill (Miller & Poole, 1993) */}
         <div className="flex items-center gap-2 glass-control px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 self-start sm:self-center">
-          <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" aria-hidden="true" />
+          <BookOpen className="w-3.5 h-3.5 text-[#C9A55C] flex-shrink-0" aria-hidden="true" />
           <span>
             <strong>Miller &amp; Poole (1993)</strong> — Visual Maintenance Analytics
           </span>

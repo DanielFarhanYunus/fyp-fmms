@@ -75,7 +75,7 @@ export default function MaintenanceRequestDetailPage() {
               <button
                 type="button"
                 onClick={() => setShowWorkOrderModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg hover:bg-emerald-800 transition shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-lg hover:bg-[#B69147] transition shadow-xs"
               >
                 <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 Generate Work Order

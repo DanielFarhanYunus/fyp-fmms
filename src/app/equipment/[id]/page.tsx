@@ -117,7 +117,7 @@ export default function EquipmentDetailPage() {
               <button
                 type="button"
                 onClick={() => setEditingCondition(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-lg hover:bg-[#B69147] transition shadow-xs"
               >
                 Update Condition
               </button>
@@ -339,7 +339,7 @@ export default function EquipmentDetailPage() {
                 <button
                   type="submit"
                   disabled={updatingCondition}
-                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition disabled:opacity-50"
+                  className="px-5 py-2 bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
                 >
                   {updatingCondition ? 'Updating...' : 'Save Condition'}
                 </button>

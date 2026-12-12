@@ -37,7 +37,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
   if (!mounted) {
     return (
       <div className="h-[320px] flex items-center justify-center glass-card">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-[#C9A55C] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -54,16 +54,16 @@ export function ChartMaintenanceTrend({ data }: Props) {
             {label} Maintenance Operations
           </div>
           <div className="space-y-1.5 font-mono text-[11px]">
-            <div className="flex items-center justify-between gap-4 text-emerald-400">
+            <div className="flex items-center justify-between gap-4 text-blue-300">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span className="w-2 h-2 rounded-full bg-[#3B82F6]" />
                 Corrective (Work Orders):
               </span>
               <strong className="text-white">{corrective}</strong>
             </div>
-            <div className="flex items-center justify-between gap-4 text-slate-300">
+            <div className="flex items-center justify-between gap-4 text-[#E3C98D]">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-slate-400" />
+                <span className="w-2 h-2 rounded-full bg-[#C9A55C]" />
                 Preventive Schedules:
               </span>
               <strong className="text-white">{preventive}</strong>
@@ -73,7 +73,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
               <strong className="text-white">{corrective + preventive}</strong>
             </div>
           </div>
-          <p className="text-[10px] text-emerald-300 mt-2 flex items-center gap-0.5">
+          <p className="text-[10px] text-[#C9A55C] mt-2 flex items-center gap-0.5">
             Click bar to view records <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
@@ -95,11 +95,11 @@ export function ChartMaintenanceTrend({ data }: Props) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
+            <span className="p-2 rounded-xl bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#C9A55C] border border-[#0B1F3F]/15 dark:border-[#C9A55C]/30 flex-shrink-0">
               <TrendingUp className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-100 truncate">
                 Maintenance Trends
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -107,7 +107,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
+          <span className="text-[10px] font-bold text-[#0B1F3F] dark:text-[#C9A55C] bg-[#F9F6EF] dark:bg-[#C9A55C]/15 border border-[#C9A55C]/50 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
             Corrective + PM
           </span>
         </div>
@@ -152,7 +152,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
               />
               <Bar
                 dataKey="corrective"
-                fill="#10b981"
+                fill={isDark ? '#3b82f6' : '#0B1F3F'}
                 name="corrective"
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"
@@ -160,7 +160,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
               />
               <Bar
                 dataKey="preventive"
-                fill="#94a3b8"
+                fill="#C9A55C"
                 name="preventive"
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"
@@ -176,7 +176,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
         <button
           type="button"
           onClick={() => router.push('/work-orders')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
+          className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
           Work orders &rarr;
         </button>

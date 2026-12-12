@@ -95,7 +95,7 @@ function PreventiveScheduleContent() {
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-lg hover:bg-[#B69147] transition shadow-xs"
             >
               <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
               New PM Schedule
@@ -342,7 +342,7 @@ function PreventiveScheduleContent() {
                         <button
                           type="button"
                           onClick={() => handleMarkComplete(ps)}
-                          className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shadow-xs"
+                          className="px-3.5 py-2 bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-lg transition flex items-center gap-1.5 shadow-xs"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           Mark Completed

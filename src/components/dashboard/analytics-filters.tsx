@@ -42,8 +42,8 @@ export function AnalyticsFilters({
             type="button"
             onClick={() => onPeriodChange('30d')}
             className={`px-3 py-2 min-h-[38px] rounded-lg font-semibold transition-all duration-150 ${period === '30d'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700/70 hover:text-slate-950 dark:hover:text-white'
+              ? 'bg-[#0B1F3F] text-white shadow-sm dark:bg-[#C9A55C] dark:text-[#0B1F3F]'
+              : 'text-slate-700 dark:text-slate-300 hover:bg-[#F9F6EF] dark:hover:bg-slate-700/70 hover:text-[#0B1F3F] dark:hover:text-white'
               }`}
           >
             Last 30 Days
@@ -52,8 +52,8 @@ export function AnalyticsFilters({
             type="button"
             onClick={() => onPeriodChange('6m')}
             className={`px-3 py-2 min-h-[38px] rounded-lg font-semibold transition-all duration-150 ${period === '6m'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700/70 hover:text-slate-950 dark:hover:text-white'
+              ? 'bg-[#0B1F3F] text-white shadow-sm dark:bg-[#C9A55C] dark:text-[#0B1F3F]'
+              : 'text-slate-700 dark:text-slate-300 hover:bg-[#F9F6EF] dark:hover:bg-slate-700/70 hover:text-[#0B1F3F] dark:hover:text-white'
               }`}
           >
             Last 6 Months
@@ -62,8 +62,8 @@ export function AnalyticsFilters({
             type="button"
             onClick={() => onPeriodChange('all')}
             className={`px-3 py-2 min-h-[38px] rounded-lg font-semibold transition-all duration-150 ${period === 'all'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700/70 hover:text-slate-950 dark:hover:text-white'
+              ? 'bg-[#0B1F3F] text-white shadow-sm dark:bg-[#C9A55C] dark:text-[#0B1F3F]'
+              : 'text-slate-700 dark:text-slate-300 hover:bg-[#F9F6EF] dark:hover:bg-slate-700/70 hover:text-[#0B1F3F] dark:hover:text-white'
               }`}
           >
             All Time
@@ -71,7 +71,7 @@ export function AnalyticsFilters({
         </div>
 
         {/* Equipment Type Dropdown Filter */}
-        <div className="flex items-center gap-1.5 glass-control px-3 py-2 min-h-[44px] rounded-xl text-xs focus-within:ring-2 focus-within:ring-emerald-500/40 focus-within:border-emerald-500">
+        <div className="flex items-center gap-1.5 glass-control px-3 py-2 min-h-[44px] rounded-xl text-xs focus-within:ring-2 focus-within:ring-[#C9A55C]/50 focus-within:border-[#C9A55C]">
           <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
           <span className="text-slate-600 dark:text-slate-300 font-medium text-[11px]">Equipment Type:</span>
           <select
@@ -108,7 +108,7 @@ export function AnalyticsFilters({
         <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">
           <strong>{totalRecords}</strong> records evaluated
         </span>
-        <span className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wide font-mono">
+        <span className="bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#C9A55C] border border-[#0B1F3F]/20 dark:border-[#C9A55C]/40 text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wide font-mono">
           LIVE DATA
         </span>
       </div>

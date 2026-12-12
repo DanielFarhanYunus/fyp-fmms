@@ -159,7 +159,7 @@ export default function UserManagementPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-lg hover:bg-[#B69147] transition shadow-xs"
           >
             <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
             Provision New User
@@ -246,7 +246,7 @@ export default function UserManagementPage() {
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${
                           u.role === 'supervisor'
-                            ? 'bg-[#073b2c] text-white border-[#073b2c]'
+                            ? 'bg-[#0B1F3F] text-white border-[#0B1F3F]'
                             : 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
                         }`}
                       >
@@ -431,7 +431,7 @@ export default function UserManagementPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition disabled:opacity-50"
+              className="px-5 py-2 bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
             >
               {submitting ? 'Saving...' : editingUser ? 'Update Account' : 'Provision User'}
             </button>

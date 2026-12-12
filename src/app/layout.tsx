@@ -26,7 +26,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="h-full bg-[#042f24] text-slate-900 dark:bg-[#042f24] dark:text-slate-50 antialiased font-sans overflow-x-hidden"
+        className="h-full bg-[#0B1F3F] text-slate-900 dark:bg-[#0B1F3F] dark:text-slate-50 antialiased font-sans overflow-x-hidden"
         suppressHydrationWarning
       >
         <ThemeProvider>

@@ -38,7 +38,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
   if (!mounted) {
     return (
       <div className="h-[320px] flex items-center justify-center glass-card">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-[#C9A55C] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -87,11 +87,11 @@ export function ChartEquipmentDowntime({ data }: Props) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
+            <span className="p-2 rounded-xl bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#C9A55C] border border-[#0B1F3F]/15 dark:border-[#C9A55C]/30 flex-shrink-0">
               <Cpu className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-100 truncate">
                 Equipment Downtime &amp; Activity
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -167,7 +167,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
         <button
           type="button"
           onClick={() => router.push('/equipment')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
+          className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
           Equipment &rarr;
         </button>

@@ -132,12 +132,12 @@ export function PersistentAppFrame({ children }: { children: React.ReactNode }) 
         inPersistentFrame: true,
       }}
     >
-      {/* OUTER SHELL: Whole page is DARK GREEN glassy forest-emerald frame */}
+      {/* OUTER SHELL: Whole page is DEEP NAVY (#0B1F3F) corporate frame */}
       <div
         style={{
-          backgroundColor: '#042f24',
+          backgroundColor: '#0B1F3F',
           backgroundImage:
-            'radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.24) 0%, transparent 44%), radial-gradient(circle at 88% 86%, rgba(5, 150, 105, 0.18) 0%, transparent 46%), linear-gradient(145deg, #064e3b 0%, #05382a 48%, #03261d 100%)',
+            'radial-gradient(circle at 10% 12%, rgba(29, 99, 184, 0.26) 0%, transparent 45%), radial-gradient(circle at 90% 88%, rgba(201, 165, 92, 0.14) 0%, transparent 44%), linear-gradient(145deg, #0E2A57 0%, #0B1F3F 52%, #07152B 100%)',
         }}
         className="h-[100dvh] flex flex-col fmms-dark-shell text-slate-900 dark:text-slate-50 antialiased font-sans overflow-hidden"
       >
@@ -153,11 +153,11 @@ export function PersistentAppFrame({ children }: { children: React.ReactNode }) 
             />
           )}
 
-          {/* NARROW FIXED DARK-GREEN SIDEBAR — flush against white panel so active white tab merges seamlessly */}
+          {/* NARROW FIXED DEEP NAVY SIDEBAR — flush against warm cream content panel so active cream tab merges seamlessly */}
           <Sidebar />
 
-          {/* LARGE FLOATING WHITE PANEL — exact #FFFFFF matching active connected tab, zero left-edge seam */}
-          <div className="flex-1 min-h-0 min-w-0 flex flex-col bg-white dark:bg-[#0b1220] rounded-[24px] lg:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(2,22,16,0.65)] overflow-hidden relative z-10">
+          {/* LARGE FLOATING WARM CREAM PANEL (#F9F6EF) — exact match to active connected tab, pure white cards inside */}
+          <div className="flex-1 min-h-0 min-w-0 flex flex-col bg-[#F9F6EF] dark:bg-[#0b1220] rounded-[24px] lg:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(4,12,28,0.7)] overflow-hidden relative z-10">
             {/* Scrollable inner workspace — ONLY this inner content transitions (220ms ease-out) */}
             <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden overscroll-y-contain relative">
               {isLoading || !user ? (
@@ -167,7 +167,7 @@ export function PersistentAppFrame({ children }: { children: React.ReactNode }) 
                   {isNavigating && (
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 z-20 bg-white/85 dark:bg-slate-950/85 backdrop-blur-[2px] pointer-events-none transition-opacity duration-150"
+                      className="absolute inset-0 z-20 bg-[#F9F6EF]/85 dark:bg-slate-950/85 backdrop-blur-[2px] pointer-events-none transition-opacity duration-150"
                     >
                       <ContentLoadingSkeleton />
                     </div>

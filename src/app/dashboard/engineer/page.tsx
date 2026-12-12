@@ -159,7 +159,7 @@ export default function EngineerDashboardPage() {
           <button
             type="button"
             onClick={() => setShowRequestModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm shadow-emerald-900/20 transition-colors duration-150"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-xl shadow-sm transition-colors duration-150"
           >
             <PlusCircle className="w-4 h-4" aria-hidden="true" />
             Submit Incident Report
@@ -238,16 +238,16 @@ export default function EngineerDashboardPage() {
         <section className="glass-card p-5">
           <div className="flex items-center justify-between gap-2 mb-3.5">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+              <span className="p-1.5 rounded-lg bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#C9A55C] border border-[#0B1F3F]/15 dark:border-[#C9A55C]/30">
                 <Bell className="w-4 h-4" aria-hidden="true" />
               </span>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-100">
                 My In-App Maintenance Notifications
               </h3>
             </div>
             <Link
               href="/notifications"
-              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline py-1"
+              className="text-xs font-semibold text-[#0B4A8B] dark:text-[#C9A55C] hover:underline py-1"
             >
               View all notifications &rarr;
             </Link>
