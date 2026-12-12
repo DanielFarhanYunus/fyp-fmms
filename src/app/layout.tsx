@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth-context';
 import { ThemeProvider } from '@/lib/theme-context';
+import { PersistentAppFrame } from '@/components/layout/shell';
 
 export const metadata: Metadata = {
   title: 'AMKOR FMMS — Facility Maintenance Management System',
@@ -29,7 +30,9 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <PersistentAppFrame>{children}</PersistentAppFrame>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useRouter, usePathname } from 'next/navigation';
 import { DemoBanner } from './demo-banner';
@@ -13,9 +13,11 @@ interface SidebarContextType {
   isCollapsed: boolean;
   toggleCollapsed: () => void;
   setCollapsed: (collapsed: boolean) => void;
+  pendingHref: string | null;
+  isNavigating: boolean;
+  startNavigation: (href: string) => void;
+  inPersistentFrame: boolean;
 }
-
-const SIDEBAR_COLLAPSED_KEY = 'amkor_sidebar_collapsed';
 
 const SidebarContext = createContext<SidebarContextType>({
   isOpen: false,
@@ -24,6 +26,10 @@ const SidebarContext = createContext<SidebarContextType>({
   isCollapsed: false,
   toggleCollapsed: () => {},
   setCollapsed: () => {},
+  pendingHref: null,
+  isNavigating: false,
+  startNavigation: () => {},
+  inPersistentFrame: false,
 });
 
 export function useSidebar() {
@@ -34,75 +40,82 @@ export function useMobileSidebar() {
   return useContext(SidebarContext);
 }
 
-export function Shell({
-  children,
-  requiredRole,
-}: {
-  children: React.ReactNode;
-  requiredRole?: 'supervisor' | 'engineer';
-}) {
+function ContentLoadingSkeleton() {
+  return (
+    <div
+      aria-live="polite"
+      aria-busy="true"
+      className="p-4 sm:p-6 space-y-5 max-w-[1600px] w-full mx-auto"
+    >
+      <div className="h-14 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/60 dark:border-slate-700/50 animate-pulse" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="h-28 rounded-2xl bg-white/65 dark:bg-slate-800/60 border border-white/60 dark:border-slate-700/50 animate-pulse"
+          />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 h-72 rounded-2xl bg-white/65 dark:bg-slate-800/60 border border-white/60 dark:border-slate-700/50 animate-pulse" />
+        <div className="lg:col-span-5 h-72 rounded-2xl bg-white/65 dark:bg-slate-800/60 border border-white/60 dark:border-slate-700/50 animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Mounted ONCE in RootLayout so the Sidebar stays FIXED and never unmounts or re-animates
+ * when navigating between pages. Only the <main> content area fades + slides smoothly.
+ */
+export function PersistentAppFrame({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isCollapsed, setIsCollapsedState] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
-      if (saved === 'true') {
-        setIsCollapsedState(true);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
+  const isPublicRoute = pathname === '/login' || pathname === '/';
 
-  const setCollapsed = (next: boolean) => {
-    setIsCollapsedState(next);
-    try {
-      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
-    } catch {
-      // Ignore storage access errors
-    }
-  };
-
-  const toggleCollapsed = () => {
-    setCollapsed(!isCollapsed);
-  };
-
+  // Clear optimistic pending state & mobile drawer as soon as route changes
   useEffect(() => {
     setMobileOpen(false);
+    setPendingHref(null);
+    if (clearTimerRef.current) {
+      clearTimeout(clearTimerRef.current);
+      clearTimerRef.current = null;
+    }
   }, [pathname]);
 
   useEffect(() => {
-    if (!isLoading && !user && pathname !== '/login') {
+    return () => {
+      if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
+    };
+  }, []);
+
+  // Auth guard for non-login routes
+  useEffect(() => {
+    if (!isLoading && !user && !isPublicRoute) {
       router.push('/login');
     }
+  }, [user, isLoading, isPublicRoute, router]);
 
-    if (!isLoading && user && requiredRole && user.role !== requiredRole) {
-      if (user.role === 'engineer' && requiredRole === 'supervisor') {
-        router.push('/dashboard/engineer');
-      }
-    }
-  }, [user, isLoading, requiredRole, pathname, router]);
+  const startNavigation = (href: string) => {
+    if (!href || href === pathname) return;
+    setPendingHref(href);
+    if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
+    // Safety fallback so subtle skeleton never gets stuck if navigation is aborted
+    clearTimerRef.current = setTimeout(() => {
+      setPendingHref(null);
+    }, 1800);
+  };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center fmms-canvas">
-        <div className="glass-card px-6 py-5 flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-200">
-            Loading AMKOR FMMS...
-          </p>
-        </div>
-      </div>
-    );
+  if (isPublicRoute) {
+    return <>{children}</>;
   }
 
-  if (!user && pathname !== '/login') {
-    return null;
-  }
+  const isNavigating = Boolean(pendingHref && pendingHref !== pathname);
 
   return (
     <SidebarContext.Provider
@@ -110,9 +123,13 @@ export function Shell({
         isOpen: mobileOpen,
         open: () => setMobileOpen(true),
         close: () => setMobileOpen(false),
-        isCollapsed,
-        toggleCollapsed,
-        setCollapsed,
+        isCollapsed: false,
+        toggleCollapsed: () => {},
+        setCollapsed: () => {},
+        pendingHref,
+        isNavigating,
+        startNavigation,
+        inPersistentFrame: true,
       }}
     >
       <div className="h-[100dvh] flex flex-col fmms-canvas text-slate-900 dark:text-slate-50 antialiased font-sans overflow-hidden">
@@ -127,12 +144,81 @@ export function Shell({
               aria-hidden="true"
             />
           )}
+
+          {/* Fixed Persistent Glassy Sidebar — never unmounts across route changes */}
           <Sidebar />
-          <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden overscroll-y-contain">
-            {children}
+
+          {/* Main Content Area — ONLY this region transitions (220ms ease-out) */}
+          <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden overscroll-y-contain relative">
+            {isLoading || !user ? (
+              <ContentLoadingSkeleton />
+            ) : (
+              <>
+                {isNavigating && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 z-20 fmms-canvas/90 backdrop-blur-[2px] pointer-events-none transition-opacity duration-150"
+                  >
+                    <ContentLoadingSkeleton />
+                  </div>
+                )}
+                <div
+                  key={pathname}
+                  className="fmms-page-enter flex-1 min-h-0 flex flex-col"
+                >
+                  {children}
+                </div>
+              </>
+            )}
           </main>
         </div>
       </div>
     </SidebarContext.Provider>
   );
+}
+
+/**
+ * Page-level wrapper kept for backwards compatibility on every page.
+ * When inside PersistentAppFrame, enforces requiredRole without remounting the Sidebar.
+ */
+export function Shell({
+  children,
+  requiredRole,
+}: {
+  children: React.ReactNode;
+  requiredRole?: 'supervisor' | 'engineer';
+}) {
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { inPersistentFrame } = useSidebar();
+
+  useEffect(() => {
+    if (!isLoading && !user && pathname !== '/login') {
+      router.push('/login');
+    }
+
+    if (!isLoading && user && requiredRole && user.role !== requiredRole) {
+      if (user.role === 'engineer' && requiredRole === 'supervisor') {
+        router.push('/dashboard/engineer');
+      }
+    }
+  }, [user, isLoading, requiredRole, pathname, router]);
+
+  if (inPersistentFrame) {
+    if (isLoading || !user) {
+      return <ContentLoadingSkeleton />;
+    }
+    if (requiredRole && user.role !== requiredRole) {
+      return <ContentLoadingSkeleton />;
+    }
+    return <>{children}</>;
+  }
+
+  // Fallback if rendered outside PersistentAppFrame
+  if (isLoading || !user) {
+    return <ContentLoadingSkeleton />;
+  }
+
+  return <>{children}</>;
 }

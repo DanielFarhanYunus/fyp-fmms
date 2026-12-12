@@ -4,7 +4,7 @@ import React from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useSidebar } from './shell';
 import { NotificationMenu } from './notification-menu';
-import { Shield, Wrench, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Shield, Wrench, Menu } from 'lucide-react';
 
 interface HeaderProps {
   title?: string;
@@ -14,7 +14,7 @@ interface HeaderProps {
 
 export function Header({ title, subtitle, actions }: HeaderProps) {
   const { user, isSupervisor } = useAuth();
-  const { open, isCollapsed, toggleCollapsed } = useSidebar();
+  const { open } = useSidebar();
 
   return (
     <header className="bg-white/78 dark:bg-slate-900/80 backdrop-blur-xl border-b border-white/70 dark:border-slate-800/80 ring-1 ring-slate-200/60 dark:ring-slate-800/60 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.06)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
@@ -26,21 +26,6 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
           className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl glass-control text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition flex-shrink-0"
         >
           <Menu className="w-5 h-5" aria-hidden="true" />
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleCollapsed}
-          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!isCollapsed}
-          className="hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-xl glass-control text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition flex-shrink-0"
-        >
-          {isCollapsed ? (
-            <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
-          ) : (
-            <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
-          )}
         </button>
 
         <div className="min-w-0">
