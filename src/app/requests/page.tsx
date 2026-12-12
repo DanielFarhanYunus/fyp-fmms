@@ -98,7 +98,7 @@ export default function MaintenanceRequestsPage() {
           <button
             type="button"
             onClick={() => setShowSubmitModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition shadow-sm"
           >
             <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
             Submit Request
@@ -115,10 +115,10 @@ export default function MaintenanceRequestsPage() {
               setStatusFilter('all');
               setPriorityFilter('all');
             }}
-            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+            className={`text-left glass-card glass-card-hover p-4 transition group ${
               statusFilter === 'all' && priorityFilter === 'all'
-                ? 'border-emerald-500 ring-1 ring-emerald-500/30'
-                : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-slate-700'
+                ? 'border-indigo-600 ring-2 ring-indigo-600/30'
+                : ''
             }`}
           >
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
@@ -155,19 +155,19 @@ export default function MaintenanceRequestsPage() {
           <button
             type="button"
             onClick={() => setStatusFilter(statusFilter === 'in_progress' ? 'all' : 'in_progress')}
-            className={`text-left bg-white dark:bg-[#111827] p-4 rounded-xl border transition shadow-xs group ${
+            className={`text-left glass-card glass-card-hover p-4 transition group ${
               statusFilter === 'in_progress'
-                ? 'border-blue-500 ring-1 ring-blue-500/30'
-                : 'border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-slate-700'
+                ? 'border-amber-500 ring-2 ring-amber-500/30'
+                : ''
             }`}
           >
-            <div className="flex items-center justify-between text-blue-700 dark:text-blue-400">
+            <div className="flex items-center justify-between text-amber-800 dark:text-amber-300">
               <span className="text-[11px] font-bold uppercase tracking-wider">In Progress</span>
-              <Clock className="w-4 h-4 text-blue-500 group-hover:scale-110 transition" aria-hidden="true" />
+              <Clock className="w-4 h-4 text-amber-500 group-hover:scale-110 transition" aria-hidden="true" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-mono font-bold text-blue-900 dark:text-white">{inProgressRequests}</span>
-              <span className="text-[11px] text-blue-700 dark:text-blue-400 font-medium">Work order active</span>
+              <span className="text-2xl font-mono font-bold text-slate-900 dark:text-white">{inProgressRequests}</span>
+              <span className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">Work order active</span>
             </div>
           </button>
 
@@ -201,7 +201,7 @@ export default function MaintenanceRequestsPage() {
                 placeholder="Search requests by title, description or machine..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="w-full pl-9 pr-4 py-2 min-h-[44px] text-xs glass-control text-slate-900 dark:text-slate-100 rounded-xl focus:ring-2 focus:ring-indigo-600/35 focus:border-indigo-600 outline-none"
               />
             </div>
 

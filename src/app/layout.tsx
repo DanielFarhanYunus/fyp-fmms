@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full dark" suppressHydrationWarning>
+    <html lang="en" className="h-full" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -26,7 +26,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="h-full bg-slate-100 text-slate-900 dark:bg-[#0F172A] dark:text-slate-50 antialiased font-sans overflow-x-hidden"
+        className="h-full bg-[#f4f6fb] text-slate-900 dark:bg-[#0B1220] dark:text-slate-50 antialiased font-sans overflow-x-hidden"
         suppressHydrationWarning
       >
         <ThemeProvider>

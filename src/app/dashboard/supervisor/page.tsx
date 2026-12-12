@@ -166,13 +166,13 @@ export default function SupervisorDashboardPage() {
               href="/reports"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] glass-control hover:bg-white dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl transition-colors duration-150"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+              <FileSpreadsheet className="w-4 h-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
               Generate Reports
             </Link>
             <button
               type="button"
               onClick={() => setShowCreateWoModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm shadow-emerald-900/20 transition-colors duration-150"
+              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm shadow-indigo-900/20 transition-colors duration-150"
             >
               <PlusCircle className="w-4 h-4" aria-hidden="true" />
               New Work Order
@@ -194,7 +194,7 @@ export default function SupervisorDashboardPage() {
                   type="button"
                   onClick={() => handleCardFilter(card.key)}
                   aria-pressed={isActive}
-                  className={`text-left glass-card glass-card-hover p-5 min-h-[120px] flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                  className={`text-left glass-card glass-card-hover p-5 min-h-[120px] flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
                     isActive ? card.activeRing : ''
                   }`}
                 >
@@ -253,7 +253,7 @@ export default function SupervisorDashboardPage() {
         <section className="glass-card p-5">
           <div className="flex items-center justify-between gap-2 mb-3.5">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+              <span className="p-1.5 rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 border border-indigo-600/20">
                 <Bell className="w-4 h-4" aria-hidden="true" />
               </span>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
@@ -262,7 +262,7 @@ export default function SupervisorDashboardPage() {
             </div>
             <Link
               href="/notifications"
-              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline py-1"
+              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline py-1"
             >
               All Notifications &rarr;
             </Link>

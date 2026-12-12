@@ -42,7 +42,7 @@ export function AnalyticsFilters({
             type="button"
             onClick={() => onPeriodChange('30d')}
             className={`px-3 py-2 min-h-[38px] rounded-lg font-semibold transition-all duration-150 ${period === '30d'
-              ? 'bg-emerald-600 text-white shadow-sm'
+              ? 'bg-indigo-600 text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700/70 hover:text-slate-950 dark:hover:text-white'
               }`}
           >
@@ -52,7 +52,7 @@ export function AnalyticsFilters({
             type="button"
             onClick={() => onPeriodChange('6m')}
             className={`px-3 py-2 min-h-[38px] rounded-lg font-semibold transition-all duration-150 ${period === '6m'
-              ? 'bg-emerald-600 text-white shadow-sm'
+              ? 'bg-indigo-600 text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700/70 hover:text-slate-950 dark:hover:text-white'
               }`}
           >
@@ -62,7 +62,7 @@ export function AnalyticsFilters({
             type="button"
             onClick={() => onPeriodChange('all')}
             className={`px-3 py-2 min-h-[38px] rounded-lg font-semibold transition-all duration-150 ${period === 'all'
-              ? 'bg-emerald-600 text-white shadow-sm'
+              ? 'bg-indigo-600 text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700/70 hover:text-slate-950 dark:hover:text-white'
               }`}
           >
@@ -71,7 +71,7 @@ export function AnalyticsFilters({
         </div>
 
         {/* Equipment Type Dropdown Filter */}
-        <div className="flex items-center gap-1.5 glass-control px-3 py-2 min-h-[44px] rounded-xl text-xs focus-within:ring-2 focus-within:ring-emerald-500/40 focus-within:border-emerald-500">
+        <div className="flex items-center gap-1.5 glass-control px-3 py-2 min-h-[44px] rounded-xl text-xs focus-within:ring-2 focus-within:ring-indigo-600/35 focus-within:border-indigo-600">
           <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
           <span className="text-slate-600 dark:text-slate-300 font-medium text-[11px]">Equipment Type:</span>
           <select
@@ -108,7 +108,7 @@ export function AnalyticsFilters({
         <span className="text-xs text-slate-600 dark:text-slate-300 font-mono">
           <strong>{totalRecords}</strong> records evaluated
         </span>
-        <span className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/35 text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wide font-mono">
+        <span className="bg-indigo-600/10 text-indigo-700 dark:text-indigo-300 border border-indigo-600/25 text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wide font-mono">
           LIVE DATA
         </span>
       </div>

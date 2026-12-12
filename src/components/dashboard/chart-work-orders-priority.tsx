@@ -28,7 +28,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
   if (!mounted) {
     return (
       <div className="h-[280px] flex items-center justify-center glass-card">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -69,7 +69,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
             <span>Requests: <strong>{item.count}</strong></span>
             <span>({item.percentage}%)</span>
           </div>
-          <p className="text-[10px] text-emerald-300 mt-1 flex items-center gap-0.5">
+          <p className="text-[10px] text-indigo-300 mt-1 flex items-center gap-0.5">
             Click to filter incident requests <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
@@ -150,7 +150,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
         <button
           type="button"
           onClick={() => router.push('/requests')}
-          className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
+          className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
           Incident reports &rarr;
         </button>

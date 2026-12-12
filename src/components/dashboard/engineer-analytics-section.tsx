@@ -67,7 +67,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
   if (!mounted || loading) {
     return (
       <div className="h-44 glass-card flex items-center justify-center">
-        <div className="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -90,7 +90,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
           <div className="mt-1 font-mono text-[11px] text-slate-300">
             Work Orders: <strong>{item.count}</strong> ({item.percentage}%)
           </div>
-          <p className="text-[10px] text-emerald-300 mt-1 flex items-center gap-0.5">
+          <p className="text-[10px] text-indigo-300 mt-1 flex items-center gap-0.5">
             Click to view work orders <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
@@ -127,7 +127,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
     <section className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-emerald-600 text-white shadow-sm">
+          <div className="p-2 rounded-xl bg-indigo-600 text-white shadow-sm">
             <Activity className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
@@ -151,7 +151,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
         <div className="lg:col-span-7 glass-card glass-card-hover p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="p-2 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
+              <span className="p-2 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 border border-indigo-600/20 flex-shrink-0">
                 <TrendingUp className="w-4 h-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -212,7 +212,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
             <button
               type="button"
               onClick={() => router.push('/work-orders')}
-              className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
+              className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
             >
               Completed log &rarr;
             </button>
@@ -223,7 +223,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
         <div className="lg:col-span-5 glass-card glass-card-hover p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="p-2 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex-shrink-0">
+              <span className="p-2 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 border border-indigo-600/20 flex-shrink-0">
                 <Wrench className="w-4 h-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -289,7 +289,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
             <button
               type="button"
               onClick={() => router.push('/work-orders')}
-              className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
+              className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-0.5 py-1"
             >
               My work orders &rarr;
             </button>

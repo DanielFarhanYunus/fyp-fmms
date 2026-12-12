@@ -33,7 +33,7 @@ export default function MyProfilePage() {
         <section className="glass-card p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/75 dark:border-slate-800">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-600/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-xl uppercase flex-shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-indigo-600/10 border border-indigo-600/25 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xl uppercase flex-shrink-0">
                 {user?.full_name?.charAt(0) || 'U'}
               </div>
               <div>
@@ -45,7 +45,7 @@ export default function MyProfilePage() {
                     className={`inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full border ${
                       isSupervisor
                         ? 'bg-slate-900 text-white border-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:border-slate-200'
-                        : 'bg-emerald-500/15 text-emerald-800 border-emerald-500/35 dark:text-emerald-300'
+                        : 'bg-indigo-600/10 text-indigo-700 border-indigo-600/25 dark:text-indigo-300'
                     }`}
                   >
                     {isSupervisor ? (
@@ -125,7 +125,7 @@ export default function MyProfilePage() {
         {isSupervisor && (
           <section className="glass-card glass-card-hover p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex-shrink-0">
+              <div className="p-2.5 rounded-xl bg-indigo-600/10 border border-indigo-600/25 text-indigo-600 dark:text-indigo-400 flex-shrink-0">
                 <Users className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
@@ -140,7 +140,7 @@ export default function MyProfilePage() {
 
             <Link
               href="/users"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors duration-150 flex-shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors duration-150 flex-shrink-0"
             >
               Manage Users
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

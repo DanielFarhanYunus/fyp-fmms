@@ -37,7 +37,7 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
               className={`hidden md:inline-flex items-center text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                 isSupervisor
                   ? 'bg-slate-900 text-white border-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:border-slate-200'
-                  : 'bg-emerald-500/12 text-emerald-800 border-emerald-500/35 dark:text-emerald-300'
+                  : 'bg-indigo-600/10 text-indigo-700 border-indigo-600/25 dark:text-indigo-300'
               }`}
             >
               {user?.role || 'Guest'}
@@ -60,11 +60,11 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
 
         {/* Current User Pill */}
         <div className="hidden sm:flex items-center gap-2.5 glass-control px-3 py-1.5 rounded-xl text-xs min-h-[44px]">
-          <div className="w-7 h-7 rounded-lg bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center flex-shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-indigo-600/10 border border-indigo-600/25 flex items-center justify-center flex-shrink-0">
             {isSupervisor ? (
               <Shield className="w-3.5 h-3.5 text-slate-800 dark:text-slate-200" aria-hidden="true" />
             ) : (
-              <Wrench className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+              <Wrench className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300" aria-hidden="true" />
             )}
           </div>
           <div>

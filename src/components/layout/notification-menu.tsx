@@ -77,7 +77,7 @@ export function NotificationMenu() {
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  className="text-xs text-emerald-700 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1"
+                  className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold flex items-center gap-1"
                 >
                   <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
                   Mark all read
@@ -95,7 +95,7 @@ export function NotificationMenu() {
                   <div
                     key={n.id}
                     className={`p-3.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
-                      !n.is_read ? 'bg-emerald-50/40 dark:bg-emerald-950/25 border-l-4 border-emerald-500' : ''
+                      !n.is_read ? 'bg-indigo-50/55 dark:bg-indigo-950/25 border-l-4 border-indigo-600' : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -108,7 +108,7 @@ export function NotificationMenu() {
                           onClick={(e) => handleMarkAsRead(n.id, e)}
                           title="Mark as read"
                           aria-label="Mark notification as read"
-                          className="text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 p-0.5"
+                          className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 p-0.5"
                         >
                           <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -126,7 +126,7 @@ export function NotificationMenu() {
                         <Link
                           href={`/work-orders/${n.related_work_order_id}`}
                           onClick={() => setIsOpen(false)}
-                          className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-0.5"
+                          className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5"
                         >
                           View Work Order <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                         </Link>
@@ -135,7 +135,7 @@ export function NotificationMenu() {
                         <Link
                           href={`/preventive`}
                           onClick={() => setIsOpen(false)}
-                          className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-0.5"
+                          className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5"
                         >
                           View PM Schedule <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                         </Link>
@@ -150,7 +150,7 @@ export function NotificationMenu() {
               <Link
                 href="/notifications"
                 onClick={() => setIsOpen(false)}
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline block py-1"
+                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline block py-1"
               >
                 View all notifications &rarr;
               </Link>
