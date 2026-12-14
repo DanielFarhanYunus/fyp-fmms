@@ -133,20 +133,20 @@ export default function LoginPage() {
     <div
       style={{
         background:
-          'radial-gradient(circle at 18% 15%, #0D7DE5 0%, #0263C7 38%, #044694 72%, #082756 100%)',
+          'radial-gradient(circle at 18% 14%, #173464 0%, #0E264C 38%, #0B1F3F 72%, #061329 100%)',
       }}
       className="min-h-screen w-full flex flex-col items-center justify-center p-4 pt-14 sm:p-6 lg:p-10 relative overflow-hidden"
     >
-      {/* Subtle ambient depth glows on outer backdrop */}
+      {/* Subtle ambient glows matching FMMS Deep Navy + Soft Gold theme */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full opacity-25 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #60B6FF 0%, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, #2A5298 0%, transparent 70%)' }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-36 -right-24 w-[480px] h-[480px] rounded-full opacity-30 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #061A3A 0%, transparent 70%)' }}
+        className="pointer-events-none absolute -bottom-36 -right-24 w-[460px] h-[460px] rounded-full opacity-20 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #C9A55C 0%, transparent 70%)' }}
       />
 
       {/* Top-right theme switcher */}
@@ -155,56 +155,56 @@ export default function LoginPage() {
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-white shadow-sm transition"
+          className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-white shadow-sm transition"
         >
           {theme === 'dark' ? (
             <>
-              <Sun className="w-3.5 h-3.5 text-[#F0DFB3]" aria-hidden="true" /> Light Mode
+              <Sun className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" /> Light Mode
             </>
           ) : (
             <>
-              <Moon className="w-3.5 h-3.5 text-[#F0DFB3]" aria-hidden="true" /> Dark Mode
+              <Moon className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" /> Dark Mode
             </>
           )}
         </button>
       </div>
 
-      {/* Main Split Floating Card */}
-      <div className="relative z-10 w-full max-w-[980px] bg-white dark:bg-[#0F172A] rounded-[28px] shadow-[0_32px_80px_-16px_rgba(4,24,62,0.58)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
+      {/* Main Split Floating Card — Pure White / Warm Cream on Deep Navy */}
+      <div className="relative z-10 w-full max-w-[980px] bg-white dark:bg-[#0F172A] rounded-[28px] shadow-[0_32px_84px_-16px_rgba(3,10,24,0.68)] border border-white/15 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
         {/* ============================================================
-            LEFT HERO PANEL — Sweeping Curved Blue Field + 3D Spheres
+            LEFT HERO PANEL — Sweeping Deep Navy Dome + 3D Navy/Gold Spheres
         ============================================================= */}
         <div className="relative lg:col-span-6 overflow-hidden flex flex-col justify-between p-8 sm:p-10 lg:p-12 text-white min-h-[280px] lg:min-h-[580px] bg-white dark:bg-[#0F172A]">
-          {/* Sweeping main curved blue dome extending across left panel */}
+          {/* Sweeping main curved Deep Navy dome */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-24 -left-24 w-[132%] h-[112%] lg:w-[120%] lg:h-[106%] rounded-full"
             style={{
               background:
-                'radial-gradient(circle at 28% 24%, #1182EE 0%, #0467CE 48%, #074693 84%, #08306B 100%)',
-              boxShadow: 'inset -18px -20px 44px rgba(5, 29, 71, 0.35)',
+                'radial-gradient(circle at 28% 24%, #1D3E75 0%, #112A54 46%, #0B1F3F 80%, #07152C 100%)',
+              boxShadow: 'inset -18px -20px 44px rgba(4, 12, 28, 0.45)',
             }}
           />
 
-          {/* Sculpted 3D Sphere #1 — Bottom Left */}
+          {/* Sculpted 3D Sphere #1 — Bottom Left (Deep Navy Satin) */}
           <div
             aria-hidden="true"
             className="pointer-events-none hidden sm:block absolute -bottom-16 -left-14 w-56 h-56 rounded-full"
             style={{
               background:
-                'radial-gradient(circle at 32% 28%, #2596FF 0%, #066FD9 46%, #064491 84%, #07295E 100%)',
-              boxShadow: '18px -8px 34px rgba(4, 24, 62, 0.32)',
+                'radial-gradient(circle at 32% 28%, #284F8F 0%, #132E5C 48%, #0B1F3F 84%, #061328 100%)',
+              boxShadow: '18px -8px 34px rgba(4, 12, 28, 0.42)',
             }}
           />
 
-          {/* Sculpted 3D Sphere #2 — Floating Lower Center-Right */}
+          {/* Sculpted 3D Sphere #2 — Floating Lower Center-Right (Deep Navy with subtle Gold rim) */}
           <div
             aria-hidden="true"
             className="pointer-events-none hidden lg:block absolute bottom-7 right-6 w-48 h-48 rounded-full"
             style={{
               background:
-                'radial-gradient(circle at 30% 25%, #2B9BFF 0%, #066DD6 48%, #06428F 84%, #07285D 100%)',
-              boxShadow: '0 22px 42px -8px rgba(4, 29, 74, 0.45)',
+                'radial-gradient(circle at 30% 25%, #2D569A 0%, #143161 48%, #0B1F3F 82%, #061226 100%)',
+              boxShadow: '0 22px 42px -8px rgba(4, 12, 28, 0.55), inset 0 0 0 1px rgba(201, 165, 92, 0.25)',
             }}
           />
 
@@ -221,35 +221,35 @@ export default function LoginPage() {
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-none text-white">
               WELCOME
             </h1>
-            <p className="mt-2.5 text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-blue-100">
+            <p className="mt-2.5 text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-[#C9A55C]">
               AMKOR FACILITIES MAINTENANCE
             </p>
-            <p className="mt-4 text-xs sm:text-[13.5px] leading-relaxed text-blue-50/90 max-w-[320px]">
+            <p className="mt-4 text-xs sm:text-[13.5px] leading-relaxed text-slate-200/90 max-w-[320px]">
               Centralised web-based Facilities Maintenance Management System (FMMS) for 24/7 plant utility operations at Telok Panglima Garang, Selangor.
             </p>
           </div>
 
-          {/* Compact System Pill (stays clean inside the blue dome) */}
+          {/* Compact System Pill (stays clean inside the Deep Navy dome) */}
           <div className="relative z-10 mt-5 lg:mt-0">
-            <div className="inline-flex items-center gap-2 bg-[#072659]/75 backdrop-blur-md border border-white/25 px-3.5 py-1.5 rounded-full text-[11px] font-medium text-blue-50 shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-[#4ADE80]" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 bg-[#061329]/75 backdrop-blur-md border border-[#C9A55C]/35 px-3.5 py-1.5 rounded-full text-[11px] font-medium text-[#F9F6EF] shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-[#C9A55C]" aria-hidden="true" />
               <span>Supabase Auth &bull; 24/7 Plant Access</span>
             </div>
           </div>
         </div>
 
         {/* ============================================================
-            RIGHT FORM PANEL — Crisp White Sign In Surface
+            RIGHT FORM PANEL — Pure White Surface + Warm Cream Inputs + Soft Gold CTA
         ============================================================= */}
         <div className="relative lg:col-span-6 bg-white dark:bg-[#0F172A] px-7 py-8 sm:px-11 sm:py-10 lg:px-12 lg:py-11 flex flex-col justify-center overflow-hidden">
-          {/* Signature Bottom-Right Peeking 3D Sphere */}
+          {/* Signature Bottom-Right Peeking 3D Sphere (Soft Gold Accent) */}
           <div
             aria-hidden="true"
             className="pointer-events-none hidden sm:block absolute -bottom-16 -right-14 w-36 h-36 rounded-full"
             style={{
               background:
-                'radial-gradient(circle at 30% 28%, #2898FF 0%, #056AD2 55%, #063F8A 100%)',
-              boxShadow: '-8px -8px 24px rgba(4, 42, 102, 0.22)',
+                'radial-gradient(circle at 30% 26%, #E5C882 0%, #C9A55C 52%, #916D29 100%)',
+              boxShadow: '-8px -8px 26px rgba(11, 31, 63, 0.16)',
             }}
           />
 
@@ -287,7 +287,7 @@ export default function LoginPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Work Email Input */}
+              {/* Work Email Input (Warm Cream #F9F6EF surface) */}
               <div>
                 <label htmlFor="work-email" className="sr-only">
                   Work Email
@@ -305,7 +305,7 @@ export default function LoginPage() {
                     placeholder="Work Email (nama@amkor.my)"
                     required
                     disabled={!isConfigured || submitting}
-                    className="block w-full h-12 pl-11 pr-4 text-sm bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-[#0467CE] focus:bg-white dark:focus:bg-slate-800 text-[#0B1F3F] dark:text-white placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-[#0467CE]/20 outline-none transition disabled:opacity-60"
+                    className="block w-full h-12 pl-11 pr-4 text-sm bg-[#F9F6EF] dark:bg-slate-800/90 border border-[#E6DFD1] dark:border-slate-700 focus:border-[#C9A55C] focus:bg-white dark:focus:bg-slate-800 text-[#0B1F3F] dark:text-white placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-[#C9A55C]/25 outline-none transition disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -328,13 +328,13 @@ export default function LoginPage() {
                     placeholder="Password"
                     required
                     disabled={!isConfigured || submitting}
-                    className="block w-full h-12 pl-11 pr-16 text-sm bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-[#0467CE] focus:bg-white dark:focus:bg-slate-800 text-[#0B1F3F] dark:text-white placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-[#0467CE]/20 outline-none transition disabled:opacity-60"
+                    className="block w-full h-12 pl-11 pr-16 text-sm bg-[#F9F6EF] dark:bg-slate-800/90 border border-[#E6DFD1] dark:border-slate-700 focus:border-[#C9A55C] focus:bg-white dark:focus:bg-slate-800 text-[#0B1F3F] dark:text-white placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-[#C9A55C]/25 outline-none transition disabled:opacity-60"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-[11px] font-extrabold tracking-wider uppercase text-[#074693] dark:text-sky-400 hover:text-[#0B1F3F] dark:hover:text-sky-300 transition"
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-[11px] font-extrabold tracking-wider uppercase text-[#0B1F3F] dark:text-[#C9A55C] hover:text-[#9A752C] dark:hover:text-[#E5C882] transition"
                   >
                     {showPassword ? 'HIDE' : 'SHOW'}
                   </button>
@@ -348,7 +348,7 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={rememberEmail}
                     onChange={(e) => setRememberEmail(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-[#074693] focus:ring-[#0467CE]"
+                    className="w-4 h-4 rounded border-[#D8D0C1] accent-[#0B1F3F] focus:ring-[#C9A55C]"
                   />
                   <span>Remember me</span>
                 </label>
@@ -356,23 +356,23 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowResetHint((prev) => !prev)}
-                  className="font-semibold text-[#074693] dark:text-sky-400 hover:underline"
+                  className="font-semibold text-[#9A752C] dark:text-[#C9A55C] hover:text-[#0B1F3F] dark:hover:text-[#E5C882] hover:underline transition"
                 >
                   Forgot Password?
                 </button>
               </div>
 
               {showResetHint && (
-                <div className="bg-blue-50 dark:bg-slate-800/80 border border-blue-200 dark:border-slate-700 text-[#0B1F3F] dark:text-slate-200 text-[11.5px] rounded-xl px-3.5 py-2.5 leading-relaxed">
+                <div className="bg-[#F9F6EF] dark:bg-slate-800/80 border border-[#C9A55C]/40 dark:border-slate-700 text-[#0B1F3F] dark:text-slate-200 text-[11.5px] rounded-xl px-3.5 py-2.5 leading-relaxed">
                   Untuk tetapan semula kata laluan atau pendaftaran akaun baharu, sila hubungi <strong>Facility Supervisor</strong> Jabatan Fasiliti AMKOR.
                 </div>
               )}
 
-              {/* Primary Deep Navy Sign In Button */}
+              {/* Primary Soft Gold Sign In Button (Matches FMMS Dashboard Primary CTAs) */}
               <button
                 type="submit"
                 disabled={!isConfigured || submitting}
-                className="w-full h-12 mt-1 flex justify-center items-center gap-2 rounded-xl bg-[#093E7A] hover:bg-[#073163] active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-[#093E7A]/25 transition disabled:opacity-50"
+                className="w-full h-12 mt-1 flex justify-center items-center gap-2 rounded-xl bg-[#C9A55C] hover:bg-[#B89248] active:scale-[0.99] text-[#0B1F3F] text-sm font-extrabold shadow-md shadow-[#C9A55C]/25 transition disabled:opacity-50"
               >
                 {submitting ? (
                   <>
@@ -387,16 +387,16 @@ export default function LoginPage() {
 
             {/* Divider + 2-Role RBAC Strip (No Public Sign Up per FR1 / SQ8) */}
             <div className="my-5 flex items-center gap-3">
-              <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+              <div className="flex-1 h-px bg-[#EAE3D5] dark:bg-slate-700" />
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Strict RBAC &bull; 2 Roles
               </span>
-              <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+              <div className="flex-1 h-px bg-[#EAE3D5] dark:bg-slate-700" />
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60">
-                <div className="w-7 h-7 rounded-lg bg-[#093E7A]/10 dark:bg-sky-500/15 flex items-center justify-center text-[#093E7A] dark:text-sky-400 flex-shrink-0">
+              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-[#EAE3D5] dark:border-slate-700 bg-[#F9F6EF]/70 dark:bg-slate-800/60">
+                <div className="w-7 h-7 rounded-lg bg-[#0B1F3F] flex items-center justify-center text-[#C9A55C] flex-shrink-0">
                   <Shield className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -405,8 +405,8 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60">
-                <div className="w-7 h-7 rounded-lg bg-[#C9A55C]/15 flex items-center justify-center text-[#9A752C] dark:text-[#C9A55C] flex-shrink-0">
+              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-[#EAE3D5] dark:border-slate-700 bg-[#F9F6EF]/70 dark:bg-slate-800/60">
+                <div className="w-7 h-7 rounded-lg bg-[#C9A55C]/20 flex items-center justify-center text-[#9A752C] dark:text-[#C9A55C] flex-shrink-0">
                   <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -417,7 +417,7 @@ export default function LoginPage() {
             </div>
 
             <p className="mt-5 text-[11px] text-slate-500 dark:text-slate-400 text-center flex items-center justify-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#093E7A] dark:text-sky-400 flex-shrink-0" aria-hidden="true" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0B1F3F] dark:text-[#C9A55C] flex-shrink-0" aria-hidden="true" />
               <span>Accounts are provisioned by Facilities Supervisor only.</span>
             </p>
           </div>
@@ -425,7 +425,7 @@ export default function LoginPage() {
       </div>
 
       {/* Subtle Footer */}
-      <div className="relative z-10 mt-5 text-center text-[11px] text-blue-100/80 font-mono">
+      <div className="relative z-10 mt-5 text-center text-[11px] text-slate-300/80 font-mono">
         AMKOR Technology Malaysia Sdn. Bhd. &bull; FMMS v1.3
       </div>
     </div>
