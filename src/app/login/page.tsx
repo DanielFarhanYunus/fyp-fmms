@@ -8,15 +8,13 @@ import {
   Shield,
   Wrench,
   Lock,
-  Mail,
-  ArrowRight,
+  User,
   AlertCircle,
   AlertTriangle,
   Sun,
   Moon,
-  Eye,
-  EyeOff,
   ShieldCheck,
+  Loader2,
 } from 'lucide-react';
 
 const SUPERVISOR_ONLY_PREFIXES = [
@@ -27,6 +25,8 @@ const SUPERVISOR_ONLY_PREFIXES = [
   '/reports',
   '/users',
 ];
+
+const REMEMBER_EMAIL_KEY = 'amkor_fmms_remember_email';
 
 function isSafeRedirectPath(path: string | null, role: 'supervisor' | 'engineer'): path is string {
   if (!path || !path.startsWith('/') || path.startsWith('//') || path.startsWith('/login')) {
@@ -48,12 +48,24 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberEmail, setRememberEmail] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showResetHint, setShowResetHint] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nextPath, setNextPath] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(REMEMBER_EMAIL_KEY);
+      if (saved) {
+        setEmail(saved);
+        setRememberEmail(true);
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+
     const params = new URLSearchParams(window.location.search);
     const errParam = params.get('error');
     const nextParam = params.get('next');
@@ -87,6 +99,16 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
+      try {
+        if (rememberEmail && email.trim()) {
+          window.localStorage.setItem(REMEMBER_EMAIL_KEY, email.trim());
+        } else {
+          window.localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
+      } catch {
+        // Ignore storage write errors
+      }
+
       const result = await login(email, password);
       if (!result.ok || !result.role) {
         setError(result.error || 'Log masuk gagal. Sila semak e-mel dan kata laluan.');
@@ -110,204 +132,301 @@ export default function LoginPage() {
   return (
     <div
       style={{
-        backgroundColor: '#0B1F3F',
-        backgroundImage:
-          'radial-gradient(circle at 15% 15%, rgba(29, 99, 184, 0.28) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(201, 165, 92, 0.16) 0%, transparent 45%), linear-gradient(145deg, #0E2A57 0%, #0B1F3F 52%, #07152B 100%)',
+        background:
+          'radial-gradient(circle at 18% 15%, #0D7DE5 0%, #0263C7 38%, #044694 72%, #082756 100%)',
       }}
-      className="min-h-screen flex flex-col justify-center py-10 sm:px-6 lg:px-8 text-white relative overflow-hidden"
+      className="min-h-screen w-full flex flex-col items-center justify-center p-4 pt-14 sm:p-6 lg:p-10 relative overflow-hidden"
     >
-      {/* Subtle gold dot grid accent */}
-      <div className="absolute inset-0 opacity-[0.06] pointer-events-none bg-[radial-gradient(#C9A55C_1px,transparent_1px)] [background-size:22px_22px]" />
+      {/* Subtle ambient depth glows on outer backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full opacity-25 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #60B6FF 0%, transparent 70%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-36 -right-24 w-[480px] h-[480px] rounded-full opacity-30 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #061A3A 0%, transparent 70%)' }}
+      />
 
-      {/* Top right theme switcher */}
+      {/* Top-right theme switcher */}
       <div className="absolute top-4 right-4 z-20">
         <button
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 px-3 py-1.5 rounded-lg text-xs font-semibold text-white shadow-xs transition"
+          className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-white shadow-sm transition"
         >
           {theme === 'dark' ? (
             <>
-              <Sun className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" /> Cream Mode
+              <Sun className="w-3.5 h-3.5 text-[#F0DFB3]" aria-hidden="true" /> Light Mode
             </>
           ) : (
             <>
-              <Moon className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" /> Dark Mode
+              <Moon className="w-3.5 h-3.5 text-[#F0DFB3]" aria-hidden="true" /> Dark Mode
             </>
           )}
         </button>
       </div>
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-lg z-10 px-4">
-        {/* Official Amkor Technology Branding */}
-        <div className="text-center">
-          <div className="inline-flex items-center justify-center bg-white px-6 py-3.5 rounded-2xl shadow-xl border border-white/80 mb-4">
-            <img
-              src="/amkor-logo.jpg"
-              alt="Amkor Technology Malaysia"
-              className="h-11 sm:h-12 w-auto object-contain"
-            />
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-            AMKOR TECHNOLOGY MALAYSIA
-          </h1>
-          <p className="mt-1 text-sm font-medium text-[#C9A55C]">
-            Jabatan Fasiliti / Maintenance &mdash; Telok Panglima Garang, Selangor
-          </p>
-          <div className="mt-3 inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-full text-xs text-blue-50 backdrop-blur-sm">
-            <span className="w-2 h-2 rounded-full bg-[#C9A55C]" aria-hidden="true" />
-            <span>Facility Maintenance Management System (FMMS)</span>
-            <span className="bg-[#C9A55C] text-[#0B1F3F] text-[10px] px-2 py-0.5 rounded font-mono font-bold">
-              SUPABASE AUTH
-            </span>
-          </div>
-        </div>
+      {/* Main Split Floating Card */}
+      <div className="relative z-10 w-full max-w-[980px] bg-white dark:bg-[#0F172A] rounded-[28px] shadow-[0_32px_80px_-16px_rgba(4,24,62,0.58)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
+        {/* ============================================================
+            LEFT HERO PANEL — Sweeping Curved Blue Field + 3D Spheres
+        ============================================================= */}
+        <div className="relative lg:col-span-6 overflow-hidden flex flex-col justify-between p-8 sm:p-10 lg:p-12 text-white min-h-[280px] lg:min-h-[580px] bg-white dark:bg-[#0F172A]">
+          {/* Sweeping main curved blue dome extending across left panel */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -left-24 w-[132%] h-[112%] lg:w-[120%] lg:h-[106%] rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle at 28% 24%, #1182EE 0%, #0467CE 48%, #074693 84%, #08306B 100%)',
+              boxShadow: 'inset -18px -20px 44px rgba(5, 29, 71, 0.35)',
+            }}
+          />
 
-        {/* Login Box (Warm Cream #F9F6EF surface) */}
-        <div className="mt-6 bg-[#F9F6EF] dark:bg-[#111827] py-7 px-6 shadow-2xl rounded-[24px] sm:px-9 text-[#0B1F3F] dark:text-slate-100 border border-white/25 dark:border-slate-800">
-          <div className="border-b border-[#E8E2D5] dark:border-slate-800 pb-4 mb-5">
-            <h2 className="text-base font-bold text-[#0B1F3F] dark:text-white">
-              Log Masuk ke Sistem (Sign In)
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Strict RBAC: Akaun hanya dijana oleh Supervisor. Tiada pendaftaran awam.
+          {/* Sculpted 3D Sphere #1 — Bottom Left */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden sm:block absolute -bottom-16 -left-14 w-56 h-56 rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle at 32% 28%, #2596FF 0%, #066FD9 46%, #064491 84%, #07295E 100%)',
+              boxShadow: '18px -8px 34px rgba(4, 24, 62, 0.32)',
+            }}
+          />
+
+          {/* Sculpted 3D Sphere #2 — Floating Lower Center-Right */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:block absolute bottom-7 right-6 w-48 h-48 rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle at 30% 25%, #2B9BFF 0%, #066DD6 48%, #06428F 84%, #07285D 100%)',
+              boxShadow: '0 22px 42px -8px rgba(4, 29, 74, 0.45)',
+            }}
+          />
+
+          {/* Foreground Brand & Welcome Copy */}
+          <div className="relative z-10">
+            <div className="inline-flex items-center bg-white px-4 py-2 rounded-xl shadow-md mb-7">
+              <img
+                src="/amkor-logo.jpg"
+                alt="Amkor Technology Malaysia"
+                className="h-7 sm:h-8 w-auto object-contain"
+              />
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-none text-white">
+              WELCOME
+            </h1>
+            <p className="mt-2.5 text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-blue-100">
+              AMKOR FACILITIES MAINTENANCE
+            </p>
+            <p className="mt-4 text-xs sm:text-[13.5px] leading-relaxed text-blue-50/90 max-w-[320px]">
+              Centralised web-based Facilities Maintenance Management System (FMMS) for 24/7 plant utility operations at Telok Panglima Garang, Selangor.
             </p>
           </div>
 
-          {!isConfigured && (
-            <div className="mb-4 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs rounded-lg p-3.5 flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="space-y-1">
-                <p className="font-semibold">Konfigurasi Supabase Auth Diperlukan</p>
-                <p className="text-[11px] opacity-90 leading-relaxed">
-                  Tetapkan <code className="font-mono font-semibold">NEXT_PUBLIC_SUPABASE_URL</code> dan{' '}
-                  <code className="font-mono font-semibold">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> pada fail{' '}
-                  <code className="font-mono">.env.local</code> atau Vercel Environment Variables untuk mengaktifkan log masuk sebenar.
-                </p>
-              </div>
+          {/* Compact System Pill (stays clean inside the blue dome) */}
+          <div className="relative z-10 mt-5 lg:mt-0">
+            <div className="inline-flex items-center gap-2 bg-[#072659]/75 backdrop-blur-md border border-white/25 px-3.5 py-1.5 rounded-full text-[11px] font-medium text-blue-50 shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-[#4ADE80]" aria-hidden="true" />
+              <span>Supabase Auth &bull; 24/7 Plant Access</span>
             </div>
-          )}
+          </div>
+        </div>
 
-          {error && (
-            <div
-              role="alert"
-              className="mb-4 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs rounded-lg p-3 flex items-start gap-2"
-            >
-              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{error}</span>
+        {/* ============================================================
+            RIGHT FORM PANEL — Crisp White Sign In Surface
+        ============================================================= */}
+        <div className="relative lg:col-span-6 bg-white dark:bg-[#0F172A] px-7 py-8 sm:px-11 sm:py-10 lg:px-12 lg:py-11 flex flex-col justify-center overflow-hidden">
+          {/* Signature Bottom-Right Peeking 3D Sphere */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden sm:block absolute -bottom-16 -right-14 w-36 h-36 rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle at 30% 28%, #2898FF 0%, #056AD2 55%, #063F8A 100%)',
+              boxShadow: '-8px -8px 24px rgba(4, 42, 102, 0.22)',
+            }}
+          />
+
+          <div className="relative z-10 w-full max-w-[380px] mx-auto">
+            <div className="mb-6">
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#0B1F3F] dark:text-white">
+                Sign in
+              </h2>
+              <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                Enter your AMKOR work email and password to access your role-scoped workspace.
+              </p>
             </div>
-          )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="work-email" className="block text-[11px] font-bold text-[#0B1F3F] dark:text-slate-300 uppercase tracking-wider">
-                Work Email (Emel Kerja)
-              </label>
-              <div className="mt-1.5 relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Mail className="w-4 h-4" aria-hidden="true" />
+            {!isConfigured && (
+              <div className="mb-4 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs rounded-xl p-3 flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="space-y-0.5">
+                  <p className="font-semibold">Konfigurasi Supabase Auth Diperlukan</p>
+                  <p className="text-[11px] opacity-90 leading-relaxed">
+                    Tetapkan <code className="font-mono font-semibold">NEXT_PUBLIC_SUPABASE_URL</code> dan{' '}
+                    <code className="font-mono font-semibold">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>.
+                  </p>
                 </div>
-                <input
-                  id="work-email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@amkor.my"
-                  required
-                  disabled={!isConfigured || submitting}
-                  className="block w-full pl-9 pr-3 py-2.5 text-sm bg-white dark:bg-[#1E293B] border border-[#DDD5C5] dark:border-slate-700 text-[#0B1F3F] dark:text-white rounded-xl focus:ring-2 focus:ring-[#C9A55C] focus:border-[#C9A55C] outline-none transition disabled:opacity-60"
-                />
               </div>
-            </div>
+            )}
 
-            <div>
-              <label htmlFor="work-password" className="block text-[11px] font-bold text-[#0B1F3F] dark:text-slate-300 uppercase tracking-wider">
-                Kata Laluan (Password)
-              </label>
-              <div className="mt-1.5 relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                  <Lock className="w-4 h-4" aria-hidden="true" />
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs rounded-xl p-3 flex items-start gap-2"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Work Email Input */}
+              <div>
+                <label htmlFor="work-email" className="sr-only">
+                  Work Email
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#0B1F3F] dark:text-slate-300">
+                    <User className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <input
+                    id="work-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Work Email (nama@amkor.my)"
+                    required
+                    disabled={!isConfigured || submitting}
+                    className="block w-full h-12 pl-11 pr-4 text-sm bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-[#0467CE] focus:bg-white dark:focus:bg-slate-800 text-[#0B1F3F] dark:text-white placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-[#0467CE]/20 outline-none transition disabled:opacity-60"
+                  />
                 </div>
-                <input
-                  id="work-password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Masukkan kata laluan akaun anda"
-                  required
-                  disabled={!isConfigured || submitting}
-                  className="block w-full pl-9 pr-10 py-2.5 text-sm bg-white dark:bg-[#1E293B] border border-[#DDD5C5] dark:border-slate-700 text-[#0B1F3F] dark:text-white rounded-xl focus:ring-2 focus:ring-[#C9A55C] focus:border-[#C9A55C] outline-none transition disabled:opacity-60"
-                />
+              </div>
+
+              {/* Password Input with crisp SHOW / HIDE text toggle */}
+              <div>
+                <label htmlFor="work-password" className="sr-only">
+                  Password
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#0B1F3F] dark:text-slate-300">
+                    <Lock className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <input
+                    id="work-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password"
+                    required
+                    disabled={!isConfigured || submitting}
+                    className="block w-full h-12 pl-11 pr-16 text-sm bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-[#0467CE] focus:bg-white dark:focus:bg-slate-800 text-[#0B1F3F] dark:text-white placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-[#0467CE]/20 outline-none transition disabled:opacity-60"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-[11px] font-extrabold tracking-wider uppercase text-[#074693] dark:text-sky-400 hover:text-[#0B1F3F] dark:hover:text-sky-300 transition"
+                  >
+                    {showPassword ? 'HIDE' : 'SHOW'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Remember me & Forgot password info toggle */}
+              <div className="flex items-center justify-between text-xs pt-0.5">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-slate-600 dark:text-slate-300">
+                  <input
+                    type="checkbox"
+                    checked={rememberEmail}
+                    onChange={(e) => setRememberEmail(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-[#074693] focus:ring-[#0467CE]"
+                  />
+                  <span>Remember me</span>
+                </label>
+
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-[#0B1F3F] dark:hover:text-slate-200 transition"
+                  onClick={() => setShowResetHint((prev) => !prev)}
+                  className="font-semibold text-[#074693] dark:text-sky-400 hover:underline"
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="w-4 h-4" aria-hidden="true" />
-                  )}
+                  Forgot Password?
                 </button>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={!isConfigured || submitting}
-              className="w-full mt-2 flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-[#0B1F3F] bg-[#C9A55C] hover:bg-[#B69147] transition disabled:opacity-50"
-            >
-              {submitting ? 'Mengesahkan Sesi Supabase...' : 'Sign In (Log Masuk)'}
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </form>
-
-          {/* Role & Security Architecture Notice */}
-          <div className="mt-7 pt-5 border-t border-[#E8E2D5] dark:border-slate-800 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-300">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#0B4A8B] dark:text-[#C9A55C]" aria-hidden="true" />
-                Kawalan Akses Rasmi (RBAC &amp; RLS)
-              </span>
-              <span className="text-[10px] font-mono bg-[#0B1F3F] text-[#F9F6EF] font-semibold px-2 py-0.5 rounded">
-                2 ROLES ONLY
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div className="p-3 rounded-xl border border-[#E8E2D5] dark:border-slate-800 bg-white dark:bg-[#1E293B]/60">
-                <div className="flex items-center gap-2">
-                  <Shield className="w-3.5 h-3.5 text-[#0B4A8B] dark:text-[#C9A55C] flex-shrink-0" aria-hidden="true" />
-                  <span className="font-bold text-xs text-[#0B1F3F] dark:text-slate-100">Supervisor</span>
+              {showResetHint && (
+                <div className="bg-blue-50 dark:bg-slate-800/80 border border-blue-200 dark:border-slate-700 text-[#0B1F3F] dark:text-slate-200 text-[11.5px] rounded-xl px-3.5 py-2.5 leading-relaxed">
+                  Untuk tetapan semula kata laluan atau pendaftaran akaun baharu, sila hubungi <strong>Facility Supervisor</strong> Jabatan Fasiliti AMKOR.
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
-                  Pengurusan aset, work orders, PM schedules, laporan PDF/CSV &amp; akaun staf.
-                </p>
-              </div>
-              <div className="p-3 rounded-xl border border-[#E8E2D5] dark:border-slate-800 bg-white dark:bg-[#1E293B]/60">
-                <div className="flex items-center gap-2">
-                  <Wrench className="w-3.5 h-3.5 text-[#C9A55C] flex-shrink-0" aria-hidden="true" />
-                  <span className="font-bold text-xs text-[#0B1F3F] dark:text-slate-100">Engineer</span>
+              )}
+
+              {/* Primary Deep Navy Sign In Button */}
+              <button
+                type="submit"
+                disabled={!isConfigured || submitting}
+                className="w-full h-12 mt-1 flex justify-center items-center gap-2 rounded-xl bg-[#093E7A] hover:bg-[#073163] active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-[#093E7A]/25 transition disabled:opacity-50"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Signing in...</span>
+                  </>
+                ) : (
+                  <span>Sign in</span>
+                )}
+              </button>
+            </form>
+
+            {/* Divider + 2-Role RBAC Strip (No Public Sign Up per FR1 / SQ8) */}
+            <div className="my-5 flex items-center gap-3">
+              <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Strict RBAC &bull; 2 Roles
+              </span>
+              <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60">
+                <div className="w-7 h-7 rounded-lg bg-[#093E7A]/10 dark:bg-sky-500/15 flex items-center justify-center text-[#093E7A] dark:text-sky-400 flex-shrink-0">
+                  <Shield className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
-                  Lapor kerosakan, laksana tugasan kerja &amp; rekod log penyelenggaraan.
-                </p>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#0B1F3F] dark:text-white leading-tight">Supervisor</div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">Full admin &amp; PM</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60">
+                <div className="w-7 h-7 rounded-lg bg-[#C9A55C]/15 flex items-center justify-center text-[#9A752C] dark:text-[#C9A55C] flex-shrink-0">
+                  <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#0B1F3F] dark:text-white leading-tight">Engineer</div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">On-site tasks</div>
+                </div>
               </div>
             </div>
 
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 text-center pt-1">
-              Belum mempunyai kelayakan atau terlupa kata laluan? Hubungi Facility Supervisor Jabatan Fasiliti.
+            <p className="mt-5 text-[11px] text-slate-500 dark:text-slate-400 text-center flex items-center justify-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#093E7A] dark:text-sky-400 flex-shrink-0" aria-hidden="true" />
+              <span>Accounts are provisioned by Facilities Supervisor only.</span>
             </p>
           </div>
         </div>
+      </div>
 
-        <div className="mt-4 text-center text-xs text-blue-100/75 font-mono">
-          AMKOR Technology Malaysia Sdn. Bhd. &bull; FMMS v1.3
-        </div>
+      {/* Subtle Footer */}
+      <div className="relative z-10 mt-5 text-center text-[11px] text-blue-100/80 font-mono">
+        AMKOR Technology Malaysia Sdn. Bhd. &bull; FMMS v1.3
       </div>
     </div>
   );
