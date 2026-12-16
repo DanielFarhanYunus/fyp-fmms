@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useState, useMemo, Suspense } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
@@ -13,41 +13,62 @@ import {
   Clock,
   CheckCircle2,
   AlertTriangle,
-  Calendar,
+  Calendar as CalendarIcon,
+  List,
   RotateCcw,
-  ChevronDown,
+  ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { useSearchParams } from 'next/navigation';
 import { CreatePreventiveModal } from '@/components/modals/preventive-modal';
 
-type GroupKey = 'overdue' | 'due_week' | 'upcoming' | 'completed';
+type ViewMode = 'calendar' | 'list';
+type ListTab = 'active' | 'completed';
+type UrgencyFilter = 'all' | 'overdue' | 'due_soon';
+
+const PAGE_SIZE = 10;
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function toDateKey(d: Date) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseDueKey(dueDateStr: string) {
+  const d = new Date(dueDateStr);
+  if (Number.isNaN(d.getTime())) return '';
+  return toDateKey(d);
+}
 
 function PreventiveScheduleContent() {
   const searchParams = useSearchParams();
-  const initialStatus = searchParams.get('status') || 'all';
+  const initialParam = searchParams.get('status') || 'all';
 
   const { user, isSupervisor } = useAuth();
   const [schedules, setSchedules] = useState<PreventiveSchedule[]>([]);
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
 
+  const [viewMode, setViewMode] = useState<ViewMode>('calendar');
+  const [listTab, setListTab] = useState<ListTab>(
+    initialParam === 'completed' ? 'completed' : 'active'
+  );
+  const [urgencyFilter, setUrgencyFilter] = useState<UrgencyFilter>(
+    initialParam === 'overdue' ? 'overdue' : 'all'
+  );
   const [searchTerm, setSearchTerm] = useState('');
   const [frequencyFilter, setFrequencyFilter] = useState<string>('all');
   const [equipmentFilter, setEquipmentFilter] = useState<string>('all');
-  const [focusedGroup, setFocusedGroup] = useState<GroupKey | 'all'>(
-    initialStatus === 'overdue'
-      ? 'overdue'
-      : initialStatus === 'completed'
-      ? 'completed'
-      : 'all'
-  );
-  const [openGroups, setOpenGroups] = useState<Record<GroupKey, boolean>>({
-    overdue: true,
-    due_week: true,
-    upcoming: true,
-    completed: initialStatus === 'completed',
+  const [page, setPage] = useState(1);
+
+  const [calendarMonth, setCalendarMonth] = useState<Date>(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const [selectedDayKey, setSelectedDayKey] = useState<string>(() => toDateKey(new Date()));
+
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
@@ -64,6 +85,10 @@ function PreventiveScheduleContent() {
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    setPage(1);
+  }, [listTab, urgencyFilter, searchTerm, frequencyFilter, equipmentFilter]);
 
   const handleMarkComplete = async (schedule: PreventiveSchedule) => {
     if (!user) return;
@@ -89,162 +114,193 @@ function PreventiveScheduleContent() {
     return Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   };
 
-  const classifyGroup = (s: PreventiveSchedule): GroupKey => {
-    if (s.status === 'completed') return 'completed';
+  const isScheduleOverdue = (s: PreventiveSchedule) =>
+    s.status !== 'completed' && (s.status === 'overdue' || getDaysUntilDue(s.next_due_date) < 0);
+
+  const isScheduleDueSoon = (s: PreventiveSchedule) => {
+    if (s.status === 'completed' || isScheduleOverdue(s)) return false;
     const days = getDaysUntilDue(s.next_due_date);
-    if (s.status === 'overdue' || days < 0) return 'overdue';
-    if (days <= 7) return 'due_week';
-    return 'upcoming';
+    return days >= 0 && days <= 3;
   };
 
-  const baseFiltered = schedules.filter((s) => {
-    const q = searchTerm.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      s.title.toLowerCase().includes(q) ||
-      (s.description && s.description.toLowerCase().includes(q)) ||
-      (s.equipment?.name && s.equipment.name.toLowerCase().includes(q)) ||
-      (s.assignee?.full_name && s.assignee.full_name.toLowerCase().includes(q));
-    const matchesFrequency = frequencyFilter === 'all' || s.frequency === frequencyFilter;
-    const matchesEquipment = equipmentFilter === 'all' || s.equipment_id === equipmentFilter;
-    return matchesSearch && matchesFrequency && matchesEquipment;
-  });
+  const activeSchedules = schedules.filter((s) => s.status !== 'completed');
+  const completedSchedules = schedules.filter((s) => s.status === 'completed');
 
-  const grouped: Record<GroupKey, PreventiveSchedule[]> = {
-    overdue: [],
-    due_week: [],
-    upcoming: [],
-    completed: [],
-  };
-
-  for (const s of baseFiltered) {
-    grouped[classifyGroup(s)].push(s);
-  }
-
-  // Sort active groups soonest-first, completed newest-first
-  grouped.overdue.sort(
-    (a, b) => new Date(a.next_due_date).getTime() - new Date(b.next_due_date).getTime()
-  );
-  grouped.due_week.sort(
-    (a, b) => new Date(a.next_due_date).getTime() - new Date(b.next_due_date).getTime()
-  );
-  grouped.upcoming.sort(
-    (a, b) => new Date(a.next_due_date).getTime() - new Date(b.next_due_date).getTime()
-  );
-  grouped.completed.sort(
-    (a, b) => new Date(b.next_due_date).getTime() - new Date(a.next_due_date).getTime()
-  );
-
-  // KPI counts across all schedules
-  const allOverdue = schedules.filter((s) => classifyGroup(s) === 'overdue').length;
-  const allDueWeek = schedules.filter((s) => classifyGroup(s) === 'due_week').length;
-  const allUpcoming = schedules.filter((s) => classifyGroup(s) === 'upcoming').length;
-  const allCompleted = schedules.filter((s) => classifyGroup(s) === 'completed').length;
+  const overdueCount = activeSchedules.filter(isScheduleOverdue).length;
+  const dueSoonCount = activeSchedules.filter(isScheduleDueSoon).length;
+  const activeCount = activeSchedules.length;
+  const completedCount = completedSchedules.length;
   const complianceRate =
-    schedules.length > 0 ? Math.round((allCompleted / schedules.length) * 100) : 0;
+    schedules.length > 0 ? Math.round((completedCount / schedules.length) * 100) : 0;
 
-  const toggleGroup = (key: GroupKey) => {
-    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
+  // Common text/frequency/equipment filter across both views
+  const commonFiltered = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return schedules.filter((s) => {
+      const matchesSearch =
+        !q ||
+        s.title.toLowerCase().includes(q) ||
+        (s.description && s.description.toLowerCase().includes(q)) ||
+        (s.equipment?.name && s.equipment.name.toLowerCase().includes(q)) ||
+        (s.assignee?.full_name && s.assignee.full_name.toLowerCase().includes(q));
+      const matchesFrequency = frequencyFilter === 'all' || s.frequency === frequencyFilter;
+      const matchesEquipment = equipmentFilter === 'all' || s.equipment_id === equipmentFilter;
+      return matchesSearch && matchesFrequency && matchesEquipment;
+    });
+  }, [schedules, searchTerm, frequencyFilter, equipmentFilter]);
 
-  const handleKpiClick = (key: GroupKey) => {
-    if (focusedGroup === key) {
-      setFocusedGroup('all');
-    } else {
-      setFocusedGroup(key);
-      setOpenGroups((prev) => ({ ...prev, [key]: true }));
+  // List view filtered items
+  const listItems = useMemo(() => {
+    return commonFiltered
+      .filter((s) => {
+        if (listTab === 'completed') return s.status === 'completed';
+        if (s.status === 'completed') return false;
+        if (urgencyFilter === 'overdue') return isScheduleOverdue(s);
+        if (urgencyFilter === 'due_soon') return isScheduleDueSoon(s);
+        return true;
+      })
+      .sort((a, b) =>
+        listTab === 'completed'
+          ? new Date(b.next_due_date).getTime() - new Date(a.next_due_date).getTime()
+          : new Date(a.next_due_date).getTime() - new Date(b.next_due_date).getTime()
+      );
+  }, [commonFiltered, listTab, urgencyFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(listItems.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedList = listItems.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  // Calendar map: YYYY-MM-DD -> PreventiveSchedule[]
+  const schedulesByDay = useMemo(() => {
+    const map = new Map<string, PreventiveSchedule[]>();
+    for (const s of commonFiltered) {
+      if (urgencyFilter === 'overdue' && !isScheduleOverdue(s)) continue;
+      if (urgencyFilter === 'due_soon' && !isScheduleDueSoon(s)) continue;
+      const key = parseDueKey(s.next_due_date);
+      if (!key) continue;
+      const arr = map.get(key) || [];
+      arr.push(s);
+      map.set(key, arr);
     }
-  };
+    return map;
+  }, [commonFiltered, urgencyFilter]);
+
+  // Build 42-cell (6-week) calendar grid for current month
+  const calendarCells = useMemo(() => {
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const startOffset = firstDay.getDay();
+    const startDate = new Date(year, month, 1 - startOffset);
+
+    const cells: { date: Date; key: string; inMonth: boolean }[] = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+      cells.push({
+        date: d,
+        key: toDateKey(d),
+        inMonth: d.getMonth() === month,
+      });
+    }
+    return cells;
+  }, [calendarMonth]);
+
+  const monthScheduleCount = useMemo(() => {
+    const y = calendarMonth.getFullYear();
+    const m = calendarMonth.getMonth();
+    let count = 0;
+    schedulesByDay.forEach((items, key) => {
+      const [ky, km] = key.split('-').map(Number);
+      if (ky === y && km - 1 === m) count += items.length;
+    });
+    return count;
+  }, [calendarMonth, schedulesByDay]);
+
+  const nextAvailableDate = useMemo(() => {
+    const keys = Array.from(schedulesByDay.keys()).sort();
+    if (keys.length === 0) return null;
+    const todayKey = toDateKey(new Date());
+    return keys.find((k) => k >= todayKey) || keys[0];
+  }, [schedulesByDay]);
+
+  const selectedDayItems = schedulesByDay.get(selectedDayKey) || [];
+  const todayKey = toDateKey(new Date());
 
   const hasFilters =
     searchTerm.trim() !== '' ||
+    urgencyFilter !== 'all' ||
     frequencyFilter !== 'all' ||
-    equipmentFilter !== 'all' ||
-    focusedGroup !== 'all';
+    equipmentFilter !== 'all';
 
   const resetFilters = () => {
     setSearchTerm('');
+    setUrgencyFilter('all');
     setFrequencyFilter('all');
     setEquipmentFilter('all');
-    setFocusedGroup('all');
   };
 
-  const sections: {
-    key: GroupKey;
-    title: string;
-    subtitle: string;
-    icon: React.ReactNode;
-    headerBg: string;
-    badgeBg: string;
-    accentBorder: string;
-    dateClass: string;
-    pillClass: string;
-  }[] = [
-    {
-      key: 'overdue',
-      title: 'Overdue Routines',
-      subtitle: 'Past due date — requires immediate servicing',
-      icon: <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />,
-      headerBg: 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-200 dark:border-rose-900/60',
-      badgeBg: 'bg-rose-600 text-white',
-      accentBorder: 'border-l-rose-600',
-      dateClass: 'text-rose-700 dark:text-rose-400',
-      pillClass: 'bg-rose-600 text-white',
-    },
-    {
-      key: 'due_week',
-      title: 'Due Within 7 Days',
-      subtitle: 'Approaching scheduled due date this week',
-      icon: <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />,
-      headerBg: 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/60',
-      badgeBg: 'bg-amber-500 text-slate-950',
-      accentBorder: 'border-l-amber-500',
-      dateClass: 'text-amber-700 dark:text-amber-400',
-      pillClass: 'bg-amber-500 text-slate-950',
-    },
-    {
-      key: 'upcoming',
-      title: 'Upcoming Later',
-      subtitle: 'Scheduled beyond the next 7 days',
-      icon: <CalendarClock className="w-4 h-4 text-[#0B1F3F] dark:text-[#C9A55C]" aria-hidden="true" />,
-      headerBg: 'bg-[#F4F0E6] dark:bg-slate-900/80 border-[#E4DDD0] dark:border-slate-800',
-      badgeBg: 'bg-[#0B1F3F] text-white dark:bg-[#C9A55C] dark:text-[#0B1F3F]',
-      accentBorder: 'border-l-[#0B1F3F] dark:border-l-[#C9A55C]',
-      dateClass: 'text-[#0B1F3F] dark:text-white',
-      pillClass: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
-    },
-    {
-      key: 'completed',
-      title: 'Completed History',
-      subtitle: 'Logged and compliant preventive routines (collapsed by default)',
-      icon: <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />,
-      headerBg: 'bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-900/60',
-      badgeBg: 'bg-emerald-600 text-white',
-      accentBorder: 'border-l-emerald-500',
-      dateClass: 'text-emerald-700 dark:text-emerald-300',
-      pillClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
-    },
-  ];
-
-  const visibleSections =
-    focusedGroup === 'all'
-      ? sections
-      : sections.filter((sec) => sec.key === focusedGroup);
-
-  const getCountdownLabel = (ps: PreventiveSchedule, group: GroupKey) => {
-    if (group === 'completed') return 'Completed';
+  const getStatusMeta = (ps: PreventiveSchedule) => {
+    const isCompleted = ps.status === 'completed';
     const days = getDaysUntilDue(ps.next_due_date);
-    if (group === 'overdue') return days < 0 ? `${Math.abs(days)}d Late` : 'Overdue';
-    if (days === 0) return 'Due Today';
-    if (days === 1) return 'Due Tomorrow';
-    return `In ${days} Days`;
+    const overdue = isScheduleOverdue(ps);
+    const dueSoon = isScheduleDueSoon(ps);
+
+    if (isCompleted) {
+      return {
+        label: 'Completed',
+        dotClass: 'bg-emerald-500',
+        chipClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300',
+        pillClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+        dateClass: 'text-emerald-800 dark:text-emerald-300',
+        barClass: 'border-l-emerald-500',
+      };
+    }
+    if (overdue) {
+      return {
+        label: days < 0 ? `${Math.abs(days)}d Overdue` : 'Overdue',
+        dotClass: 'bg-rose-600',
+        chipClass: 'bg-rose-600 text-white',
+        pillClass: 'bg-rose-600 text-white',
+        dateClass: 'text-rose-700 dark:text-rose-400',
+        barClass: 'border-l-rose-600',
+      };
+    }
+    if (dueSoon) {
+      return {
+        label: days === 0 ? 'Due Today' : days === 1 ? 'Due Tomorrow' : `In ${days}d`,
+        dotClass: 'bg-amber-500',
+        chipClass: 'bg-amber-400 text-slate-950',
+        pillClass: 'bg-amber-500 text-slate-950',
+        dateClass: 'text-amber-700 dark:text-amber-400',
+        barClass: 'border-l-amber-500',
+      };
+    }
+    return {
+      label: `In ${days} Days`,
+      dotClass: 'bg-[#0B1F3F] dark:bg-[#C9A55C]',
+      chipClass: 'bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#F9F6EF]',
+      pillClass: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
+      dateClass: 'text-[#0B1F3F] dark:text-white',
+      barClass: 'border-l-[#0B1F3F] dark:border-l-[#C9A55C]',
+    };
+  };
+
+  const monthLabel = calendarMonth.toLocaleDateString('en-MY', {
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const jumpToDate = (key: string) => {
+    const [y, m] = key.split('-').map(Number);
+    setCalendarMonth(new Date(y, m - 1, 1));
+    setSelectedDayKey(key);
   };
 
   return (
     <Shell>
       <Header
         title="Preventive Maintenance Schedules"
-        subtitle="Grouped automatically by due urgency so critical routines are never missed"
+        subtitle="Switch between interactive Calendar Month and clean List views for all recurring plant routines"
         actions={
           isSupervisor ? (
             <button
@@ -260,13 +316,16 @@ function PreventiveScheduleContent() {
       />
 
       <div className="p-4 sm:p-6 space-y-5">
-        {/* 4 Uniform Urgency KPI Cards (Click to Focus Section) */}
+        {/* 4 Clean Uniform KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <button
             type="button"
-            onClick={() => handleKpiClick('overdue')}
+            onClick={() => {
+              setListTab('active');
+              setUrgencyFilter(urgencyFilter === 'overdue' ? 'all' : 'overdue');
+            }}
             className={`text-left bg-white dark:bg-[#111827] p-4 rounded-2xl border transition shadow-xs ${
-              focusedGroup === 'overdue'
+              urgencyFilter === 'overdue'
                 ? 'border-rose-500 ring-2 ring-rose-500/20'
                 : 'border-[#E8E2D5] dark:border-slate-800 hover:border-rose-300'
             }`}
@@ -279,63 +338,73 @@ function PreventiveScheduleContent() {
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-mono font-bold text-rose-700 dark:text-rose-300">
-                {allOverdue}
+                {overdueCount}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Past due</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Immediate action</span>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => handleKpiClick('due_week')}
+            onClick={() => {
+              setListTab('active');
+              setUrgencyFilter(urgencyFilter === 'due_soon' ? 'all' : 'due_soon');
+            }}
             className={`text-left bg-white dark:bg-[#111827] p-4 rounded-2xl border transition shadow-xs ${
-              focusedGroup === 'due_week'
+              urgencyFilter === 'due_soon'
                 ? 'border-amber-500 ring-2 ring-amber-500/20'
                 : 'border-[#E8E2D5] dark:border-slate-800 hover:border-amber-300'
             }`}
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                Due &le; 7 Days
+                Due Soon (&le; 3d)
               </span>
               <Clock className="w-4 h-4 text-amber-500" aria-hidden="true" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-mono font-bold text-amber-700 dark:text-amber-300">
-                {allDueWeek}
+                {dueSoonCount}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">This week</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Approaching due</span>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => handleKpiClick('upcoming')}
+            onClick={() => {
+              setListTab('active');
+              setUrgencyFilter('all');
+            }}
             className={`text-left bg-white dark:bg-[#111827] p-4 rounded-2xl border transition shadow-xs ${
-              focusedGroup === 'upcoming'
+              urgencyFilter === 'all' && listTab === 'active'
                 ? 'border-[#0B1F3F] dark:border-[#C9A55C] ring-2 ring-[#0B1F3F]/15 dark:ring-[#C9A55C]/25'
                 : 'border-[#E8E2D5] dark:border-slate-800 hover:border-[#C9A55C]'
             }`}
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-300">
-                Upcoming Later
+                Active Routines
               </span>
-              <Calendar className="w-4 h-4 text-[#0B1F3F] dark:text-[#C9A55C]" aria-hidden="true" />
+              <CalendarClock className="w-4 h-4 text-[#0B1F3F] dark:text-[#C9A55C]" aria-hidden="true" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-mono font-bold text-[#0B1F3F] dark:text-white">
-                {allUpcoming}
+                {activeCount}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Scheduled</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Pending &amp; scheduled</span>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => handleKpiClick('completed')}
+            onClick={() => {
+              setViewMode('list');
+              setListTab('completed');
+              setUrgencyFilter('all');
+            }}
             className={`text-left bg-white dark:bg-[#111827] p-4 rounded-2xl border transition shadow-xs ${
-              focusedGroup === 'completed'
+              viewMode === 'list' && listTab === 'completed'
                 ? 'border-emerald-500 ring-2 ring-emerald-500/20'
                 : 'border-[#E8E2D5] dark:border-slate-800 hover:border-emerald-300'
             }`}
@@ -348,7 +417,7 @@ function PreventiveScheduleContent() {
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-mono font-bold text-emerald-700 dark:text-emerald-300">
-                {allCompleted}
+                {completedCount}
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
                 {complianceRate}% compliant
@@ -357,203 +426,536 @@ function PreventiveScheduleContent() {
           </button>
         </div>
 
-        {/* Single Compact Filter Strip */}
-        <div className="bg-white dark:bg-[#111827] px-4 py-3 rounded-2xl border border-[#E8E2D5] dark:border-slate-800 shadow-xs flex flex-col lg:flex-row lg:items-center gap-2.5">
-          <div className="relative flex-1">
-            <Search
-              className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <input
-              type="text"
-              placeholder="Search routine, equipment, or engineer..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF8F4] dark:bg-[#1E293B] border border-[#E4DDD0] dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:ring-2 focus:ring-[#C9A55C] outline-none"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={frequencyFilter}
-              onChange={(e) => setFrequencyFilter(e.target.value)}
-              aria-label="Filter by Frequency"
-              className="text-xs border border-[#E4DDD0] dark:border-slate-700 rounded-xl px-3 py-2 bg-[#FAF8F4] dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
-            >
-              <option value="all">All Frequencies</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="quarterly">Quarterly</option>
-              <option value="yearly">Yearly</option>
-            </select>
-
-            <select
-              value={equipmentFilter}
-              onChange={(e) => setEquipmentFilter(e.target.value)}
-              aria-label="Filter by Equipment"
-              className="text-xs border border-[#E4DDD0] dark:border-slate-700 rounded-xl px-3 py-2 bg-[#FAF8F4] dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
-            >
-              <option value="all">All Equipment</option>
-              {equipmentList.map((eq) => (
-                <option key={eq.id} value={eq.id}>
-                  {eq.name}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              onClick={() => {
-                const allOpen = Object.values(openGroups).every(Boolean);
-                setOpenGroups({
-                  overdue: !allOpen,
-                  due_week: !allOpen,
-                  upcoming: !allOpen,
-                  completed: !allOpen,
-                });
-              }}
-              className="px-3 py-2 rounded-xl text-xs font-semibold text-[#0B1F3F] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-[#E4DDD0] dark:border-slate-700 transition"
-            >
-              {Object.values(openGroups).every(Boolean) ? 'Collapse All' : 'Expand All'}
-            </button>
-
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900 transition"
+        {/* Main Unified Card with View Mode Toggle (Calendar / List) */}
+        <div className="bg-white dark:bg-[#111827] rounded-2xl border border-[#E8E2D5] dark:border-slate-800 shadow-xs overflow-hidden">
+          {/* Toolbar */}
+          <div className="p-4 border-b border-[#EFEAE0] dark:border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            {/* Left: View Switcher (Calendar vs List) */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div
+                className="inline-flex p-1 rounded-xl bg-[#F4F0E6] dark:bg-slate-900 border border-[#E8E2D5] dark:border-slate-800"
+                role="tablist"
+                aria-label="Schedule display mode"
               >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                Reset
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Collapsible Urgency Sections */}
-        {loading ? (
-          <div className="bg-white dark:bg-[#111827] rounded-2xl border border-[#E8E2D5] dark:border-slate-800 py-16 text-center text-xs text-slate-500">
-            Loading preventive maintenance schedules...
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {visibleSections.map((sec) => {
-              const items = grouped[sec.key];
-              const isOpen = openGroups[sec.key];
-
-              return (
-                <section
-                  key={sec.key}
-                  className="bg-white dark:bg-[#111827] rounded-2xl border border-[#E8E2D5] dark:border-slate-800 shadow-xs overflow-hidden"
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'calendar'}
+                  onClick={() => setViewMode('calendar')}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 ${
+                    viewMode === 'calendar'
+                      ? 'bg-[#0B1F3F] text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1F3F]'
+                  }`}
                 >
+                  <CalendarIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                  Calendar View
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === 'list'}
+                  onClick={() => setViewMode('list')}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 ${
+                    viewMode === 'list'
+                      ? 'bg-[#0B1F3F] text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1F3F]'
+                  }`}
+                >
+                  <List className="w-3.5 h-3.5" aria-hidden="true" />
+                  List View
+                </button>
+              </div>
+
+              {viewMode === 'list' && (
+                <div className="inline-flex p-1 rounded-xl bg-[#FAF8F4] dark:bg-slate-900/60 border border-[#E8E2D5] dark:border-slate-800">
                   <button
                     type="button"
-                    onClick={() => toggleGroup(sec.key)}
-                    aria-expanded={isOpen}
-                    className={`w-full px-4 sm:px-5 py-3.5 border-b flex items-center justify-between gap-3 text-left transition ${sec.headerBg} ${
-                      !isOpen ? 'border-b-0' : ''
+                    onClick={() => setListTab('active')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      listTab === 'active'
+                        ? 'bg-white dark:bg-slate-800 text-[#0B1F3F] dark:text-white shadow-xs'
+                        : 'text-slate-500 hover:text-slate-800'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      {isOpen ? (
-                        <ChevronDown className="w-4 h-4 text-slate-500 flex-shrink-0" aria-hidden="true" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-slate-500 flex-shrink-0" aria-hidden="true" />
-                      )}
-                      {sec.icon}
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-bold text-[#0B1F3F] dark:text-white">
-                            {sec.title}
-                          </h3>
-                          <span
-                            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${sec.badgeBg}`}
-                          >
-                            {items.length}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          {sec.subtitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 hidden sm:inline">
-                      {isOpen ? 'Hide' : 'Show'}
-                    </span>
+                    Active ({activeCount})
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setListTab('completed');
+                      setUrgencyFilter('all');
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      listTab === 'completed'
+                        ? 'bg-white dark:bg-slate-800 text-[#0B1F3F] dark:text-white shadow-xs'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    Completed ({completedCount})
+                  </button>
+                </div>
+              )}
+            </div>
 
-                  {isOpen && (
-                    <div className="divide-y divide-[#F1ECE2] dark:divide-slate-800">
-                      {items.length === 0 ? (
-                        <div className="px-5 py-6 text-xs text-slate-400 italic">
-                          No routines in this group.
-                        </div>
-                      ) : (
-                        items.map((ps) => (
-                          <div
-                            key={ps.id}
-                            className={`px-4 sm:px-5 py-3.5 border-l-4 ${sec.accentBorder} hover:bg-[#FAF8F4]/75 dark:hover:bg-slate-800/40 transition flex flex-col md:flex-row md:items-center justify-between gap-3`}
+            {/* Right: Compact Search + Filters */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 xl:max-w-xl xl:justify-end">
+              <div className="relative flex-1 min-w-[180px]">
+                <Search
+                  className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  placeholder="Search routine, equipment..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF8F4] dark:bg-[#1E293B] border border-[#E4DDD0] dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:ring-2 focus:ring-[#C9A55C] outline-none"
+                />
+              </div>
+
+              <select
+                value={frequencyFilter}
+                onChange={(e) => setFrequencyFilter(e.target.value)}
+                aria-label="Filter by Frequency"
+                className="text-xs border border-[#E4DDD0] dark:border-slate-700 rounded-xl px-3 py-2 bg-[#FAF8F4] dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
+              >
+                <option value="all">All Frequencies</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+
+              <select
+                value={equipmentFilter}
+                onChange={(e) => setEquipmentFilter(e.target.value)}
+                aria-label="Filter by Equipment"
+                className="text-xs border border-[#E4DDD0] dark:border-slate-700 rounded-xl px-3 py-2 bg-[#FAF8F4] dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
+              >
+                <option value="all">All Equipment</option>
+                {equipmentList.map((eq) => (
+                  <option key={eq.id} value={eq.id}>
+                    {eq.name}
+                  </option>
+                ))}
+              </select>
+
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-[#E4DDD0] dark:border-slate-700 transition"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="py-16 text-center text-xs text-slate-500">
+              Loading preventive maintenance schedules...
+            </div>
+          ) : viewMode === 'calendar' ? (
+            /* ==================== CALENDAR MONTH VIEW ==================== */
+            <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-[#EFEAE0] dark:divide-slate-800">
+              {/* Left 8 cols: Monthly Grid */}
+              <div className="xl:col-span-8 p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-base sm:text-lg font-bold text-[#0B1F3F] dark:text-white tracking-tight">
+                      {monthLabel}
+                    </h3>
+                    <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#F4F0E6] dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      {monthScheduleCount} due this month
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {monthScheduleCount === 0 && nextAvailableDate && (
+                      <button
+                        type="button"
+                        onClick={() => jumpToDate(nextAvailableDate)}
+                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#C9A55C]/25 text-[#0B1F3F] dark:text-[#C9A55C] hover:bg-[#C9A55C]/40 transition"
+                      >
+                        Jump to next due &rarr;
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const now = new Date();
+                        setCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                        setSelectedDayKey(toDateKey(now));
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#E4DDD0] dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-[#FAF8F4] dark:hover:bg-slate-800 transition"
+                    >
+                      Today
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCalendarMonth(
+                          new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1)
+                        )
+                      }
+                      className="p-1.5 rounded-lg border border-[#E4DDD0] dark:border-slate-700 hover:bg-[#FAF8F4] dark:hover:bg-slate-800 transition"
+                      aria-label="Previous month"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCalendarMonth(
+                          new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1)
+                        )
+                      }
+                      className="p-1.5 rounded-lg border border-[#E4DDD0] dark:border-slate-700 hover:bg-[#FAF8F4] dark:hover:bg-slate-800 transition"
+                      aria-label="Next month"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Weekday Headers */}
+                <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                  {WEEKDAYS.map((day) => (
+                    <div key={day} className="py-1">
+                      {day}
+                    </div>
+                  ))}
+                </div>
+
+                {/* 42 Calendar Day Cells */}
+                <div className="grid grid-cols-7 gap-1.5">
+                  {calendarCells.map((cell) => {
+                    const dayItems = schedulesByDay.get(cell.key) || [];
+                    const isSelected = cell.key === selectedDayKey;
+                    const isToday = cell.key === todayKey;
+
+                    return (
+                      <button
+                        key={cell.key}
+                        type="button"
+                        onClick={() => setSelectedDayKey(cell.key)}
+                        className={`min-h-[76px] sm:min-h-[88px] p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition ${
+                          isSelected
+                            ? 'border-[#0B1F3F] dark:border-[#C9A55C] ring-2 ring-[#0B1F3F]/20 dark:ring-[#C9A55C]/30 bg-[#FAF8F4] dark:bg-slate-800/80'
+                            : cell.inMonth
+                            ? 'border-[#EFEAE0] dark:border-slate-800 bg-white dark:bg-[#111827] hover:border-[#C9A55C]'
+                            : 'border-transparent bg-slate-50/60 dark:bg-slate-900/30 opacity-45'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between w-full">
+                          <span
+                            className={`text-xs font-mono font-bold w-6 h-6 rounded-full flex items-center justify-center ${
+                              isToday
+                                ? 'bg-[#0B1F3F] text-white dark:bg-[#C9A55C] dark:text-[#0B1F3F]'
+                                : 'text-slate-700 dark:text-slate-200'
+                            }`}
                           >
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <h4 className="text-sm font-bold text-[#0B1F3F] dark:text-slate-100">
-                                  {ps.title}
-                                </h4>
-                                <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-[#0B1F3F]/8 dark:bg-[#C9A55C]/15 text-[#0B1F3F] dark:text-[#C9A55C]">
-                                  {ps.frequency}
-                                </span>
-                              </div>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                <span className="font-semibold text-slate-700 dark:text-slate-300">
-                                  {ps.equipment?.name || 'Facilities Equipment'}
-                                </span>
-                                <span>&bull;</span>
-                                <span>{ps.assignee?.full_name || 'Unassigned'}</span>
-                                {ps.description && (
-                                  <>
-                                    <span className="hidden sm:inline">&bull;</span>
-                                    <span className="hidden sm:inline truncate max-w-md">
-                                      {ps.description}
-                                    </span>
-                                  </>
-                                )}
-                              </div>
-                            </div>
+                            {cell.date.getDate()}
+                          </span>
+                          {dayItems.length > 0 && (
+                            <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
+                              {dayItems.length}
+                            </span>
+                          )}
+                        </div>
 
-                            <div className="flex items-center justify-between md:justify-end gap-3 flex-shrink-0">
-                              <div className="flex items-center gap-2">
-                                <span className={`text-sm font-mono font-extrabold ${sec.dateClass}`}>
-                                  {formatDate(ps.next_due_date)}
-                                </span>
-                                <span
-                                  className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${sec.pillClass}`}
+                        {/* Compact Status Chips Inside Day */}
+                        {dayItems.length > 0 && (
+                          <div className="space-y-1 w-full mt-1">
+                            {dayItems.slice(0, 2).map((ps) => {
+                              const meta = getStatusMeta(ps);
+                              return (
+                                <div
+                                  key={ps.id}
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-semibold truncate ${meta.chipClass}`}
+                                  title={`${ps.title} (${ps.equipment?.name || 'Equipment'})`}
                                 >
-                                  {getCountdownLabel(ps, sec.key)}
-                                </span>
+                                  {ps.equipment?.name || ps.title}
+                                </div>
+                              );
+                            })}
+                            {dayItems.length > 2 && (
+                              <div className="text-[10px] font-mono text-slate-400 pl-1">
+                                +{dayItems.length - 2} more
                               </div>
+                            )}
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
 
-                              {sec.key !== 'completed' && isSupervisor && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleMarkComplete(ps)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold transition shadow-xs whitespace-nowrap"
-                                >
-                                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                                  Mark Done
-                                </button>
-                              )}
+                {/* Compact Legend */}
+                <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-600" /> Overdue
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Due &le; 3 Days
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3F] dark:bg-[#C9A55C]" /> Scheduled
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Completed
+                  </span>
+                </div>
+              </div>
+
+              {/* Right 4 cols: Selected Day Detail Panel */}
+              <div className="xl:col-span-4 p-4 sm:p-5 bg-[#FAF8F4]/60 dark:bg-[#0B1120]/40 flex flex-col">
+                <div className="pb-3 border-b border-[#EFEAE0] dark:border-slate-800 flex items-center justify-between">
+                  <div>
+                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                      Selected Date
+                    </div>
+                    <h4 className="text-base font-bold text-[#0B1F3F] dark:text-white mt-0.5">
+                      {formatDate(selectedDayKey)}
+                    </h4>
+                  </div>
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-[#E4DDD0] dark:border-slate-700 text-[#0B1F3F] dark:text-slate-200">
+                    {selectedDayItems.length} routine{selectedDayItems.length === 1 ? '' : 's'}
+                  </span>
+                </div>
+
+                <div className="mt-4 space-y-3 flex-1">
+                  {selectedDayItems.length === 0 ? (
+                    <div className="py-10 text-center space-y-2">
+                      <CalendarIcon className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto" aria-hidden="true" />
+                      <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        No PM routines due on this date
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        Click any highlighted date on the calendar to inspect its routines.
+                      </p>
+                    </div>
+                  ) : (
+                    selectedDayItems.map((ps) => {
+                      const meta = getStatusMeta(ps);
+                      const isCompleted = ps.status === 'completed';
+                      return (
+                        <div
+                          key={ps.id}
+                          className={`bg-white dark:bg-[#111827] rounded-xl p-3.5 border border-[#E8E2D5] dark:border-slate-800 border-l-4 ${meta.barClass} shadow-xs space-y-2`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-[#0B1F3F]/8 dark:bg-[#C9A55C]/15 text-[#0B1F3F] dark:text-[#C9A55C]">
+                              {ps.frequency}
+                            </span>
+                            <span
+                              className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full ${meta.pillClass}`}
+                            >
+                              {meta.label}
+                            </span>
+                          </div>
+
+                          <h5 className="text-sm font-bold text-[#0B1F3F] dark:text-white leading-snug">
+                            {ps.title}
+                          </h5>
+
+                          {ps.description && (
+                            <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                              {ps.description}
+                            </p>
+                          )}
+
+                          <div className="text-xs text-slate-600 dark:text-slate-300 pt-1 border-t border-[#F1ECE2] dark:border-slate-800 flex items-center justify-between gap-2">
+                            <div className="min-w-0 truncate">
+                              <strong>{ps.equipment?.name || 'Equipment'}</strong> &bull;{' '}
+                              {ps.assignee?.full_name || 'Unassigned'}
                             </div>
                           </div>
-                        ))
-                      )}
-                    </div>
+
+                          {!isCompleted && isSupervisor && (
+                            <button
+                              type="button"
+                              onClick={() => handleMarkComplete(ps)}
+                              className="w-full mt-1 py-2 rounded-lg bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold transition inline-flex items-center justify-center gap-1.5"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              Mark Completed
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })
                   )}
-                </section>
-              );
-            })}
-          </div>
-        )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* ==================== LIST TABLE VIEW ==================== */
+            <>
+              {pagedList.length === 0 ? (
+                <div className="py-16 text-center text-xs text-slate-500">
+                  No preventive schedules match your filters.
+                </div>
+              ) : (
+                <>
+                  <div className="hidden lg:block overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="bg-[#FAF8F4] dark:bg-[#0B1120]/60 border-b border-[#EFEAE0] dark:border-slate-800 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          <th className="py-3 pl-5 pr-4">Routine &amp; Equipment</th>
+                          <th className="py-3 px-4 w-28">Frequency</th>
+                          <th className="py-3 px-4 w-48">Assignee</th>
+                          <th className="py-3 px-4 w-56">Next Due Date</th>
+                          {listTab === 'active' && isSupervisor && (
+                            <th className="py-3 pl-4 pr-5 w-36 text-right">Action</th>
+                          )}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F1ECE2] dark:divide-slate-800">
+                        {pagedList.map((ps) => {
+                          const meta = getStatusMeta(ps);
+                          return (
+                            <tr
+                              key={ps.id}
+                              className={`border-l-4 ${meta.barClass} hover:bg-[#FAF8F4]/80 dark:hover:bg-slate-800/40 transition`}
+                            >
+                              <td className="py-3.5 pl-4 pr-4">
+                                <div className="font-bold text-sm text-[#0B1F3F] dark:text-slate-100">
+                                  {ps.title}
+                                </div>
+                                <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                    {ps.equipment?.name || 'Facilities Equipment'}
+                                  </span>
+                                  {ps.description && ` • ${ps.description}`}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <span className="inline-block text-[11px] font-mono font-bold uppercase px-2.5 py-1 rounded-lg bg-[#0B1F3F]/8 dark:bg-[#C9A55C]/15 text-[#0B1F3F] dark:text-[#C9A55C]">
+                                  {ps.frequency}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 text-xs font-medium text-slate-700 dark:text-slate-200">
+                                {ps.assignee?.full_name || 'Unassigned'}
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <div className="flex items-center gap-2">
+                                  <span className={`text-sm font-mono font-extrabold ${meta.dateClass}`}>
+                                    {formatDate(ps.next_due_date)}
+                                  </span>
+                                  <span
+                                    className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${meta.pillClass}`}
+                                  >
+                                    {meta.label}
+                                  </span>
+                                </div>
+                              </td>
+                              {listTab === 'active' && isSupervisor && (
+                                <td className="py-3.5 pl-4 pr-5 text-right">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMarkComplete(ps)}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold transition shadow-xs whitespace-nowrap"
+                                  >
+                                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                    Mark Done
+                                  </button>
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Mobile List Cards */}
+                  <div className="lg:hidden divide-y divide-[#F1ECE2] dark:divide-slate-800">
+                    {pagedList.map((ps) => {
+                      const meta = getStatusMeta(ps);
+                      return (
+                        <div key={ps.id} className={`p-4 border-l-4 ${meta.barClass} space-y-2`}>
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <h4 className="text-sm font-bold text-[#0B1F3F] dark:text-white">
+                                {ps.title}
+                              </h4>
+                              <p className="text-xs text-slate-500 mt-0.5">
+                                {ps.equipment?.name || 'Equipment'} &bull;{' '}
+                                {ps.assignee?.full_name || 'Unassigned'}
+                              </p>
+                            </div>
+                            <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-[#0B1F3F]/10 text-[#0B1F3F] dark:text-[#C9A55C]">
+                              {ps.frequency}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            <div className="flex items-center gap-2">
+                              <span className={`text-sm font-mono font-extrabold ${meta.dateClass}`}>
+                                {formatDate(ps.next_due_date)}
+                              </span>
+                              <span
+                                className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full ${meta.pillClass}`}
+                              >
+                                {meta.label}
+                              </span>
+                            </div>
+                            {listTab === 'active' && isSupervisor && (
+                              <button
+                                type="button"
+                                onClick={() => handleMarkComplete(ps)}
+                                className="px-3 py-1.5 rounded-lg bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold"
+                              >
+                                Done
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Pagination */}
+                  <div className="px-5 py-3 bg-[#FAF8F4] dark:bg-[#0B1120]/60 border-t border-[#EFEAE0] dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                    <span>
+                      Showing {(safePage - 1) * PAGE_SIZE + 1}&ndash;
+                      {Math.min(safePage * PAGE_SIZE, listItems.length)} of{' '}
+                      <strong className="text-slate-800 dark:text-slate-200">{listItems.length}</strong>
+                    </span>
+                    {totalPages > 1 && (
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={safePage === 1}
+                          onClick={() => setPage((p) => Math.max(1, p - 1))}
+                          className="p-1.5 rounded-lg border border-[#E4DDD0] disabled:opacity-40"
+                          aria-label="Previous page"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="font-mono text-[11px] font-semibold px-1.5">
+                          {safePage} / {totalPages}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={safePage === totalPages}
+                          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                          className="p-1.5 rounded-lg border border-[#E4DDD0] disabled:opacity-40"
+                          aria-label="Next page"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       <CreatePreventiveModal
