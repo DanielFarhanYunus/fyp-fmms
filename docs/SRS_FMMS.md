@@ -313,13 +313,13 @@ flowchart LR
   ENG["&laquo;actor&raquo;<br/><b>Engineer</b>"]
   subgraph SYS["FMMS - Facilities Maintenance Management System"]
     direction TB
-    UC1(["UC1: Login"])
-    UC2(["UC2: Manage Users"])
-    UC3(["UC3: Manage Equipment"])
-    UC4(["UC4: Manage Work Orders"])
-    UC5(["UC5: Manage Preventive Maintenance Schedule"])
-    UC6(["UC6: View Notifications"])
-    UC7(["UC7: View Dashboard and Reports"])
+    UC1(["Login"])
+    UC2(["Manage Users"])
+    UC3(["Manage Equipment"])
+    UC4(["Manage Work Orders"])
+    UC5(["Manage Preventive Maintenance Schedule"])
+    UC6(["View Notifications"])
+    UC7(["View Dashboard and Reports"])
   end
   SUP --- UC1
   SUP --- UC2
