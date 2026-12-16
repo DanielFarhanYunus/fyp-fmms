@@ -11,6 +11,7 @@ import {
   Legend,
 } from 'recharts';
 import { StatusSlice } from '@/types';
+import { useLanguage } from '@/lib/language-context';
 import { Wrench, ArrowUpRight, AlertCircle } from 'lucide-react';
 
 interface Props {
@@ -20,6 +21,7 @@ interface Props {
 
 export function ChartWorkOrdersStatus({ data, total }: Props) {
   const router = useRouter();
+  const { t, formatStatus } = useLanguage();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -43,6 +45,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
 
   const styledData = data.map((item) => ({
     ...item,
+    name: formatStatus(item.status || item.name),
     color: statusPalette[item.status] || item.color,
   }));
 
@@ -67,11 +70,11 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
             <span className="font-bold">{item.name}</span>
           </div>
           <div className="mt-1 flex items-baseline justify-between gap-3 font-mono text-[11px] text-slate-300">
-            <span>Orders: <strong>{item.count}</strong></span>
+            <span>{t('Orders', 'Pesanan')}: <strong>{item.count}</strong></span>
             <span>({item.percentage}%)</span>
           </div>
           <p className="text-[10px] text-[#C9A55C] mt-1 flex items-center gap-0.5">
-            Click to filter work orders <ArrowUpRight className="w-3 h-3" />
+            {t('Click to filter work orders', 'Klik untuk tapis pesanan kerja')} <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
       );
@@ -89,15 +92,18 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
             </span>
             <div className="min-w-0">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
-                Work Orders by Status
+                {t('Work Orders by Status', 'Pesanan Kerja Mengikut Status')}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Green (Completed on time) / Amber (In Progress) / Red (Pending / Overdue)
+                {t(
+                  'Green (Completed on time) / Amber (In Progress) / Red (Pending / Overdue)',
+                  'Hijau (Selesai tepat masa) / Kuning (Dalam Proses) / Merah (Menunggu / Lewat)'
+                )}
               </p>
             </div>
           </div>
           <span className="text-[10px] font-bold text-slate-700 dark:text-slate-200 glass-control px-2.5 py-1 rounded-full font-mono flex-shrink-0">
-            {total} Total
+            {total} {t('Total', 'Jumlah')}
           </span>
         </div>
       </div>
@@ -106,7 +112,7 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
             <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
-            <span>No maintenance records yet</span>
+            <span>{t('No maintenance records yet', 'Tiada rekod penyelenggaraan lagi')}</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -147,13 +153,13 @@ export function ChartWorkOrdersStatus({ data, total }: Props) {
       </div>
 
       <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-        <span>Click any segment to filter work orders</span>
+        <span>{t('Click any segment to filter work orders', 'Klik mana-mana segmen untuk tapis pesanan kerja')}</span>
         <button
           type="button"
           onClick={() => router.push('/work-orders')}
           className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
-          View all &rarr;
+          {t('View all', 'Lihat semua')} &rarr;
         </button>
       </div>
     </div>

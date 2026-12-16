@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { formatDate } from '@/lib/utils';
 import {
   UserCircle2,
@@ -20,12 +21,16 @@ import {
 
 export default function MyProfilePage() {
   const { user, isSupervisor, logout } = useAuth();
+  const { t, formatRole } = useLanguage();
 
   return (
     <Shell>
       <Header
-        title="My Profile"
-        subtitle="Account identity and role permissions in AMKOR FMMS"
+        title={t('My Profile', 'Profil Saya')}
+        subtitle={t(
+          'Account identity and role permissions in AMKOR FMMS',
+          'Identiti akaun dan kebenaran peranan dalam AMKOR FMMS'
+        )}
       />
 
       <div className="p-4 sm:p-6 space-y-6 max-w-4xl w-full mx-auto">
@@ -53,11 +58,11 @@ export default function MyProfilePage() {
                     ) : (
                       <Wrench className="w-3 h-3" aria-hidden="true" />
                     )}
-                    {user?.role || 'Guest'}
+                    {formatRole(user?.role)}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/35">
                     <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                    Active Account
+                    {t('Active Account', 'Akaun Aktif')}
                   </span>
                 </div>
               </div>
@@ -69,7 +74,7 @@ export default function MyProfilePage() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30 text-xs font-semibold transition-colors duration-150"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
-              Log Out
+              {t('Log Out', 'Log Keluar')}
             </button>
           </div>
 
@@ -77,7 +82,7 @@ export default function MyProfilePage() {
             <div className="p-4 rounded-xl glass-control space-y-1">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <UserCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                Full Name
+                {t('Full Name', 'Nama Penuh')}
               </div>
               <div className="font-semibold text-slate-900 dark:text-slate-100">
                 {user?.full_name?.replace('[DEMO] ', '') || '—'}
@@ -87,7 +92,7 @@ export default function MyProfilePage() {
             <div className="p-4 rounded-xl glass-control space-y-1">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                Email Address (Read-Only)
+                {t('Email Address (Read-Only)', 'Alamat E-mel (Baca Sahaja)')}
               </div>
               <div className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 break-all">
                 {user?.email || '—'}
@@ -97,22 +102,28 @@ export default function MyProfilePage() {
             <div className="p-4 rounded-xl glass-control space-y-1">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5" aria-hidden="true" />
-                Assigned Role (Read-Only)
+                {t('Assigned Role (Read-Only)', 'Peranan Ditetapkan (Baca Sahaja)')}
               </div>
-              <div className="font-semibold text-slate-900 dark:text-slate-100 capitalize">
-                {user?.role || '—'}
+              <div className="font-semibold text-slate-900 dark:text-slate-100">
+                {formatRole(user?.role)}
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 {isSupervisor
-                  ? 'Full administrative control across facilities equipment, work orders, PM schedules, reports, and user accounts.'
-                  : 'Scoped access to your assigned work orders, own PM schedules, and own in-app notifications.'}
+                  ? t(
+                      'Full administrative control across facilities equipment, work orders, PM schedules, reports, and user accounts.',
+                      'Kawalan pentadbiran penuh terhadap peralatan fasiliti, pesanan kerja, jadual PM, laporan, dan akaun pengguna.'
+                    )
+                  : t(
+                      'Scoped access to your assigned work orders, own PM schedules, and own in-app notifications.',
+                      'Akses khusus kepada pesanan kerja yang ditugaskan, jadual PM sendiri, dan notifikasi dalam aplikasi anda.'
+                    )}
               </p>
             </div>
 
             <div className="p-4 rounded-xl glass-control space-y-1">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                Account Created
+                {t('Account Created', 'Tarikh Akaun Dicipta')}
               </div>
               <div className="font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {formatDate(user?.created_at)}
@@ -130,10 +141,13 @@ export default function MyProfilePage() {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Supervisor User Account Administration
+                  {t('Supervisor User Account Administration', 'Pentadbiran Akaun Pengguna Penyelia')}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Create and manage Supervisor &amp; Engineer accounts for AMKOR Facilities Department.
+                  {t(
+                    'Create and manage Supervisor & Engineer accounts for AMKOR Facilities Department.',
+                    'Cipta dan urus akaun Penyelia & Jurutera bagi Jabatan Fasiliti AMKOR.'
+                  )}
                 </p>
               </div>
             </div>
@@ -142,7 +156,7 @@ export default function MyProfilePage() {
               href="/users"
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold shadow-sm transition-colors duration-150 flex-shrink-0"
             >
-              Manage Users
+              {t('Manage Users', 'Urus Pengguna')}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </section>

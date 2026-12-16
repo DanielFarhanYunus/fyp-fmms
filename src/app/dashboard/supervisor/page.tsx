@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { dataProvider } from '@/lib/data-provider';
+import { useLanguage } from '@/lib/language-context';
 import {
   WorkOrder,
   PreventiveSchedule,
@@ -30,6 +31,7 @@ import { exportWorkOrderSummaryPDF } from '@/lib/export-pdf';
 import { exportWorkOrderSummaryCSV } from '@/lib/export-csv';
 
 export default function SupervisorDashboardPage() {
+  const { t } = useLanguage();
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
   const [preventiveSchedules, setPreventiveSchedules] = useState<PreventiveSchedule[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -108,9 +110,9 @@ export default function SupervisorDashboardPage() {
   }> = [
     {
       key: 'pending',
-      label: 'Pending Work Orders',
+      label: t('Pending Work Orders', 'Pesanan Kerja Menunggu'),
       value: counts.pending,
-      hint: 'Awaiting assignment or start',
+      hint: t('Awaiting assignment or start', 'Menunggu tugasan atau permulaan'),
       icon: Clock,
       accentBg: 'bg-rose-500/15 border-rose-500/30',
       accentText: 'text-rose-700 dark:text-rose-400',
@@ -119,12 +121,15 @@ export default function SupervisorDashboardPage() {
     },
     {
       key: 'in_progress',
-      label: 'In Progress',
+      label: t('In Progress', 'Dalam Proses'),
       value: counts.inProgress,
       hint:
         counts.approachingSoon > 0
-          ? `${counts.approachingSoon} approaching deadline`
-          : 'Active corrective repairs',
+          ? t(
+              `${counts.approachingSoon} approaching deadline`,
+              `${counts.approachingSoon} hampir tarikh akhir`
+            )
+          : t('Active corrective repairs', 'Pembaikan pembetulan aktif'),
       icon: Activity,
       accentBg: 'bg-amber-500/15 border-amber-500/35',
       accentText: 'text-amber-800 dark:text-amber-300',
@@ -133,9 +138,9 @@ export default function SupervisorDashboardPage() {
     },
     {
       key: 'completed',
-      label: 'Completed On Time',
+      label: t('Completed On Time', 'Selesai Tepat Masa'),
       value: counts.completed,
-      hint: 'Verified & logged in audit trail',
+      hint: t('Verified & logged in audit trail', 'Disahkan & direkod dalam jejak audit'),
       icon: CheckCircle2,
       accentBg: 'bg-emerald-500/15 border-emerald-500/35',
       accentText: 'text-emerald-800 dark:text-emerald-300',
@@ -144,9 +149,12 @@ export default function SupervisorDashboardPage() {
     },
     {
       key: 'overdue',
-      label: 'Overdue Alerts',
+      label: t('Overdue Alerts', 'Amaran Lewat Tempoh'),
       value: counts.overdueTotal,
-      hint: `${counts.overdueWO} corrective • ${counts.overduePM} preventive PM`,
+      hint: t(
+        `${counts.overdueWO} corrective • ${counts.overduePM} preventive PM`,
+        `${counts.overdueWO} pembetulan • ${counts.overduePM} PM pencegahan`
+      ),
       icon: AlertTriangle,
       accentBg: 'bg-rose-500/15 border-rose-500/40',
       accentText: 'text-rose-800 dark:text-rose-300',
@@ -158,8 +166,11 @@ export default function SupervisorDashboardPage() {
   return (
     <Shell requiredRole="supervisor">
       <Header
-        title="Supervisor Operations Dashboard"
-        subtitle="AMKOR Technology Malaysia — Facilities Maintenance Overview (Corrective & Preventive)"
+        title={t('Supervisor Operations Dashboard', 'Papan Pemuka Operasi Penyelia')}
+        subtitle={t(
+          'AMKOR Technology Malaysia — Facilities Maintenance Overview (Corrective & Preventive)',
+          'AMKOR Technology Malaysia — Ringkasan Penyelenggaraan Fasiliti (Pembetulan & Pencegahan)'
+        )}
         actions={
           <div className="flex items-center gap-2">
             <Link
@@ -167,7 +178,7 @@ export default function SupervisorDashboardPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] glass-control hover:bg-white dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold rounded-xl transition-colors duration-150"
             >
               <FileSpreadsheet className="w-4 h-4 text-[#0B4A8B] dark:text-[#C9A55C]" aria-hidden="true" />
-              Generate Reports
+              {t('Generate Reports', 'Jana Laporan')}
             </Link>
             <button
               type="button"
@@ -175,7 +186,7 @@ export default function SupervisorDashboardPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-xl shadow-sm transition-colors duration-150"
             >
               <PlusCircle className="w-4 h-4" aria-hidden="true" />
-              New Work Order
+              {t('New Work Order', 'Pesanan Kerja Baharu')}
             </button>
           </div>
         }
@@ -219,7 +230,7 @@ export default function SupervisorDashboardPage() {
                     </div>
                     {isActive && (
                       <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex-shrink-0">
-                        Filtered
+                        {t('Filtered', 'Ditapis')}
                       </span>
                     )}
                   </div>
@@ -245,8 +256,14 @@ export default function SupervisorDashboardPage() {
             })
           }
           onExportCSV={(filteredWOs) => exportWorkOrderSummaryCSV(filteredWOs)}
-          title="Combined Corrective Work Orders & Preventive Schedules"
-          subtitle="All facilities equipment maintenance in one view — click summary cards above or search below to filter"
+          title={t(
+            'Combined Corrective Work Orders & Preventive Schedules',
+            'Gabungan Pesanan Kerja Pembetulan & Jadual Pencegahan'
+          )}
+          subtitle={t(
+            'All facilities equipment maintenance in one view — click summary cards above or search below to filter',
+            'Semua penyelenggaraan peralatan fasiliti dalam satu paparan — klik kad ringkasan di atas atau cari di bawah untuk menapis'
+          )}
         />
 
         {/* In-App Notifications Summary (In-App Only) */}
@@ -257,19 +274,19 @@ export default function SupervisorDashboardPage() {
                 <Bell className="w-4 h-4" aria-hidden="true" />
               </span>
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-100">
-                Recent In-App Notifications
+                {t('Recent In-App Notifications', 'Notifikasi Dalam Aplikasi Terkini')}
               </h3>
             </div>
             <Link
               href="/notifications"
               className="text-xs font-semibold text-[#0B4A8B] dark:text-[#C9A55C] hover:underline py-1"
             >
-              All Notifications &rarr;
+              {t('All Notifications', 'Semua Notifikasi')} &rarr;
             </Link>
           </div>
           {notifications.length === 0 ? (
             <p className="text-xs text-slate-600 dark:text-slate-400 py-4 text-center">
-              No in-app notifications yet.
+              {t('No in-app notifications yet.', 'Tiada notifikasi dalam aplikasi lagi.')}
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { useTheme } from '@/lib/theme-context';
+import { useLanguage, LanguageToggle } from '@/lib/language-context';
 import {
   Shield,
   Wrench,
@@ -44,6 +45,7 @@ function isSafeRedirectPath(path: string | null, role: 'supervisor' | 'engineer'
 export default function LoginPage() {
   const { login, user, isLoading, isConfigured } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { t } = useLanguage();
   const router = useRouter();
 
   const [email, setEmail] = useState('');
@@ -149,21 +151,22 @@ export default function LoginPage() {
         style={{ background: 'radial-gradient(circle, #C9A55C 0%, transparent 70%)' }}
       />
 
-      {/* Top-right theme switcher */}
-      <div className="absolute top-4 right-4 z-20">
+      {/* Top-right language & theme switchers */}
+      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+        <LanguageToggle variant="dark" className="rounded-full px-1 py-0.5" />
         <button
           type="button"
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label={t('Toggle theme', 'Tukar tema')}
           className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-white shadow-sm transition"
         >
           {theme === 'dark' ? (
             <>
-              <Sun className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" /> Light Mode
+              <Sun className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" /> {t('Light Mode', 'Mod Cerah')}
             </>
           ) : (
             <>
-              <Moon className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" /> Dark Mode
+              <Moon className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" /> {t('Dark Mode', 'Mod Gelap')}
             </>
           )}
         </button>
@@ -219,13 +222,16 @@ export default function LoginPage() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-none text-white">
-              WELCOME
+              {t('WELCOME', 'SELAMAT DATANG')}
             </h1>
             <p className="mt-2.5 text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-[#C9A55C]">
-              AMKOR FACILITIES MAINTENANCE
+              {t('AMKOR FACILITIES MAINTENANCE', 'PENYELENGGARAAN FASILITI AMKOR')}
             </p>
             <p className="mt-4 text-xs sm:text-[13.5px] leading-relaxed text-slate-200/90 max-w-[320px]">
-              Centralised web-based Facilities Maintenance Management System (FMMS) for 24/7 plant utility operations at Telok Panglima Garang, Selangor.
+              {t(
+                'Centralised web-based Facilities Maintenance Management System (FMMS) for 24/7 plant utility operations at Telok Panglima Garang, Selangor.',
+                'Sistem Pengurusan Penyelenggaraan Fasiliti (FMMS) berasaskan web berpusat untuk operasi utiliti kilang 24/7 di Telok Panglima Garang, Selangor.'
+              )}
             </p>
           </div>
 
@@ -233,7 +239,7 @@ export default function LoginPage() {
           <div className="relative z-10 mt-5 lg:mt-0">
             <div className="inline-flex items-center gap-2 bg-[#061329]/75 backdrop-blur-md border border-[#C9A55C]/35 px-3.5 py-1.5 rounded-full text-[11px] font-medium text-[#F9F6EF] shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#C9A55C]" aria-hidden="true" />
-              <span>Supabase Auth &bull; 24/7 Plant Access</span>
+              <span>{t('Supabase Auth • 24/7 Plant Access', 'Supabase Auth • Akses Kilang 24/7')}</span>
             </div>
           </div>
         </div>
@@ -256,10 +262,13 @@ export default function LoginPage() {
           <div className="relative z-10 w-full max-w-[380px] mx-auto">
             <div className="mb-6">
               <h2 className="text-3xl font-extrabold tracking-tight text-[#0B1F3F] dark:text-white">
-                Sign in
+                {t('Sign in', 'Log Masuk')}
               </h2>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Enter your AMKOR work email and password to access your role-scoped workspace.
+                {t(
+                  'Enter your AMKOR work email and password to access your role-scoped workspace.',
+                  'Masukkan e-mel kerja AMKOR dan kata laluan anda untuk mengakses ruang kerja mengikut peranan.'
+                )}
               </p>
             </div>
 
@@ -302,7 +311,7 @@ export default function LoginPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Work Email (nama@amkor.my)"
+                    placeholder={t('Work Email (name@amkor.my)', 'E-mel Kerja (nama@amkor.my)')}
                     required
                     disabled={!isConfigured || submitting}
                     className="block w-full h-12 pl-11 pr-4 text-sm bg-[#F9F6EF] dark:bg-slate-800/90 border border-[#E6DFD1] dark:border-slate-700 focus:border-[#C9A55C] focus:bg-white dark:focus:bg-slate-800 text-[#0B1F3F] dark:text-white placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-[#C9A55C]/25 outline-none transition disabled:opacity-60"
@@ -325,7 +334,7 @@ export default function LoginPage() {
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password"
+                    placeholder={t('Password', 'Kata Laluan')}
                     required
                     disabled={!isConfigured || submitting}
                     className="block w-full h-12 pl-11 pr-16 text-sm bg-[#F9F6EF] dark:bg-slate-800/90 border border-[#E6DFD1] dark:border-slate-700 focus:border-[#C9A55C] focus:bg-white dark:focus:bg-slate-800 text-[#0B1F3F] dark:text-white placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-[#C9A55C]/25 outline-none transition disabled:opacity-60"
@@ -333,10 +342,10 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('Hide password', 'Sembunyikan kata laluan') : t('Show password', 'Tunjuk kata laluan')}
                     className="absolute inset-y-0 right-0 pr-4 flex items-center text-[11px] font-extrabold tracking-wider uppercase text-[#0B1F3F] dark:text-[#C9A55C] hover:text-[#9A752C] dark:hover:text-[#E5C882] transition"
                   >
-                    {showPassword ? 'HIDE' : 'SHOW'}
+                    {showPassword ? t('HIDE', 'TUTUP') : t('SHOW', 'TUNJUK')}
                   </button>
                 </div>
               </div>
@@ -350,7 +359,7 @@ export default function LoginPage() {
                     onChange={(e) => setRememberEmail(e.target.checked)}
                     className="w-4 h-4 rounded border-[#D8D0C1] accent-[#0B1F3F] focus:ring-[#C9A55C]"
                   />
-                  <span>Remember me</span>
+                  <span>{t('Remember me', 'Ingat saya')}</span>
                 </label>
 
                 <button
@@ -358,13 +367,16 @@ export default function LoginPage() {
                   onClick={() => setShowResetHint((prev) => !prev)}
                   className="font-semibold text-[#9A752C] dark:text-[#C9A55C] hover:text-[#0B1F3F] dark:hover:text-[#E5C882] hover:underline transition"
                 >
-                  Forgot Password?
+                  {t('Forgot Password?', 'Lupa Kata Laluan?')}
                 </button>
               </div>
 
               {showResetHint && (
                 <div className="bg-[#F9F6EF] dark:bg-slate-800/80 border border-[#C9A55C]/40 dark:border-slate-700 text-[#0B1F3F] dark:text-slate-200 text-[11.5px] rounded-xl px-3.5 py-2.5 leading-relaxed">
-                  Untuk tetapan semula kata laluan atau pendaftaran akaun baharu, sila hubungi <strong>Facility Supervisor</strong> Jabatan Fasiliti AMKOR.
+                  {t(
+                    'For password resets or new account provisioning, please contact the AMKOR Facilities Department Supervisor.',
+                    'Untuk tetapan semula kata laluan atau pendaftaran akaun baharu, sila hubungi Penyelia Jabatan Fasiliti AMKOR.'
+                  )}
                 </div>
               )}
 
@@ -377,10 +389,10 @@ export default function LoginPage() {
                 {submitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>Signing in...</span>
+                    <span>{t('Signing in...', 'Sedang log masuk...')}</span>
                   </>
                 ) : (
-                  <span>Sign in</span>
+                  <span>{t('Sign in', 'Log Masuk')}</span>
                 )}
               </button>
             </form>
@@ -389,7 +401,7 @@ export default function LoginPage() {
             <div className="my-5 flex items-center gap-3">
               <div className="flex-1 h-px bg-[#EAE3D5] dark:bg-slate-700" />
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Strict RBAC &bull; 2 Roles
+                {t('Strict RBAC • 2 Roles', 'RBAC Ketat • 2 Peranan')}
               </span>
               <div className="flex-1 h-px bg-[#EAE3D5] dark:bg-slate-700" />
             </div>
@@ -400,8 +412,12 @@ export default function LoginPage() {
                   <Shield className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1F3F] dark:text-white leading-tight">Supervisor</div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">Full admin &amp; PM</div>
+                  <div className="text-xs font-bold text-[#0B1F3F] dark:text-white leading-tight">
+                    {t('Supervisor', 'Penyelia')}
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                    {t('Full admin & PM', 'Pentadbir penuh & PM')}
+                  </div>
                 </div>
               </div>
 
@@ -410,15 +426,24 @@ export default function LoginPage() {
                   <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1F3F] dark:text-white leading-tight">Engineer</div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">On-site tasks</div>
+                  <div className="text-xs font-bold text-[#0B1F3F] dark:text-white leading-tight">
+                    {t('Engineer', 'Jurutera')}
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                    {t('On-site tasks', 'Tugasan di tapak')}
+                  </div>
                 </div>
               </div>
             </div>
 
             <p className="mt-5 text-[11px] text-slate-500 dark:text-slate-400 text-center flex items-center justify-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#0B1F3F] dark:text-[#C9A55C] flex-shrink-0" aria-hidden="true" />
-              <span>Accounts are provisioned by Facilities Supervisor only.</span>
+              <span>
+                {t(
+                  'Accounts are provisioned by Facilities Supervisor only.',
+                  'Akaun hanya didaftarkan oleh Penyelia Fasiliti.'
+                )}
+              </span>
             </p>
           </div>
         </div>

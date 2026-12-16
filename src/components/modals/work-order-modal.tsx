@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { Equipment, User, WorkOrder } from '@/types';
 import { Wrench, AlertCircle } from 'lucide-react';
@@ -25,6 +26,7 @@ export function CreateWorkOrderForm({
   onSubmittingChange,
 }: CreateWorkOrderFormProps) {
   const { user, isSupervisor } = useAuth();
+  const { t } = useLanguage();
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
   const [engineers, setEngineers] = useState<User[]>([]);
 
@@ -125,7 +127,7 @@ export function CreateWorkOrderForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Semiconductor Machine / Equipment *
+          {t('Facilities Equipment *', 'Peralatan Fasiliti *')}
         </label>
         <select
           value={equipmentId}
@@ -143,7 +145,7 @@ export function CreateWorkOrderForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Assigned Maintenance Engineer *
+          {t('Assigned Maintenance Engineer *', 'Jurutera Penyelenggaraan Ditugaskan *')}
         </label>
         <select
           value={assignedTo}
@@ -161,11 +163,14 @@ export function CreateWorkOrderForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Work Order Title *
+          {t('Work Order Title *', 'Tajuk Pesanan Kerja *')}
         </label>
         <input
           type="text"
-          placeholder="e.g. Clean and recalibrate Test Handler DUT site 2 contactors"
+          placeholder={t(
+            'e.g. Inspect Chiller #2 condenser pump pressure drop',
+            'cth. Periksa kejatuhan tekanan pam kondenser Chiller #2'
+          )}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
@@ -175,7 +180,7 @@ export function CreateWorkOrderForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Target Completion Due Date *
+          {t('Target Completion Due Date *', 'Tarikh Sasaran Siap *')}
         </label>
         <input
           type="date"
@@ -188,11 +193,14 @@ export function CreateWorkOrderForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Maintenance Instructions &amp; Scope of Work
+          {t('Maintenance Instructions & Scope of Work', 'Arahan Penyelenggaraan & Skop Kerja')}
         </label>
         <textarea
           rows={4}
-          placeholder="Detailed technical procedure, cleanroom safety protocols, lockout-tagout instructions, required tools and calibration metrics..."
+          placeholder={t(
+            'Detailed technical procedure, safety protocols, lockout-tagout instructions, required tools...',
+            'Prosedur teknikal terperinci, protokol keselamatan, arahan LOTO, peralatan diperlukan...'
+          )}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none leading-relaxed"
@@ -207,7 +215,7 @@ export function CreateWorkOrderForm({
             disabled={submitting}
             className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
           >
-            Cancel
+            {t('Cancel', 'Batal')}
           </button>
         )}
         <button
@@ -215,7 +223,9 @@ export function CreateWorkOrderForm({
           disabled={submitting}
           className="px-5 py-2 bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
         >
-          {submitting ? 'Creating Work Order...' : 'Create & Assign Work Order'}
+          {submitting
+            ? t('Creating Work Order...', 'Mencipta Pesanan Kerja...')
+            : t('Create & Assign Work Order', 'Cipta & Tugaskan Pesanan Kerja')}
         </button>
       </div>
     </form>
@@ -239,6 +249,7 @@ export function CreateWorkOrderModal({
   initialEquipmentId,
   initialTitle,
 }: CreateWorkOrderModalProps) {
+  const { t } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
 
   return (
@@ -246,8 +257,11 @@ export function CreateWorkOrderModal({
       open={open}
       onClose={onClose}
       disableClose={submitting}
-      title="Create Corrective Work Order"
-      subtitle="Supervisor Work Order Generation & Engineer Assignment"
+      title={t('Create Corrective Work Order', 'Cipta Pesanan Kerja Pembetulan')}
+      subtitle={t(
+        'Supervisor Work Order Generation & Engineer Assignment',
+        'Penjanaan Pesanan Kerja oleh Penyelia & Penugasan Jurutera'
+      )}
       icon={<Wrench className="w-4 h-4" aria-hidden="true" />}
     >
       <CreateWorkOrderForm

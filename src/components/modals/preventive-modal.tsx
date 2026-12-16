@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { Equipment, PreventiveSchedule, ScheduleFrequency, User } from '@/types';
 import { CalendarClock, AlertCircle } from 'lucide-react';
@@ -19,6 +20,7 @@ export function CreatePreventiveForm({
   onSubmittingChange,
 }: CreatePreventiveFormProps) {
   const { user, isSupervisor } = useAuth();
+  const { t } = useLanguage();
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
   const [engineers, setEngineers] = useState<User[]>([]);
 
@@ -108,7 +110,7 @@ export function CreatePreventiveForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Semiconductor Machine / Equipment *
+          {t('Facilities Equipment *', 'Peralatan Fasiliti *')}
         </label>
         <select
           value={equipmentId}
@@ -126,11 +128,14 @@ export function CreatePreventiveForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Preventive Routine Title *
+          {t('Preventive Routine Title *', 'Tajuk Rutin Pencegahan *')}
         </label>
         <input
           type="text"
-          placeholder="e.g. Monthly High-Temp Oven Exhaust Damper & HEPA Filter Velocity Test"
+          placeholder={t(
+            'e.g. Monthly AHU Filter & Air Compressor Moisture Drain Check',
+            'cth. Pemeriksaan Bulanan Penapis AHU & Saliran Air Pemampat Udara'
+          )}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
@@ -141,23 +146,23 @@ export function CreatePreventiveForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Routine Frequency *
+            {t('Routine Frequency *', 'Kekerapan Rutin *')}
           </label>
           <select
             value={frequency}
             onChange={(e) => setFrequency(e.target.value as ScheduleFrequency)}
             className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
           >
-            <option value="weekly">Weekly Routine</option>
-            <option value="monthly">Monthly Routine</option>
-            <option value="quarterly">Quarterly Routine</option>
-            <option value="yearly">Yearly Overhaul</option>
+            <option value="weekly">{t('Weekly Routine', 'Rutin Mingguan')}</option>
+            <option value="monthly">{t('Monthly Routine', 'Rutin Bulanan')}</option>
+            <option value="quarterly">{t('Quarterly Routine', 'Rutin Suku Tahun')}</option>
+            <option value="yearly">{t('Yearly Overhaul', 'Servis Tahunan')}</option>
           </select>
         </div>
 
         <div>
           <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Next Due Date *
+            {t('Next Due Date *', 'Tarikh Akhir Seterusnya *')}
           </label>
           <input
             type="date"
@@ -171,7 +176,7 @@ export function CreatePreventiveForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Assigned Responsible Engineer *
+          {t('Assigned Responsible Engineer *', 'Jurutera Bertanggungjawab *')}
         </label>
         <select
           value={assignedTo}
@@ -189,11 +194,14 @@ export function CreatePreventiveForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Servicing Procedure Checklist &amp; Notes
+          {t('Servicing Procedure Checklist & Notes', 'Senarai Semak Prosedur Servis & Nota')}
         </label>
         <textarea
           rows={4}
-          placeholder="Calibration tolerances, sensor cleaning protocols, lubricant specifications (cleanroom rated), filter replacement steps..."
+          placeholder={t(
+            'Inspection checklist, lubricant specifications, filter replacement steps...',
+            'Senarai semak pemeriksaan, spesifikasi pelincir, langkah penggantian penapis...'
+          )}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none leading-relaxed"
@@ -208,7 +216,7 @@ export function CreatePreventiveForm({
             disabled={submitting}
             className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
           >
-            Cancel
+            {t('Cancel', 'Batal')}
           </button>
         )}
         <button
@@ -216,7 +224,9 @@ export function CreatePreventiveForm({
           disabled={submitting}
           className="px-5 py-2 bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
         >
-          {submitting ? 'Creating Schedule...' : 'Save PM Schedule'}
+          {submitting
+            ? t('Creating Schedule...', 'Mencipta Jadual...')
+            : t('Save PM Schedule', 'Simpan Jadual PM')}
         </button>
       </div>
     </form>
@@ -230,6 +240,7 @@ interface CreatePreventiveModalProps {
 }
 
 export function CreatePreventiveModal({ open, onClose, onCreated }: CreatePreventiveModalProps) {
+  const { t } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
 
   return (
@@ -237,8 +248,11 @@ export function CreatePreventiveModal({ open, onClose, onCreated }: CreatePreven
       open={open}
       onClose={onClose}
       disableClose={submitting}
-      title="Create Preventive Schedule"
-      subtitle="Schedule recurring semiconductor equipment servicing routines"
+      title={t('Create Preventive Schedule', 'Cipta Jadual Penyelenggaraan Pencegahan')}
+      subtitle={t(
+        'Schedule recurring facilities equipment servicing routines',
+        'Jadualkan rutin servis berkala bagi peralatan fasiliti'
+      )}
       icon={<CalendarClock className="w-4 h-4" aria-hidden="true" />}
     >
       <CreatePreventiveForm

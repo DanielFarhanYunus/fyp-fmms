@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { Equipment, EquipmentCondition } from '@/types';
 import { Cpu, AlertCircle } from 'lucide-react';
@@ -32,6 +33,7 @@ export function CreateEquipmentForm({
   onSubmittingChange,
 }: CreateEquipmentFormProps) {
   const { isSupervisor } = useAuth();
+  const { t } = useLanguage();
 
   const [name, setName] = useState('');
   const [equipmentType, setEquipmentType] = useState(COMMON_SEMICONDUCTOR_TYPES[0]);
@@ -89,11 +91,11 @@ export function CreateEquipmentForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Equipment Tag / Name *
+          {t('Equipment Tag / Name *', 'Tag / Nama Peralatan *')}
         </label>
         <input
           type="text"
-          placeholder="e.g. Wire Bonder WB-14 or Curing Oven CO-05"
+          placeholder={t('e.g. Chiller CH-02 or Air Compressor AC-01', 'cth. Chiller CH-02 atau Pemampat Udara AC-01')}
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
@@ -104,16 +106,16 @@ export function CreateEquipmentForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Semiconductor Equipment Type *
+            {t('Equipment Type *', 'Jenis Peralatan *')}
           </label>
           <select
             value={equipmentType}
             onChange={(e) => setEquipmentType(e.target.value)}
             className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
           >
-            {COMMON_SEMICONDUCTOR_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            {COMMON_SEMICONDUCTOR_TYPES.map((typeName) => (
+              <option key={typeName} value={typeName}>
+                {typeName}
               </option>
             ))}
           </select>
@@ -121,28 +123,28 @@ export function CreateEquipmentForm({
 
         <div>
           <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-            Initial Condition *
+            {t('Initial Condition *', 'Keadaan Awal *')}
           </label>
           <select
             value={condition}
             onChange={(e) => setCondition(e.target.value as EquipmentCondition)}
             className="w-full text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none"
           >
-            <option value="good">Good (Fully Operational)</option>
-            <option value="fair">Fair (Operable with Wear)</option>
-            <option value="poor">Poor (Requires Attention)</option>
-            <option value="out_of_service">Out of Service (Lockout)</option>
+            <option value="good">{t('Good (Fully Operational)', 'Baik (Beroperasi Sepenuhnya)')}</option>
+            <option value="fair">{t('Fair (Operable with Wear)', 'Sederhana (Beroperasi dengan Haus Kecil)')}</option>
+            <option value="poor">{t('Poor (Requires Attention)', 'Rosak (Perlu Perhatian)')}</option>
+            <option value="out_of_service">{t('Out of Service (Lockout)', 'Luar Perkhidmatan (Dikunci)')}</option>
           </select>
         </div>
       </div>
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Factory Location / Production Area *
+          {t('Plant Location / Area *', 'Lokasi Kilang / Kawasan *')}
         </label>
         <input
           type="text"
-          placeholder="e.g. Cleanroom Bay 2, Line 3 or Sub-Assembly Hall A"
+          placeholder={t('e.g. Substation Utama, Bilik Loji, Control Room', 'cth. Substation Utama, Bilik Loji, Bilik Kawalan')}
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           required
@@ -152,11 +154,14 @@ export function CreateEquipmentForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Technical Specifications &amp; Notes
+          {t('Technical Specifications & Notes', 'Spesifikasi Teknikal & Nota')}
         </label>
         <textarea
           rows={3}
-          placeholder="Capacity ratings, process temperatures, supplier details, maintenance guidelines..."
+          placeholder={t(
+            'Capacity ratings, operating temperatures, supplier details, maintenance guidelines...',
+            'Kadar kapasiti, suhu operasi, butiran pembekal, panduan penyelenggaraan...'
+          )}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none leading-relaxed"
@@ -171,7 +176,7 @@ export function CreateEquipmentForm({
             disabled={submitting}
             className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
           >
-            Cancel
+            {t('Cancel', 'Batal')}
           </button>
         )}
         <button
@@ -179,7 +184,9 @@ export function CreateEquipmentForm({
           disabled={submitting}
           className="px-5 py-2 bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
         >
-          {submitting ? 'Registering...' : 'Register Equipment'}
+          {submitting
+            ? t('Registering...', 'Mendaftar...')
+            : t('Register Equipment', 'Daftar Peralatan')}
         </button>
       </div>
     </form>
@@ -193,6 +200,7 @@ interface CreateEquipmentModalProps {
 }
 
 export function CreateEquipmentModal({ open, onClose, onCreated }: CreateEquipmentModalProps) {
+  const { t } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
 
   return (
@@ -200,8 +208,11 @@ export function CreateEquipmentModal({ open, onClose, onCreated }: CreateEquipme
       open={open}
       onClose={onClose}
       disableClose={submitting}
-      title="Register New Semiconductor Equipment"
-      subtitle="Add a cleanroom machine to the factory maintenance inventory"
+      title={t('Register New Facilities Equipment', 'Daftar Peralatan Fasiliti Baharu')}
+      subtitle={t(
+        'Add a facilities equipment unit to the plant maintenance registry',
+        'Tambah unit peralatan fasiliti ke dalam daftar penyelenggaraan kilang'
+      )}
       icon={<Cpu className="w-4 h-4" aria-hidden="true" />}
     >
       <CreateEquipmentForm

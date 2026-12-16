@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { uploadRequestImage } from '@/lib/image-upload';
 import { Equipment, MaintenanceRequest, RequestPriority } from '@/types';
@@ -20,6 +21,7 @@ export function SubmitRequestForm({
   onSubmittingChange,
 }: SubmitRequestFormProps) {
   const { user } = useAuth();
+  const { t, formatPriority } = useLanguage();
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
   const [equipmentId, setEquipmentId] = useState('');
   const [title, setTitle] = useState('');
@@ -139,7 +141,7 @@ export function SubmitRequestForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Target Semiconductor Equipment *
+          {t('Target Facilities Equipment *', 'Peralatan Fasiliti Sasaran *')}
         </label>
         <select
           value={equipmentId}
@@ -157,11 +159,14 @@ export function SubmitRequestForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Issue Summary / Title *
+          {t('Issue Summary / Title *', 'Ringkasan Isu / Tajuk *')}
         </label>
         <input
           type="text"
-          placeholder="e.g. Wire bonder capillary misfiring on leadframe index 4"
+          placeholder={t(
+            'e.g. Abnormal vibration detected on Chiller #1 pump',
+            'cth. Getaran luar biasa dikesan pada pam Chiller #1'
+          )}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
@@ -171,7 +176,7 @@ export function SubmitRequestForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Urgency / Priority *
+          {t('Urgency / Priority *', 'Tahap Keutamaan *')}
         </label>
         <div className="grid grid-cols-3 gap-3">
           {(['low', 'medium', 'high'] as RequestPriority[]).map((p) => (
@@ -195,7 +200,7 @@ export function SubmitRequestForm({
                 onChange={() => setPriority(p)}
                 className="sr-only"
               />
-              <span>{p}</span>
+              <span>{formatPriority(p)}</span>
             </label>
           ))}
         </div>
@@ -203,11 +208,14 @@ export function SubmitRequestForm({
 
       <div>
         <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-          Detailed Incident Description *
+          {t('Detailed Incident Description *', 'Penerangan Kerosakan Terperinci *')}
         </label>
         <textarea
           rows={4}
-          placeholder="Describe symptoms, alarm codes, error messages, and immediate impacts on cleanroom production..."
+          placeholder={t(
+            'Describe symptoms, alarm codes, error messages, and immediate impacts...',
+            'Terangkan simptom, kod penggera, mesej ralat, dan kesan segera...'
+          )}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           required
@@ -218,10 +226,13 @@ export function SubmitRequestForm({
       <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
         <div className="flex items-center justify-between mb-2 gap-2">
           <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-            Equipment Photo (OPTIONAL)
+            {t('Equipment Photo (OPTIONAL)', 'Gambar Peralatan (PILIHAN)')}
           </label>
           <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
-            Not required — request can be logged without photo
+            {t(
+              'Not required — request can be logged without photo',
+              'Tidak wajib — laporan boleh dihantar tanpa gambar'
+            )}
           </span>
         </div>
 
@@ -233,10 +244,10 @@ export function SubmitRequestForm({
           >
             <Upload className="w-6 h-6 text-slate-400 mb-2" aria-hidden="true" />
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Click to select photo or drag here
+              {t('Click to select photo or drag here', 'Klik untuk pilih gambar atau seret ke sini')}
             </span>
             <span className="text-[10px] text-slate-400 mt-1">
-              JPEG, PNG up to 10MB (stored in Supabase Storage bucket <code>request-images</code>)
+              {t('JPEG, PNG up to 10MB', 'JPEG, PNG sehingga 10MB')}
             </span>
             <input type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
           </label>
@@ -278,7 +289,7 @@ export function SubmitRequestForm({
             disabled={submitting}
             className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
           >
-            Cancel
+            {t('Cancel', 'Batal')}
           </button>
         )}
         <button
@@ -286,7 +297,9 @@ export function SubmitRequestForm({
           disabled={submitting}
           className="px-5 py-2 bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
         >
-          {submitting ? 'Submitting...' : 'Submit Maintenance Request'}
+          {submitting
+            ? t('Submitting...', 'Menghantar...')
+            : t('Submit Maintenance Request', 'Hantar Permintaan Penyelenggaraan')}
         </button>
       </div>
     </form>
@@ -300,6 +313,7 @@ interface SubmitRequestModalProps {
 }
 
 export function SubmitRequestModal({ open, onClose, onCreated }: SubmitRequestModalProps) {
+  const { t } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
 
   return (
@@ -307,8 +321,11 @@ export function SubmitRequestModal({ open, onClose, onCreated }: SubmitRequestMo
       open={open}
       onClose={onClose}
       disableClose={submitting}
-      title="Submit Maintenance Request"
-      subtitle="Log a semiconductor equipment abnormality or repair request"
+      title={t('Submit Maintenance Request', 'Hantar Permintaan Penyelenggaraan')}
+      subtitle={t(
+        'Log a facilities equipment abnormality or repair request',
+        'Rekod kerosakan peralatan fasiliti atau permintaan pembaikan'
+      )}
       icon={<ClipboardList className="w-4 h-4" aria-hidden="true" />}
     >
       <SubmitRequestForm

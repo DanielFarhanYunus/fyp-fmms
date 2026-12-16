@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth-context';
 import { ThemeProvider } from '@/lib/theme-context';
+import { LanguageProvider } from '@/lib/language-context';
 import { PersistentAppFrame } from '@/components/layout/shell';
 
 export const metadata: Metadata = {
@@ -30,9 +31,11 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <ThemeProvider>
-          <AuthProvider>
-            <PersistentAppFrame>{children}</PersistentAppFrame>
-          </AuthProvider>
+          <LanguageProvider>
+            <AuthProvider>
+              <PersistentAppFrame>{children}</PersistentAppFrame>
+            </AuthProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

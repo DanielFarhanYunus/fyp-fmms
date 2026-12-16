@@ -3,11 +3,13 @@
 import React from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useTheme } from '@/lib/theme-context';
+import { useLanguage, LanguageToggle } from '@/lib/language-context';
 import { ShieldCheck, Sun, Moon } from 'lucide-react';
 
 export function DemoBanner() {
   const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { t, formatRole } = useLanguage();
 
   return (
     <div className="bg-black/25 backdrop-blur-md text-white px-4 py-1.5 text-xs font-medium border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5 z-40">
@@ -17,7 +19,11 @@ export function DemoBanner() {
           AMKOR TPG
         </span>
         <span className="text-white font-semibold">
-          Facilities Maintenance Management System (FMMS) &bull;{' '}
+          {t(
+            'Facilities Maintenance Management System (FMMS)',
+            'Sistem Pengurusan Penyelenggaraan Fasiliti (FMMS)'
+          )}{' '}
+          &bull;{' '}
           <span className="text-blue-100/80 font-normal hidden sm:inline">Telok Panglima Garang</span>
         </span>
       </div>
@@ -34,27 +40,37 @@ export function DemoBanner() {
                   : 'bg-white/15 text-[#F9F6EF] border border-white/25'
               }`}
             >
-              {user.role}
+              {formatRole(user.role)}
             </span>
           </div>
         )}
 
+        <LanguageToggle variant="dark" />
+
         <button
           type="button"
           onClick={toggleTheme}
-          title={theme === 'dark' ? 'Switch to Warm Cream Panel Mode' : 'Switch to Dark Panel Mode'}
-          aria-label={theme === 'dark' ? 'Switch to Warm Cream Panel Mode' : 'Switch to Dark Panel Mode'}
+          title={
+            theme === 'dark'
+              ? t('Switch to Warm Cream Panel Mode', 'Tukar ke Mod Panel Krim')
+              : t('Switch to Dark Panel Mode', 'Tukar ke Mod Panel Gelap')
+          }
+          aria-label={
+            theme === 'dark'
+              ? t('Switch to Warm Cream Panel Mode', 'Tukar ke Mod Panel Krim')
+              : t('Switch to Dark Panel Mode', 'Tukar ke Mod Panel Gelap')
+          }
           className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/15 px-2.5 py-1.5 rounded-lg transition text-white font-semibold text-[11px]"
         >
           {theme === 'dark' ? (
             <>
               <Sun className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" />
-              <span className="hidden sm:inline">Cream Panel</span>
+              <span className="hidden sm:inline">{t('Cream Panel', 'Panel Krim')}</span>
             </>
           ) : (
             <>
               <Moon className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" />
-              <span className="hidden sm:inline">Dark Panel</span>
+              <span className="hidden sm:inline">{t('Dark Panel', 'Panel Gelap')}</span>
             </>
           )}
         </button>

@@ -11,6 +11,7 @@ import {
   Legend,
 } from 'recharts';
 import { PriorityCount } from '@/types';
+import { useLanguage } from '@/lib/language-context';
 import { AlertTriangle, ArrowUpRight, AlertCircle } from 'lucide-react';
 
 interface Props {
@@ -19,6 +20,7 @@ interface Props {
 
 export function ChartWorkOrdersPriority({ data }: Props) {
   const router = useRouter();
+  const { t, formatPriority } = useLanguage();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
 
   const styledData = data.map((item) => ({
     ...item,
+    name: formatPriority(item.priority || item.name),
     color: priorityPalette[item.priority] || item.color,
   }));
 
@@ -67,11 +70,11 @@ export function ChartWorkOrdersPriority({ data }: Props) {
             <span className="font-bold">{item.name}</span>
           </div>
           <div className="mt-1 flex items-baseline justify-between gap-3 font-mono text-[11px] text-slate-300">
-            <span>Requests: <strong>{item.count}</strong></span>
+            <span>{t('Requests', 'Permintaan')}: <strong>{item.count}</strong></span>
             <span>({item.percentage}%)</span>
           </div>
           <p className="text-[10px] text-[#C9A55C] mt-1 flex items-center gap-0.5">
-            Click to filter incident requests <ArrowUpRight className="w-3 h-3" />
+            {t('Click to filter incident requests', 'Klik untuk tapis laporan kerosakan')} <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
       );
@@ -89,15 +92,15 @@ export function ChartWorkOrdersPriority({ data }: Props) {
             </span>
             <div className="min-w-0">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
-                Work Orders by Priority
+                {t('Work Orders by Priority', 'Pesanan Kerja Mengikut Keutamaan')}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Urgency split: High / Medium / Low (distinct from status)
+                {t('Urgency split: High / Medium / Low (distinct from status)', 'Pecahan keutamaan: Tinggi / Sederhana / Rendah (berbeza daripada status)')}
               </p>
             </div>
           </div>
           <span className="text-[10px] font-bold text-slate-700 dark:text-slate-200 glass-control px-2.5 py-1 rounded-full font-mono flex-shrink-0">
-            {total} Evaluated
+            {total} {t('Evaluated', 'Dinilai')}
           </span>
         </div>
       </div>
@@ -106,7 +109,7 @@ export function ChartWorkOrdersPriority({ data }: Props) {
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
             <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
-            <span>No maintenance records yet</span>
+            <span>{t('No maintenance records yet', 'Tiada rekod penyelenggaraan lagi')}</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -147,13 +150,13 @@ export function ChartWorkOrdersPriority({ data }: Props) {
       </div>
 
       <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-        <span>Rose (High) / Orange (Medium) / Sky Blue (Low)</span>
+        <span>{t('Rose (High) / Orange (Medium) / Sky Blue (Low)', 'Merah (Tinggi) / Oren (Sederhana) / Biru (Rendah)')}</span>
         <button
           type="button"
           onClick={() => router.push('/requests')}
           className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
-          Incident reports &rarr;
+          {t('Incident reports', 'Laporan kerosakan')} &rarr;
         </button>
       </div>
     </div>

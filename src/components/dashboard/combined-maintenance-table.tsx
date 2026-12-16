@@ -9,11 +9,11 @@ import {
 } from '@/types';
 import {
   formatDate,
-  formatStatusLabel,
   getMaintenanceTone,
   getPriorityBadgeClass,
   getStatusBadgeClass,
 } from '@/lib/utils';
+import { useLanguage } from '@/lib/language-context';
 import {
   Search,
   Wrench,
@@ -83,6 +83,7 @@ export function CombinedMaintenanceTable({
   subtitle = 'Unified view of Corrective Work Orders and Scheduled Preventive Maintenance',
   pageSize = 10,
 }: CombinedMaintenanceTableProps) {
+  const { t, formatStatus, formatPriority, formatFrequency, formatCondition } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [priorityFilter, setPriorityFilter] = useState<'all' | RequestPriority>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'corrective' | 'preventive'>('all');
@@ -265,7 +266,7 @@ export function CombinedMaintenanceTable({
                 {title}
               </h2>
               <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full glass-control text-slate-700 dark:text-slate-200">
-                {filteredRows.length} / {combinedRows.length} records
+                {filteredRows.length} / {combinedRows.length} {t('records', 'rekod')}
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{subtitle}</p>
@@ -281,7 +282,7 @@ export function CombinedMaintenanceTable({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-[#C9A55C] hover:bg-[#B69147] disabled:opacity-50 text-[#0B1F3F] text-xs font-bold rounded-xl shadow-sm transition-colors duration-150"
               >
                 <FileDown className="w-4 h-4" aria-hidden="true" />
-                Export PDF
+                {t('Export PDF', 'Eksport PDF')}
               </button>
               <button
                 type="button"
@@ -290,7 +291,7 @@ export function CombinedMaintenanceTable({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] glass-control hover:bg-white dark:hover:bg-slate-700 disabled:opacity-50 text-[#0B1F3F] dark:text-slate-100 text-xs font-semibold rounded-xl transition-colors duration-150"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[#0B4A8B] dark:text-[#C9A55C]" aria-hidden="true" />
-                Export CSV
+                {t('Export CSV', 'Eksport CSV')}
               </button>
             </div>
           )}
@@ -308,8 +309,14 @@ export function CombinedMaintenanceTable({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by equipment name, location, or title..."
-              aria-label="Search maintenance records by equipment name"
+              placeholder={t(
+                'Search by equipment name, location, or title...',
+                'Cari mengikut nama peralatan, lokasi, atau tajuk...'
+              )}
+              aria-label={t(
+                'Search maintenance records by equipment name',
+                'Cari rekod penyelenggaraan mengikut nama peralatan'
+              )}
               className="w-full min-h-[44px] pl-10 pr-4 py-2 text-sm sm:text-xs text-[#0B1F3F] dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 glass-control rounded-xl outline-none focus:ring-2 focus:ring-[#C9A55C]/50 focus:border-[#C9A55C]"
             />
           </div>
@@ -317,18 +324,22 @@ export function CombinedMaintenanceTable({
           <div className="flex flex-wrap items-center gap-2">
             {/* Combined Type Switch */}
             <div className="inline-flex items-center p-1 glass-control rounded-xl text-xs">
-              {(['all', 'corrective', 'preventive'] as const).map((t) => (
+              {(['all', 'corrective', 'preventive'] as const).map((typeKey) => (
                 <button
-                  key={t}
+                  key={typeKey}
                   type="button"
-                  onClick={() => setTypeFilter(t)}
-                  className={`px-3 py-1.5 min-h-[36px] rounded-lg font-semibold transition-colors duration-150 capitalize ${
-                    typeFilter === t
+                  onClick={() => setTypeFilter(typeKey)}
+                  className={`px-3 py-1.5 min-h-[36px] rounded-lg font-semibold transition-colors duration-150 ${
+                    typeFilter === typeKey
                       ? 'bg-[#0B1F3F] text-white shadow-xs dark:bg-[#C9A55C] dark:text-[#0B1F3F]'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-[#F9F6EF] dark:hover:bg-slate-700/70'
                   }`}
                 >
-                  {t === 'all' ? 'All' : t === 'corrective' ? 'Corrective' : 'Preventive'}
+                  {typeKey === 'all'
+                    ? t('All', 'Semua')
+                    : typeKey === 'corrective'
+                    ? t('Corrective', 'Pembetulan')
+                    : t('Preventive', 'Pencegahan')}
                 </button>
               ))}
             </div>
@@ -337,27 +348,27 @@ export function CombinedMaintenanceTable({
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value as 'all' | RequestPriority)}
-              aria-label="Filter by priority"
+              aria-label={t('Filter by priority', 'Tapis mengikut keutamaan')}
               className="min-h-[44px] px-3 py-2 glass-control rounded-xl text-xs font-semibold text-[#0B1F3F] dark:text-slate-100 outline-none focus:ring-2 focus:ring-[#C9A55C]/50 focus:border-[#C9A55C] dark:[&>option]:bg-slate-900"
             >
-              <option value="all">All Priorities</option>
-              <option value="high">High Priority</option>
-              <option value="medium">Medium Priority</option>
-              <option value="low">Low Priority</option>
+              <option value="all">{t('All Priorities', 'Semua Keutamaan')}</option>
+              <option value="high">{t('High Priority', 'Keutamaan Tinggi')}</option>
+              <option value="medium">{t('Medium Priority', 'Keutamaan Sederhana')}</option>
+              <option value="low">{t('Low Priority', 'Keutamaan Rendah')}</option>
             </select>
 
             {/* Status Filter */}
             <select
               value={statusFilter}
               onChange={(e) => onStatusFilterChange(e.target.value as DashboardStatusFilter)}
-              aria-label="Filter by status"
+              aria-label={t('Filter by status', 'Tapis mengikut status')}
               className="min-h-[44px] px-3 py-2 glass-control rounded-xl text-xs font-semibold text-[#0B1F3F] dark:text-slate-100 outline-none focus:ring-2 focus:ring-[#C9A55C]/50 focus:border-[#C9A55C] dark:[&>option]:bg-slate-900"
             >
-              <option value="all">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="in_progress">In Progress</option>
-              <option value="completed">Completed</option>
-              <option value="overdue">Overdue Alerts</option>
+              <option value="all">{t('All Statuses', 'Semua Status')}</option>
+              <option value="pending">{t('Pending', 'Menunggu')}</option>
+              <option value="in_progress">{t('In Progress', 'Dalam Proses')}</option>
+              <option value="completed">{t('Completed', 'Selesai')}</option>
+              <option value="overdue">{t('Overdue Alerts', 'Amaran Lewat Tempoh')}</option>
             </select>
 
             {hasActiveFilters && (
@@ -367,7 +378,7 @@ export function CombinedMaintenanceTable({
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 glass-control hover:bg-white dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 rounded-xl transition-colors duration-150"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                Reset
+                {t('Reset', 'Set Semula')}
               </button>
             )}
           </div>
@@ -380,13 +391,19 @@ export function CombinedMaintenanceTable({
           <AlertCircle className="w-7 h-7 text-slate-400 dark:text-slate-500" aria-hidden="true" />
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
             {combinedRows.length === 0
-              ? 'No maintenance records yet'
-              : 'No matching maintenance records found'}
+              ? t('No maintenance records yet', 'Tiada rekod penyelenggaraan lagi')
+              : t('No matching maintenance records found', 'Tiada rekod penyelenggaraan yang sepadan ditemui')}
           </p>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             {combinedRows.length === 0
-              ? 'Work orders and preventive schedules will appear here once created.'
-              : 'Try adjusting your search query, priority, or status filter.'}
+              ? t(
+                  'Work orders and preventive schedules will appear here once created.',
+                  'Pesanan kerja dan jadual pencegahan akan dipaparkan di sini selepas dicipta.'
+                )
+              : t(
+                  'Try adjusting your search query, priority, or status filter.',
+                  'Cuba laraskan carian, keutamaan, atau penapis status anda.'
+                )}
           </p>
         </div>
       ) : (
@@ -396,47 +413,47 @@ export function CombinedMaintenanceTable({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-100/75 dark:bg-slate-950/60 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                  <th className="py-3 pl-5 pr-3">Type</th>
+                  <th className="py-3 pl-5 pr-3">{t('Type', 'Jenis')}</th>
                   <th className="py-3 px-3">
                     <button
                       type="button"
                       onClick={() => toggleSort('equipmentName')}
                       className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white transition"
                     >
-                      Equipment <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                      {t('Equipment', 'Peralatan')} <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </th>
-                  <th className="py-3 px-3">Title / Breakdown</th>
+                  <th className="py-3 px-3">{t('Title / Breakdown', 'Tajuk / Kerosakan')}</th>
                   <th className="py-3 px-3">
                     <button
                       type="button"
                       onClick={() => toggleSort('priority')}
                       className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white transition"
                     >
-                      Priority <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                      {t('Priority', 'Keutamaan')} <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </th>
-                  <th className="py-3 px-3">Condition</th>
+                  <th className="py-3 px-3">{t('Condition', 'Keadaan')}</th>
                   <th className="py-3 px-3">
                     <button
                       type="button"
                       onClick={() => toggleSort('status')}
                       className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white transition"
                     >
-                      Status <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                      {t('Status', 'Status')} <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </th>
-                  <th className="py-3 px-3">Assigned Engineer</th>
+                  <th className="py-3 px-3">{t('Assigned Engineer', 'Jurutera Ditugaskan')}</th>
                   <th className="py-3 px-3">
                     <button
                       type="button"
                       onClick={() => toggleSort('dueDate')}
                       className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white transition"
                     >
-                      Due / Reported <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                      {t('Due / Reported', 'Tarikh Akhir / Dilapor')} <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </th>
-                  <th className="py-3 pl-3 pr-5 text-right">Actions</th>
+                  <th className="py-3 pl-3 pr-5 text-right">{t('Actions', 'Tindakan')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/65 dark:divide-slate-800/80 text-xs">
@@ -455,12 +472,12 @@ export function CombinedMaintenanceTable({
                         {row.recordType === 'corrective' ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200">
                             <Wrench className="w-3.5 h-3.5 text-[#0B4A8B] dark:text-[#C9A55C]" aria-hidden="true" />
-                            Corrective
+                            {t('Corrective', 'Pembetulan')}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                             <CalendarClock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                            PM ({row.frequency})
+                            PM ({formatFrequency(row.frequency)})
                           </span>
                         )}
                       </td>
@@ -496,10 +513,12 @@ export function CombinedMaintenanceTable({
                             )}`}
                           >
                             <Flag className="w-2.5 h-2.5" aria-hidden="true" />
-                            {row.priority}
+                            {formatPriority(row.priority)}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-slate-400 font-mono">Scheduled</span>
+                          <span className="text-[11px] text-slate-400 font-mono">
+                            {t('Scheduled', 'Dijadualkan')}
+                          </span>
                         )}
                       </td>
 
@@ -509,7 +528,7 @@ export function CombinedMaintenanceTable({
                             row.condition
                           )}`}
                         >
-                          {formatStatusLabel(row.condition)}
+                          {formatCondition(row.condition)}
                         </span>
                       </td>
 
@@ -519,26 +538,26 @@ export function CombinedMaintenanceTable({
                             className={`inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full border ${tone.badgeClass}`}
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${tone.dotClass}`} aria-hidden="true" />
-                            {formatStatusLabel(row.status)}
+                            {formatStatus(row.status)}
                           </span>
                           {row.isOverdue && row.status !== 'overdue' && (
                             <span className="text-[10px] font-mono font-semibold text-rose-700 dark:text-rose-400">
-                              Overdue
+                              {t('Overdue', 'Lewat Tempoh')}
                             </span>
                           )}
                         </div>
                       </td>
 
                       <td className="py-3.5 px-3 whitespace-nowrap text-slate-800 dark:text-slate-200 font-medium">
-                        {row.assignedName}
+                        {row.assignedName === 'Unassigned' ? t('Unassigned', 'Belum Ditugaskan') : row.assignedName}
                       </td>
 
                       <td className="py-3.5 px-3 whitespace-nowrap font-mono text-[11px]">
                         <div className={row.isOverdue ? 'text-rose-700 dark:text-rose-400 font-bold' : 'text-slate-800 dark:text-slate-200'}>
-                          Due: {formatDate(row.dueDate)}
+                          {t('Due', 'Tarikh Akhir')}: {formatDate(row.dueDate)}
                         </div>
                         <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                          Logged: {formatDate(row.reportedDate)}
+                          {t('Logged', 'Direkod')}: {formatDate(row.reportedDate)}
                         </div>
                       </td>
 
@@ -547,7 +566,9 @@ export function CombinedMaintenanceTable({
                           href={row.href}
                           className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-lg bg-[#0B1F3F]/10 hover:bg-[#0B1F3F] text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#C9A55C] dark:hover:bg-[#C9A55C] dark:hover:text-[#0B1F3F] hover:text-white border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35 font-semibold text-xs transition-colors duration-150"
                         >
-                          {row.actionLabel}
+                          {row.recordType === 'corrective'
+                            ? t('Update Status', 'Kemas Kini Status')
+                            : t('Manage PM', 'Urus PM')}
                           <ExternalLink className="w-3 h-3" aria-hidden="true" />
                         </Link>
                       </td>
@@ -571,7 +592,9 @@ export function CombinedMaintenanceTable({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <span className="text-[10px] font-mono font-bold uppercase text-slate-500 dark:text-slate-400">
-                        {row.recordType === 'corrective' ? 'Corrective Work Order' : `PM Schedule • ${row.frequency}`}
+                        {row.recordType === 'corrective'
+                          ? t('Corrective Work Order', 'Pesanan Kerja Pembetulan')
+                          : `${t('PM Schedule', 'Jadual PM')} • ${formatFrequency(row.frequency)}`}
                       </span>
                       <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug mt-0.5">
                         {row.title}
@@ -581,7 +604,7 @@ export function CombinedMaintenanceTable({
                       className={`inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-full border flex-shrink-0 ${tone.badgeClass}`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full ${tone.dotClass}`} aria-hidden="true" />
-                      {formatStatusLabel(row.status)}
+                      {formatStatus(row.status)}
                     </span>
                   </div>
 
@@ -596,7 +619,7 @@ export function CombinedMaintenanceTable({
                         )}`}
                       >
                         <Flag className="w-2.5 h-2.5" aria-hidden="true" />
-                        {row.priority}
+                        {formatPriority(row.priority)}
                       </span>
                     )}
                     <span
@@ -604,22 +627,30 @@ export function CombinedMaintenanceTable({
                         row.condition
                       )}`}
                     >
-                      {formatStatusLabel(row.condition)}
+                      {formatCondition(row.condition)}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 text-xs">
                     <div className="text-slate-600 dark:text-slate-400">
-                      <div>Assignee: <strong className="text-slate-900 dark:text-slate-200">{row.assignedName}</strong></div>
+                      <div>
+                        {t('Assignee', 'Jurutera')}:{' '}
+                        <strong className="text-slate-900 dark:text-slate-200">
+                          {row.assignedName === 'Unassigned' ? t('Unassigned', 'Belum Ditugaskan') : row.assignedName}
+                        </strong>
+                      </div>
                       <div className={`font-mono text-[11px] ${row.isOverdue ? 'text-rose-700 dark:text-rose-400 font-bold' : ''}`}>
-                        Due: {formatDate(row.dueDate)} {row.isOverdue ? '• Overdue' : ''}
+                        {t('Due', 'Tarikh Akhir')}: {formatDate(row.dueDate)}{' '}
+                        {row.isOverdue ? `• ${t('Overdue', 'Lewat Tempoh')}` : ''}
                       </div>
                     </div>
                     <Link
                       href={row.href}
                       className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] rounded-xl bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold transition-colors duration-150 flex-shrink-0"
                     >
-                      {row.actionLabel}
+                      {row.recordType === 'corrective'
+                        ? t('Update Status', 'Kemas Kini Status')
+                        : t('Manage PM', 'Urus PM')}
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                     </Link>
                   </div>
@@ -631,18 +662,18 @@ export function CombinedMaintenanceTable({
           {/* Pagination Bar (10 records per page) */}
           <div className="px-4 sm:px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Showing{' '}
+              {t('Showing', 'Memaparkan')}{' '}
               <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
                 {startIndex + 1}&ndash;{endIndex}
               </span>{' '}
-              of{' '}
+              {t('of', 'daripada')}{' '}
               <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
                 {filteredRows.length}
               </span>{' '}
-              records
+              {t('records', 'rekod')}
               {totalPages > 1 && (
                 <span className="ml-2 text-slate-500 dark:text-slate-400">
-                  (Page {safePage} of {totalPages})
+                  ({t('Page', 'Halaman')} {safePage} {t('of', 'daripada')} {totalPages})
                 </span>
               )}
             </p>
@@ -656,11 +687,11 @@ export function CombinedMaintenanceTable({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safePage <= 1}
-                  aria-label="Previous page"
+                  aria-label={t('Previous page', 'Halaman sebelumnya')}
                   className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl glass-control hover:bg-white dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors duration-150"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                  Prev
+                  {t('Prev', 'Sebelum')}
                 </button>
 
                 <div className="flex items-center gap-1">
@@ -679,7 +710,7 @@ export function CombinedMaintenanceTable({
                         type="button"
                         onClick={() => setCurrentPage(item)}
                         aria-current={item === safePage ? 'page' : undefined}
-                        aria-label={`Page ${item}`}
+                        aria-label={`${t('Page', 'Halaman')} ${item}`}
                         className={`min-w-[36px] min-h-[40px] sm:min-h-[36px] px-2.5 rounded-xl font-mono text-xs font-bold transition-colors duration-150 ${
                           item === safePage
                             ? 'bg-[#0B1F3F] text-white dark:bg-[#C9A55C] dark:text-[#0B1F3F] shadow-sm'
@@ -696,10 +727,10 @@ export function CombinedMaintenanceTable({
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safePage >= totalPages}
-                  aria-label="Next page"
+                  aria-label={t('Next page', 'Halaman seterusnya')}
                   className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl glass-control hover:bg-white dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors duration-150"
                 >
-                  Next
+                  {t('Next', 'Seterusnya')}
                   <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </nav>

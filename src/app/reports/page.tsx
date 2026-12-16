@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { WorkOrder, PreventiveSchedule, Equipment } from '@/types';
 import {
@@ -35,6 +36,7 @@ type ReportTab = 'work_orders' | 'preventive' | 'equipment';
 
 export default function ReportsPage() {
   const { isSupervisor } = useAuth();
+  const { t, formatStatus, formatFrequency, formatCondition } = useLanguage();
   const [activeTab, setActiveTab] = useState<ReportTab>('work_orders');
 
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
@@ -132,8 +134,11 @@ export default function ReportsPage() {
   return (
     <Shell requiredRole="supervisor">
       <Header
-        title="Maintenance Reports & Audit Exports"
-        subtitle="Generate formatted PDF & CSV reports for management review, compliance audits, and meetings"
+        title={t('Maintenance Reports & Audit Exports', 'Laporan Penyelenggaraan & Eksport Audit')}
+        subtitle={t(
+          'Generate formatted PDF & CSV reports for management review, compliance audits, and meetings',
+          'Jana laporan PDF & CSV berformat untuk semakan pengurusan, audit pematuhan, dan mesyuarat'
+        )}
         actions={
           <div className="flex items-center gap-2">
             <button
@@ -142,7 +147,7 @@ export default function ReportsPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-lg hover:bg-[#B69147] transition shadow-xs"
             >
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-              Export PDF (jsPDF)
+              {t('Export PDF (jsPDF)', 'Eksport PDF (jsPDF)')}
             </button>
             <button
               type="button"
@@ -150,7 +155,7 @@ export default function ReportsPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs"
             >
               <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              Export CSV
+              {t('Export CSV', 'Eksport CSV')}
             </button>
           </div>
         }
@@ -172,7 +177,7 @@ export default function ReportsPage() {
             }`}
           >
             <Wrench className="w-4 h-4" aria-hidden="true" />
-            (a) Work Order Summary (Corrective)
+            {t('(a) Work Order Summary (Corrective)', '(a) Ringkasan Pesanan Kerja (Pembetulan)')}
           </button>
 
           <button
@@ -188,7 +193,7 @@ export default function ReportsPage() {
             }`}
           >
             <CalendarClock className="w-4 h-4" aria-hidden="true" />
-            (b) Preventive Compliance (Schedule)
+            {t('(b) Preventive Compliance (Schedule)', '(b) Pematuhan Pencegahan (Jadual PM)')}
           </button>
 
           <button
@@ -204,7 +209,7 @@ export default function ReportsPage() {
             }`}
           >
             <Cpu className="w-4 h-4" aria-hidden="true" />
-            (c) Equipment Condition Report
+            {t('(c) Equipment Condition Report', '(c) Laporan Keadaan Peralatan')}
           </button>
         </div>
 
@@ -213,14 +218,14 @@ export default function ReportsPage() {
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
               <Filter className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              Active Report Filters
+              {t('Active Report Filters', 'Penapis Laporan Aktif')}
             </span>
             <button
               type="button"
               onClick={handleResetFilters}
               className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium flex items-center gap-1"
             >
-              <RotateCcw className="w-3 h-3" aria-hidden="true" /> Reset Filters
+              <RotateCcw className="w-3 h-3" aria-hidden="true" /> {t('Reset Filters', 'Set Semula Penapis')}
             </button>
           </div>
 
@@ -228,35 +233,37 @@ export default function ReportsPage() {
             {/* Status / Condition Filter */}
             <div>
               <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
-                {activeTab === 'equipment' ? 'Equipment Condition' : 'Maintenance Status'}
+                {activeTab === 'equipment'
+                  ? t('Equipment Condition', 'Keadaan Peralatan')
+                  : t('Maintenance Status', 'Status Penyelenggaraan')}
               </label>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-800 dark:text-slate-100 font-medium outline-none"
               >
-                <option value="all">All Values</option>
+                <option value="all">{t('All Values', 'Semua Nilai')}</option>
                 {activeTab === 'work_orders' && (
                   <>
-                    <option value="pending">Pending</option>
-                    <option value="in_progress">In Progress</option>
-                    <option value="completed">Completed</option>
+                    <option value="pending">{t('Pending', 'Menunggu')}</option>
+                    <option value="in_progress">{t('In Progress', 'Dalam Proses')}</option>
+                    <option value="completed">{t('Completed', 'Selesai')}</option>
                   </>
                 )}
                 {activeTab === 'preventive' && (
                   <>
-                    <option value="scheduled">Scheduled</option>
-                    <option value="in_progress">In Progress</option>
-                    <option value="completed">Completed</option>
-                    <option value="overdue">Overdue</option>
+                    <option value="scheduled">{t('Scheduled', 'Dijadualkan')}</option>
+                    <option value="in_progress">{t('In Progress', 'Dalam Proses')}</option>
+                    <option value="completed">{t('Completed', 'Selesai')}</option>
+                    <option value="overdue">{t('Overdue', 'Lewat Tempoh')}</option>
                   </>
                 )}
                 {activeTab === 'equipment' && (
                   <>
-                    <option value="good">Good</option>
-                    <option value="fair">Fair</option>
-                    <option value="poor">Poor</option>
-                    <option value="out_of_service">Out of Service</option>
+                    <option value="good">{t('Good', 'Baik')}</option>
+                    <option value="fair">{t('Fair', 'Sederhana')}</option>
+                    <option value="poor">{t('Poor', 'Rosak')}</option>
+                    <option value="out_of_service">{t('Out of Service', 'Luar Perkhidmatan')}</option>
                   </>
                 )}
               </select>
@@ -265,14 +272,14 @@ export default function ReportsPage() {
             {/* Equipment Filter */}
             <div>
               <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
-                Filter by Machine
+                {t('Filter by Equipment', 'Tapis mengikut Peralatan')}
               </label>
               <select
                 value={equipmentFilter}
                 onChange={(e) => setEquipmentFilter(e.target.value)}
                 className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-800 dark:text-slate-100 font-medium outline-none"
               >
-                <option value="all">All Equipment</option>
+                <option value="all">{t('All Equipment', 'Semua Peralatan')}</option>
                 {equipmentList.map((eq) => (
                   <option key={eq.id} value={eq.id}>
                     {eq.name}
@@ -284,7 +291,7 @@ export default function ReportsPage() {
             {/* Date Range Start */}
             <div>
               <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
-                From Date
+                {t('From Date', 'Dari Tarikh')}
               </label>
               <input
                 type="date"
@@ -297,7 +304,7 @@ export default function ReportsPage() {
             {/* Date Range End */}
             <div>
               <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
-                To Date
+                {t('To Date', 'Hingga Tarikh')}
               </label>
               <input
                 type="date"
@@ -314,19 +321,22 @@ export default function ReportsPage() {
           <div className="p-4 bg-slate-50 dark:bg-[#0B1120]/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
-                {activeTab === 'work_orders' && 'Work Order Summary (Corrective) Preview'}
-                {activeTab === 'preventive' && 'Preventive Maintenance Compliance Preview'}
-                {activeTab === 'equipment' && 'Equipment Health & Condition Preview'}
+                {activeTab === 'work_orders' && t('Work Order Summary (Corrective) Preview', 'Pratonton Ringkasan Pesanan Kerja (Pembetulan)')}
+                {activeTab === 'preventive' && t('Preventive Maintenance Compliance Preview', 'Pratonton Pematuhan Penyelenggaraan Pencegahan')}
+                {activeTab === 'equipment' && t('Equipment Health & Condition Preview', 'Pratonton Keadaan & Kesihatan Peralatan')}
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Exact dataset that will be generated into the single PDF / CSV file.
+                {t(
+                  'Exact dataset that will be generated into the single PDF / CSV file.',
+                  'Set data tepat yang akan dijana ke dalam satu fail PDF / CSV.'
+                )}
               </p>
             </div>
 
             <div className="text-xs font-mono font-semibold text-[#0B1F3F] dark:text-[#C9A55C] bg-[#0B1F3F]/10 dark:bg-[#C9A55C]/15 px-2.5 py-1 rounded border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35">
-              {activeTab === 'work_orders' && `${filteredWorkOrders.length} records`}
-              {activeTab === 'preventive' && `${filteredSchedules.length} routines`}
-              {activeTab === 'equipment' && `${filteredEquipment.length} machines`}
+              {activeTab === 'work_orders' && `${filteredWorkOrders.length} ${t('records', 'rekod')}`}
+              {activeTab === 'preventive' && `${filteredSchedules.length} ${t('routines', 'rutin')}`}
+              {activeTab === 'equipment' && `${filteredEquipment.length} ${t('units', 'unit')}`}
             </div>
           </div>
 
@@ -336,11 +346,11 @@ export default function ReportsPage() {
                 <thead className="bg-slate-100 dark:bg-[#0B1120] text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="py-2.5 px-4">#</th>
-                    <th className="py-2.5 px-4">Title</th>
-                    <th className="py-2.5 px-4">Equipment</th>
-                    <th className="py-2.5 px-4">Assignee</th>
-                    <th className="py-2.5 px-4">Status</th>
-                    <th className="py-2.5 px-4">Due Date</th>
+                    <th className="py-2.5 px-4">{t('Title', 'Tajuk')}</th>
+                    <th className="py-2.5 px-4">{t('Equipment', 'Peralatan')}</th>
+                    <th className="py-2.5 px-4">{t('Assignee', 'Jurutera')}</th>
+                    <th className="py-2.5 px-4">{t('Status', 'Status')}</th>
+                    <th className="py-2.5 px-4">{t('Due Date', 'Tarikh Akhir')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -356,7 +366,7 @@ export default function ReportsPage() {
                             wo.status
                           )}`}
                         >
-                          {formatStatusLabel(wo.status)}
+                          {formatStatus(wo.status)}
                         </span>
                       </td>
                       <td className="py-2.5 px-4 font-mono">{formatDate(wo.due_date)}</td>
@@ -371,12 +381,12 @@ export default function ReportsPage() {
                 <thead className="bg-slate-100 dark:bg-[#0B1120] text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="py-2.5 px-4">#</th>
-                    <th className="py-2.5 px-4">PM Routine Title</th>
-                    <th className="py-2.5 px-4">Equipment</th>
-                    <th className="py-2.5 px-4">Frequency</th>
-                    <th className="py-2.5 px-4">Next Due Date</th>
-                    <th className="py-2.5 px-4">Assignee</th>
-                    <th className="py-2.5 px-4">Status</th>
+                    <th className="py-2.5 px-4">{t('PM Routine Title', 'Tajuk Rutin PM')}</th>
+                    <th className="py-2.5 px-4">{t('Equipment', 'Peralatan')}</th>
+                    <th className="py-2.5 px-4">{t('Frequency', 'Kekerapan')}</th>
+                    <th className="py-2.5 px-4">{t('Next Due Date', 'Tarikh Akhir Seterusnya')}</th>
+                    <th className="py-2.5 px-4">{t('Assignee', 'Jurutera')}</th>
+                    <th className="py-2.5 px-4">{t('Status', 'Status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -386,7 +396,7 @@ export default function ReportsPage() {
                       <td className="py-2.5 px-4 font-bold text-slate-900 dark:text-slate-100">{ps.title}</td>
                       <td className="py-2.5 px-4">{ps.equipment?.name}</td>
                       <td className="py-2.5 px-4 font-mono uppercase font-bold text-emerald-700 dark:text-emerald-400">
-                        {ps.frequency}
+                        {formatFrequency(ps.frequency)}
                       </td>
                       <td className="py-2.5 px-4 font-mono">{formatDate(ps.next_due_date)}</td>
                       <td className="py-2.5 px-4">{ps.assignee?.full_name}</td>
@@ -396,7 +406,7 @@ export default function ReportsPage() {
                             ps.status
                           )}`}
                         >
-                          {formatStatusLabel(ps.status)}
+                          {formatStatus(ps.status)}
                         </span>
                       </td>
                     </tr>
@@ -410,11 +420,11 @@ export default function ReportsPage() {
                 <thead className="bg-slate-100 dark:bg-[#0B1120] text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="py-2.5 px-4">#</th>
-                    <th className="py-2.5 px-4">Equipment Tag</th>
-                    <th className="py-2.5 px-4">Type</th>
-                    <th className="py-2.5 px-4">Location</th>
-                    <th className="py-2.5 px-4">Condition</th>
-                    <th className="py-2.5 px-4">Added Date</th>
+                    <th className="py-2.5 px-4">{t('Equipment Tag', 'Tag Peralatan')}</th>
+                    <th className="py-2.5 px-4">{t('Type', 'Jenis')}</th>
+                    <th className="py-2.5 px-4">{t('Location', 'Lokasi')}</th>
+                    <th className="py-2.5 px-4">{t('Condition', 'Keadaan')}</th>
+                    <th className="py-2.5 px-4">{t('Added Date', 'Tarikh Ditambah')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -430,7 +440,7 @@ export default function ReportsPage() {
                             eq.condition
                           )}`}
                         >
-                          {formatStatusLabel(eq.condition)}
+                          {formatCondition(eq.condition)}
                         </span>
                       </td>
                       <td className="py-2.5 px-4 font-mono">{formatDate(eq.created_at)}</td>

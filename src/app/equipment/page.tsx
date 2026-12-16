@@ -4,6 +4,7 @@ import React, { useEffect, useState, Suspense } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { Equipment, EquipmentCondition } from '@/types';
 import Link from 'next/link';
@@ -27,6 +28,7 @@ function EquipmentContent() {
   const initialCondition = searchParams.get('condition') || 'all';
 
   const { isSupervisor } = useAuth();
+  const { t, formatCondition } = useLanguage();
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [conditionFilter, setConditionFilter] = useState<string>(initialCondition);
@@ -68,8 +70,11 @@ function EquipmentContent() {
   return (
     <Shell>
       <Header
-        title="Semiconductor Equipment Registry"
-        subtitle="Primary production & cleanroom equipment inventory at AMKOR Telok Panglima Garang"
+        title={t('Facilities Equipment Registry', 'Daftar Peralatan Fasiliti')}
+        subtitle={t(
+          'Centralized facilities equipment inventory and health status at AMKOR Telok Panglima Garang',
+          'Inventori peralatan fasiliti berpusat dan status kesihatan di AMKOR Telok Panglima Garang'
+        )}
         actions={
           isSupervisor ? (
             <button
@@ -78,7 +83,7 @@ function EquipmentContent() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-lg hover:bg-[#B69147] transition shadow-xs"
             >
               <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              Add Equipment
+              {t('Add Equipment', 'Tambah Peralatan')}
             </button>
           ) : undefined
         }
@@ -97,11 +102,15 @@ function EquipmentContent() {
             }`}
           >
             <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Total Machines</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider">
+                {t('Total Equipment', 'Jumlah Peralatan')}
+              </span>
               <Cpu className="w-4 h-4 text-slate-400 group-hover:text-[#0B1F3F] dark:group-hover:text-[#C9A55C] transition" aria-hidden="true" />
             </div>
             <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{totalEquipment}</div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{equipmentTypes.length} equipment types</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              {equipmentTypes.length} {t('equipment types', 'jenis peralatan')}
+            </p>
           </button>
 
           <button
@@ -114,10 +123,12 @@ function EquipmentContent() {
             }`}
           >
             <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" /> Good
+              <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" /> {t('Good', 'Baik')}
             </span>
             <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{goodCount}</div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Fully operational</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              {t('Fully operational', 'Beroperasi sepenuhnya')}
+            </p>
           </button>
 
           <button
@@ -130,10 +141,12 @@ function EquipmentContent() {
             }`}
           >
             <span className="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" /> Fair
+              <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" /> {t('Fair', 'Sederhana')}
             </span>
             <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{fairCount}</div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Minor wear recorded</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              {t('Minor wear recorded', 'Haus kecil direkodkan')}
+            </p>
           </button>
 
           <button
@@ -146,10 +159,12 @@ function EquipmentContent() {
             }`}
           >
             <span className="text-[11px] font-bold uppercase text-orange-700 dark:text-orange-400 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-orange-500" aria-hidden="true" /> Poor
+              <span className="w-2 h-2 rounded-full bg-orange-500" aria-hidden="true" /> {t('Poor', 'Rosak')}
             </span>
             <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{poorCount}</div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Pending overhaul</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              {t('Pending overhaul', 'Menunggu baik pulih')}
+            </p>
           </button>
 
           <button
@@ -164,31 +179,13 @@ function EquipmentContent() {
             }`}
           >
             <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true" /> Out of Service
+              <span className="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true" /> {t('Out of Service', 'Luar Perkhidmatan')}
             </span>
             <div className="mt-1.5 text-2xl font-mono font-bold text-slate-900 dark:text-white">{outOfServiceCount}</div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">LOTO locked out</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              {t('LOTO locked out', 'Dikunci keluar (LOTO)')}
+            </p>
           </button>
-        </div>
-
-        {/* Semiconductor Equipment Notice */}
-        <div className="bg-gradient-to-r from-[#0E2A57] to-[#0B1F3F] text-white p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm border border-[#C9A55C]/30">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 border border-[#C9A55C]/40 text-[#C9A55C] rounded-xl">
-              <Cpu className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white tracking-wide">
-                Semiconductor Machine Catalog (Equipment Only)
-              </h3>
-              <p className="text-xs text-blue-100/80 mt-0.5">
-                Test Handlers, Curing Ovens, Wire Bonders, Die Attach, Molding, Plating, AOI, and Chillers. No separate facility/asset entities.
-              </p>
-            </div>
-          </div>
-          <span className="bg-[#C9A55C] text-[#0B1F3F] text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
-            AMKOR PRODUCTION
-          </span>
         </div>
 
         {/* Filter and Search Bar */}
@@ -198,7 +195,10 @@ function EquipmentContent() {
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" aria-hidden="true" />
               <input
                 type="text"
-                placeholder="Search equipment by name, type, location or description..."
+                placeholder={t(
+                  'Search equipment by name, type, location or description...',
+                  'Cari peralatan mengikut nama, jenis, lokasi atau penerangan...'
+                )}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-[#C9A55C] outline-none"
@@ -209,26 +209,26 @@ function EquipmentContent() {
               <select
                 value={conditionFilter}
                 onChange={(e) => setConditionFilter(e.target.value)}
-                aria-label="Filter by Condition"
+                aria-label={t('Filter by Condition', 'Tapis mengikut Keadaan')}
                 className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All Conditions</option>
-                <option value="good">Good</option>
-                <option value="fair">Fair</option>
-                <option value="poor">Poor</option>
-                <option value="out_of_service">Out of Service</option>
+                <option value="all">{t('All Conditions', 'Semua Keadaan')}</option>
+                <option value="good">{t('Good', 'Baik')}</option>
+                <option value="fair">{t('Fair', 'Sederhana')}</option>
+                <option value="poor">{t('Poor', 'Rosak')}</option>
+                <option value="out_of_service">{t('Out of Service', 'Luar Perkhidmatan')}</option>
               </select>
 
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                aria-label="Filter by Machine Type"
+                aria-label={t('Filter by Equipment Type', 'Tapis mengikut Jenis Peralatan')}
                 className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All Machine Types</option>
-                {equipmentTypes.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
+                <option value="all">{t('All Equipment Types', 'Semua Jenis Peralatan')}</option>
+                {equipmentTypes.map((typeName) => (
+                  <option key={typeName} value={typeName}>
+                    {typeName}
                   </option>
                 ))}
               </select>
@@ -240,7 +240,7 @@ function EquipmentContent() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredEquipment.length === 0 ? (
             <div className="col-span-full py-12 text-center text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800">
-              No equipment found matching criteria.
+              {t('No equipment found matching criteria.', 'Tiada peralatan yang sepadan ditemui.')}
             </div>
           ) : (
             filteredEquipment.map((eq) => (
@@ -255,7 +255,7 @@ function EquipmentContent() {
                         eq.condition
                       )}`}
                     >
-                      {formatStatusLabel(eq.condition)}
+                      {formatCondition(eq.condition)}
                     </span>
                     <span className="text-[10px] text-slate-400 font-mono">
                       {formatDate(eq.created_at)}
@@ -270,7 +270,7 @@ function EquipmentContent() {
                   </Link>
 
                   <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    Type: <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{eq.equipment_type}</span>
+                    {t('Type', 'Jenis')}: <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{eq.equipment_type}</span>
                   </div>
 
                   <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -279,7 +279,7 @@ function EquipmentContent() {
                   </div>
 
                   <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 pt-1">
-                    {eq.description || 'No equipment description provided.'}
+                    {eq.description || t('No equipment description provided.', 'Tiada penerangan peralatan disediakan.')}
                   </p>
                 </div>
 
@@ -288,10 +288,10 @@ function EquipmentContent() {
                     href={`/equipment/${eq.id}`}
                     className="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1 text-[11px]"
                   >
-                    Maintenance History &rarr;
+                    {t('Maintenance History', 'Sejarah Penyelenggaraan')} &rarr;
                   </Link>
                   <span className="bg-[#0B1F3F]/10 dark:bg-[#C9A55C]/15 text-[#0B1F3F] dark:text-[#C9A55C] border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35 text-[9px] font-bold px-1.5 py-0.5 rounded font-mono">
-                    ACTIVE
+                    {t('ACTIVE', 'AKTIF')}
                   </span>
                 </div>
               </div>

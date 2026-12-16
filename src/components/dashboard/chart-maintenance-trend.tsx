@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { TrendPoint } from '@/types';
 import { useTheme } from '@/lib/theme-context';
+import { useLanguage } from '@/lib/language-context';
 import { TrendingUp, ArrowUpRight, AlertCircle } from 'lucide-react';
 
 interface Props {
@@ -23,6 +24,7 @@ interface Props {
 export function ChartMaintenanceTrend({ data }: Props) {
   const router = useRouter();
   const { theme } = useTheme();
+  const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
 
   const isDark = theme === 'dark';
@@ -51,30 +53,30 @@ export function ChartMaintenanceTrend({ data }: Props) {
       return (
         <div className="bg-slate-900 text-white px-3.5 py-2.5 rounded-lg shadow-xl border border-slate-700 text-xs">
           <div className="font-bold border-b border-slate-700 pb-1 mb-2 text-slate-200">
-            {label} Maintenance Operations
+            {label} {t('Maintenance Operations', 'Operasi Penyelenggaraan')}
           </div>
           <div className="space-y-1.5 font-mono text-[11px]">
             <div className="flex items-center justify-between gap-4 text-blue-400">
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
-                Corrective (Work Orders):
+                {t('Corrective (Work Orders)', 'Pembetulan (Pesanan Kerja)')}:
               </span>
               <strong className="text-white">{corrective}</strong>
             </div>
             <div className="flex items-center justify-between gap-4 text-teal-300">
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
-                Preventive Schedules:
+                {t('Preventive Schedules', 'Jadual Pencegahan')}:
               </span>
               <strong className="text-white">{preventive}</strong>
             </div>
             <div className="pt-1 border-t border-slate-800 flex items-center justify-between gap-4 text-slate-300">
-              <span>Total Activity:</span>
+              <span>{t('Total Activity', 'Jumlah Aktiviti')}:</span>
               <strong className="text-white">{corrective + preventive}</strong>
             </div>
           </div>
           <p className="text-[10px] text-[#C9A55C] mt-2 flex items-center gap-0.5">
-            Click bar to view records <ArrowUpRight className="w-3 h-3" />
+            {t('Click bar to view records', 'Klik bar untuk lihat rekod')} <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
       );
@@ -100,15 +102,15 @@ export function ChartMaintenanceTrend({ data }: Props) {
             </span>
             <div className="min-w-0">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-100 truncate">
-                Maintenance Trends
+                {t('Maintenance Trends', 'Trend Penyelenggaraan')}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Corrective Work Orders vs Preventive Schedules over time
+                {t('Corrective Work Orders vs Preventive Schedules over time', 'Pesanan Kerja Pembetulan berbanding Jadual Pencegahan mengikut masa')}
               </p>
             </div>
           </div>
           <span className="text-[10px] font-bold text-[#0B1F3F] dark:text-[#C9A55C] bg-[#F9F6EF] dark:bg-[#C9A55C]/15 border border-[#C9A55C]/50 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
-            Corrective + PM
+            {t('Corrective + PM', 'Pembetulan + PM')}
           </span>
         </div>
       </div>
@@ -117,7 +119,7 @@ export function ChartMaintenanceTrend({ data }: Props) {
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
             <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
-            <span>No maintenance records yet</span>
+            <span>{t('No maintenance records yet', 'Tiada rekod penyelenggaraan lagi')}</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -145,8 +147,8 @@ export function ChartMaintenanceTrend({ data }: Props) {
                 formatter={(val) => (
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                     {val === 'corrective'
-                      ? 'Corrective Maintenance (Work Orders)'
-                      : 'Preventive Maintenance (Schedules)'}
+                      ? t('Corrective Maintenance (Work Orders)', 'Penyelenggaraan Pembetulan (Pesanan Kerja)')
+                      : t('Preventive Maintenance (Schedules)', 'Penyelenggaraan Pencegahan (Jadual)')}
                   </span>
                 )}
               />
@@ -172,13 +174,13 @@ export function ChartMaintenanceTrend({ data }: Props) {
       </div>
 
       <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-        <span>Comparing breakdown events vs scheduled servicing</span>
+        <span>{t('Comparing breakdown events vs scheduled servicing', 'Membandingkan kejadian kerosakan berbanding servis berjadual')}</span>
         <button
           type="button"
           onClick={() => router.push('/work-orders')}
           className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
-          Work orders &rarr;
+          {t('Work orders', 'Pesanan kerja')} &rarr;
         </button>
       </div>
     </div>

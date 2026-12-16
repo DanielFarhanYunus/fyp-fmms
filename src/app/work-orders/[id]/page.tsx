@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { WorkOrder, WorkOrderStatus } from '@/types';
 import { useParams, useRouter } from 'next/navigation';
@@ -31,6 +32,7 @@ export default function WorkOrderDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { user, isSupervisor } = useAuth();
+  const { t, formatStatus, formatRole } = useLanguage();
   const id = params?.id as string;
 
   const [order, setOrder] = useState<WorkOrder | null>(null);
@@ -116,15 +118,15 @@ export default function WorkOrderDetailPage() {
   return (
     <Shell>
       <Header
-        title="Corrective Work Order Details"
-        subtitle={`Work Order Ref: ${order.id}`}
+        title={t('Corrective Work Order Details', 'Butiran Pesanan Kerja Pembetulan')}
+        subtitle={`${t('Work Order Ref', 'Rujukan Pesanan Kerja')}: ${order.id}`}
         actions={
           <Link
             href="/work-orders"
             className="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            All Work Orders
+            {t('All Work Orders', 'Semua Pesanan Kerja')}
           </Link>
         }
       />
@@ -140,10 +142,10 @@ export default function WorkOrderDetailPage() {
                     order.status
                   )}`}
                 >
-                  Current Status: {formatStatusLabel(order.status)}
+                  {t('Current Status', 'Status Semasa')}: {formatStatus(order.status)}
                 </span>
                 <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                  CORRECTIVE ONLY
+                  {t('CORRECTIVE ONLY', 'PEMBETULAN SAHAJA')}
                 </span>
                 <span className="bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/15 dark:text-[#C9A55C] border border-[#0B1F3F]/20 dark:border-[#C9A55C]/35 text-[9px] font-bold px-2 py-0.5 rounded tracking-wide font-mono">
                   AMKOR WO
@@ -151,10 +153,10 @@ export default function WorkOrderDetailPage() {
               </div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">{order.title}</h2>
               <p className="text-xs text-slate-400 mt-1 font-mono">
-                Created at {formatDateTime(order.created_at)} &bull; Due: {formatDate(order.due_date)}
+                {t('Created at', 'Dicipta pada')} {formatDateTime(order.created_at)} &bull; {t('Due', 'Tarikh Akhir')}: {formatDate(order.due_date)}
                 {order.completed_at && (
                   <span className="text-emerald-700 dark:text-emerald-400 font-semibold ml-2">
-                    &bull; Completed at {formatDateTime(order.completed_at)}
+                    &bull; {t('Completed at', 'Selesai pada')} {formatDateTime(order.completed_at)}
                   </span>
                 )}
               </p>
@@ -165,9 +167,11 @@ export default function WorkOrderDetailPage() {
               <div className="bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 p-3 rounded-xl space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                    Update Status (Jump / Revert)
+                    {t('Update Status (Jump / Revert)', 'Kemas Kini Status (Lompat / Undur)')}
                   </span>
-                  <span className="text-[10px] text-slate-400">All transitions allowed</span>
+                  <span className="text-[10px] text-slate-400">
+                    {t('All transitions allowed', 'Semua pertukaran dibenarkan')}
+                  </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {availableStatuses.map((st) => {
@@ -194,7 +198,9 @@ export default function WorkOrderDetailPage() {
                         ) : (
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         )}
-                        {st === order.status ? `Current: ${st}` : `Set ${st}`}
+                        {st === order.status
+                          ? `${t('Current', 'Semasa')}: ${formatStatus(st)}`
+                          : `${t('Set', 'Tukar ke')} ${formatStatus(st)}`}
                       </button>
                     );
                   })}
@@ -204,7 +210,10 @@ export default function WorkOrderDetailPage() {
               <div className="bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 p-3 rounded-lg text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />
                 <span>
-                  Read-only: You can only update work orders assigned to you (or as Supervisor).
+                  {t(
+                    'Read-only: You can only update work orders assigned to you (or as Supervisor).',
+                    'Baca sahaja: Anda hanya boleh mengemas kini pesanan kerja yang ditugaskan kepada anda (atau sebagai Penyelia).'
+                  )}
                 </span>
               </div>
             )}
@@ -214,10 +223,10 @@ export default function WorkOrderDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 dark:bg-[#1E293B]/60 p-4 rounded-xl border border-slate-100 dark:border-slate-800 text-xs">
             <div>
               <span className="text-slate-400 uppercase font-bold text-[10px] tracking-wider block">
-                Target Semiconductor Machine
+                {t('Target Facilities Equipment', 'Peralatan Fasiliti Sasaran')}
               </span>
               <div className="font-bold text-slate-900 dark:text-white text-sm mt-0.5">
-                {order.equipment?.name || 'Equipment'}
+                {order.equipment?.name || t('Equipment', 'Peralatan')}
               </div>
               <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">
                 {order.equipment?.equipment_type} &bull; {order.equipment?.location}
@@ -226,16 +235,16 @@ export default function WorkOrderDetailPage() {
                 href={`/equipment/${order.equipment_id}`}
                 className="text-emerald-700 dark:text-emerald-400 hover:underline text-[11px] font-semibold flex items-center gap-1 mt-1"
               >
-                View Equipment History &rarr;
+                {t('View Equipment History', 'Lihat Sejarah Peralatan')} &rarr;
               </Link>
             </div>
 
             <div>
               <span className="text-slate-400 uppercase font-bold text-[10px] tracking-wider block">
-                Assigned Engineer
+                {t('Assigned Engineer', 'Jurutera Ditugaskan')}
               </span>
               <div className="font-bold text-slate-900 dark:text-white text-sm mt-0.5">
-                {order.assignee?.full_name || 'Unassigned'}
+                {order.assignee?.full_name || t('Unassigned', 'Belum Ditugaskan')}
               </div>
               <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5 font-mono">
                 {order.assignee?.email}
@@ -244,10 +253,10 @@ export default function WorkOrderDetailPage() {
 
             <div>
               <span className="text-slate-400 uppercase font-bold text-[10px] tracking-wider block">
-                Supervisor Issuer
+                {t('Supervisor Issuer', 'Penyelia Pengeluar')}
               </span>
               <div className="font-bold text-slate-900 dark:text-white text-sm mt-0.5">
-                {order.creator?.full_name || 'Supervisor'}
+                {order.creator?.full_name || t('Supervisor', 'Penyelia')}
               </div>
               <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5 font-mono">
                 {order.creator?.email}
@@ -258,10 +267,10 @@ export default function WorkOrderDetailPage() {
           {/* Description */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
-              Work Order Scope &amp; Engineering Instructions
+              {t('Work Order Scope & Engineering Instructions', 'Skop Pesanan Kerja & Arahan Kejuruteraan')}
             </h3>
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#1E293B]/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
-              {order.description || 'No detailed instructions provided.'}
+              {order.description || t('No detailed instructions provided.', 'Tiada arahan terperinci disediakan.')}
             </div>
           </div>
 
@@ -270,13 +279,13 @@ export default function WorkOrderDetailPage() {
             <div className="p-4 bg-slate-50 dark:bg-[#1E293B]/60 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  Triggered by Incident Report
+                  {t('Triggered by Incident Report', 'Dicetuskan oleh Laporan Kerosakan')}
                 </span>
                 <Link
                   href={`/requests/${order.request_id}`}
                   className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
                 >
-                  View Original Request <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                  {t('View Original Request', 'Lihat Permintaan Asal')} <ExternalLink className="w-3 h-3" aria-hidden="true" />
                 </Link>
               </div>
               <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">{order.request.title}</p>
@@ -287,7 +296,7 @@ export default function WorkOrderDetailPage() {
           {order.images && order.images.length > 0 && (
             <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
-                Incident Inspection Image
+                {t('Incident Inspection Image', 'Gambar Pemeriksaan Kerosakan')}
               </h3>
               <RequestImagesGallery images={order.images} />
             </div>
@@ -300,11 +309,11 @@ export default function WorkOrderDetailPage() {
             <div className="flex items-center gap-2">
               <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
-                Mandatory Status Audit Trail (work_order_status_log)
+                {t('Mandatory Status Audit Trail', 'Jejak Audit Status Wajib')}
               </h3>
             </div>
             <span className="text-[10px] font-mono text-slate-500 dark:text-slate-300 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded">
-              Permanent Postgres Audit Log
+              {t('Permanent Postgres Audit Log', 'Log Audit Postgres Kekal')}
             </span>
           </div>
 
@@ -316,10 +325,10 @@ export default function WorkOrderDetailPage() {
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
                       <span className="font-bold text-slate-900 dark:text-slate-100">
-                        {log.user?.full_name || 'System Staff'}
+                        {log.user?.full_name || t('System Staff', 'Kakitangan Sistem')}
                       </span>
                       <span className="text-[10px] font-mono uppercase font-bold text-slate-500 dark:text-slate-300 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
-                        {log.user?.role || 'Staff'}
+                        {formatRole(log.user?.role)}
                       </span>
                     </div>
                     <span className="text-[11px] text-slate-400 font-mono">
@@ -335,13 +344,13 @@ export default function WorkOrderDetailPage() {
                             log.old_status
                           )}`}
                         >
-                          {formatStatusLabel(log.old_status)}
+                          {formatStatus(log.old_status)}
                         </span>
                         <ArrowRight className="w-3 h-3 text-slate-400" aria-hidden="true" />
                       </>
                     ) : (
                       <span className="text-[10px] font-mono font-bold uppercase text-slate-400">
-                        [Initial Creation] &rarr;
+                        [{t('Initial Creation', 'Ciptaan Awal')}] &rarr;
                       </span>
                     )}
                     <span
@@ -349,7 +358,7 @@ export default function WorkOrderDetailPage() {
                         log.new_status
                       )}`}
                     >
-                      {formatStatusLabel(log.new_status)}
+                      {formatStatus(log.new_status)}
                     </span>
                   </div>
 
@@ -362,7 +371,7 @@ export default function WorkOrderDetailPage() {
               ))
             ) : (
               <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                No status transitions recorded yet.
+                {t('No status transitions recorded yet.', 'Tiada pertukaran status direkodkan lagi.')}
               </div>
             )}
           </div>
@@ -375,12 +384,12 @@ export default function WorkOrderDetailPage() {
           <div className="bg-white dark:bg-[#111827] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Transition Work Order Status
+                {t('Transition Work Order Status', 'Tukar Status Pesanan Kerja')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Transitioning from{' '}
-                <strong className="uppercase">{order.status}</strong> to{' '}
-                <strong className="uppercase text-emerald-700 dark:text-emerald-400">{targetStatus}</strong>.
+                {t('Transitioning from', 'Menukar daripada')}{' '}
+                <strong className="uppercase">{formatStatus(order.status)}</strong> {t('to', 'kepada')}{' '}
+                <strong className="uppercase text-emerald-700 dark:text-emerald-400">{formatStatus(targetStatus)}</strong>.
               </p>
             </div>
 
@@ -393,25 +402,34 @@ export default function WorkOrderDetailPage() {
             <form onSubmit={handleConfirmStatusChange} className="space-y-4">
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Audit Trail Note / Reason for Status Change *
+                  {t('Audit Trail Note / Reason for Status Change *', 'Nota Jejak Audit / Sebab Perubahan Status *')}
                 </label>
                 <textarea
                   rows={3}
                   value={statusNote}
                   onChange={(e) => setStatusNote(e.target.value)}
-                  placeholder="e.g. Completed optical recalibration with golden board; or Reverting to in_progress due to secondary vacuum test failure..."
+                  placeholder={t(
+                    'e.g. Completed pump seal replacement; or Reverting to In Progress due to pressure drop...',
+                    'cth. Selesai penggantian pengedap pam; atau Kembali ke Dalam Proses kerana tekanan menurun...'
+                  )}
                   required
                   className="w-full text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 rounded-lg p-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#C9A55C] outline-none leading-relaxed"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
-                  Mandatory under PRD v1.3: Audit trail will record your user identity, old status, new status, timestamp, and this note.
+                  {t(
+                    'Mandatory: Audit trail will record your user identity, old status, new status, timestamp, and this note.',
+                    'Wajib: Jejak audit akan merekodkan identiti pengguna anda, status lama, status baharu, masa, dan nota ini.'
+                  )}
                 </span>
               </div>
 
               {targetStatus === 'completed' && (
                 <div className="p-3 bg-[#F9F6EF] dark:bg-[#0B1F3F]/40 border border-[#C9A55C]/40 rounded-lg text-xs text-[#0B1F3F] dark:text-[#F9F6EF]">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 inline mr-1.5" aria-hidden="true" />
-                  Marking as <strong>Completed</strong> will automatically create a permanent record in <strong>maintenance_history</strong> for this equipment and notify the Supervisor.
+                  {t(
+                    'Marking as Completed will automatically create a permanent record in maintenance history for this equipment and notify the Supervisor.',
+                    'Menandakan sebagai Selesai akan mencipta rekod kekal dalam sejarah penyelenggaraan peralatan ini dan memaklumkan Penyelia secara automatik.'
+                  )}
                 </div>
               )}
 
@@ -422,14 +440,16 @@ export default function WorkOrderDetailPage() {
                   disabled={updating}
                   className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
                 >
-                  Cancel
+                  {t('Cancel', 'Batal')}
                 </button>
                 <button
                   type="submit"
                   disabled={updating}
                   className="px-5 py-2 bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
                 >
-                  {updating ? 'Saving Transition...' : 'Confirm Status Transition'}
+                  {updating
+                    ? t('Saving Transition...', 'Menyimpan Pertukaran...')
+                    : t('Confirm Status Transition', 'Sahkan Pertukaran Status')}
                 </button>
               </div>
             </form>

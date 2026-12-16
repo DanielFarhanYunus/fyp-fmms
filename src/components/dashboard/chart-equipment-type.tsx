@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { EquipmentTypeWorkCount } from '@/types';
 import { useTheme } from '@/lib/theme-context';
+import { useLanguage } from '@/lib/language-context';
 import { Layers, ArrowUpRight, AlertCircle } from 'lucide-react';
 
 interface Props {
@@ -23,6 +24,7 @@ interface Props {
 export function ChartEquipmentType({ data }: Props) {
   const router = useRouter();
   const { theme } = useTheme();
+  const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
 
   const isDark = theme === 'dark';
@@ -54,20 +56,20 @@ export function ChartEquipmentType({ data }: Props) {
           </div>
           <div className="space-y-1 font-mono text-[11px] text-slate-300">
             <div className="flex items-center justify-between gap-4">
-              <span>Total Work Orders:</span>
+              <span>{t('Total Work Orders', 'Jumlah Pesanan Kerja')}:</span>
               <strong className="text-white">{item.count}</strong>
             </div>
             <div className="flex items-center justify-between gap-4 text-emerald-400">
-              <span>Completed:</span>
+              <span>{t('Completed', 'Selesai')}:</span>
               <strong>{item.completed}</strong>
             </div>
             <div className="flex items-center justify-between gap-4 text-amber-400">
-              <span>Active / In Progress:</span>
+              <span>{t('Active / In Progress', 'Aktif / Dalam Proses')}:</span>
               <strong>{item.active}</strong>
             </div>
           </div>
           <p className="text-[10px] text-[#C9A55C] mt-2 flex items-center gap-0.5">
-            Click to view work orders <ArrowUpRight className="w-3 h-3" />
+            {t('Click to view work orders', 'Klik untuk lihat pesanan kerja')} <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
       );
@@ -100,15 +102,15 @@ export function ChartEquipmentType({ data }: Props) {
             </span>
             <div className="min-w-0">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
-                Work Orders by Equipment Type
+                {t('Work Orders by Equipment Type', 'Pesanan Kerja Mengikut Jenis Peralatan')}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Distribution across facilities equipment categories
+                {t('Distribution across facilities equipment categories', 'Taburan merentasi kategori peralatan fasiliti')}
               </p>
             </div>
           </div>
           <span className="text-[10px] font-bold text-slate-700 dark:text-slate-200 glass-control px-2.5 py-1 rounded-full font-mono flex-shrink-0">
-            {data.length} Categories
+            {data.length} {t('Categories', 'Kategori')}
           </span>
         </div>
       </div>
@@ -117,7 +119,7 @@ export function ChartEquipmentType({ data }: Props) {
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
             <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
-            <span>No maintenance records yet</span>
+            <span>{t('No maintenance records yet', 'Tiada rekod penyelenggaraan lagi')}</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -162,13 +164,13 @@ export function ChartEquipmentType({ data }: Props) {
       </div>
 
       <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-        <span>Click bars to open relevant work orders</span>
+        <span>{t('Click bars to open relevant work orders', 'Klik bar untuk buka pesanan kerja berkaitan')}</span>
         <button
           type="button"
           onClick={() => router.push('/work-orders')}
           className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
-          View all &rarr;
+          {t('View all', 'Lihat semua')} &rarr;
         </button>
       </div>
     </div>

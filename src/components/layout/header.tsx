@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { useSidebar } from './shell';
 import { NotificationMenu } from './notification-menu';
 import { Shield, Wrench, Menu } from 'lucide-react';
@@ -14,6 +15,7 @@ interface HeaderProps {
 
 export function Header({ title, subtitle, actions }: HeaderProps) {
   const { user, isSupervisor } = useAuth();
+  const { t, tr, formatRole } = useLanguage();
   const { open } = useSidebar();
 
   return (
@@ -31,7 +33,7 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-lg sm:text-xl font-bold text-[#0B1F3F] dark:text-slate-50 tracking-tight truncate">
-              {title || 'Facility Maintenance Management System'}
+              {tr(title) || t('Facility Maintenance Management System', 'Sistem Pengurusan Penyelenggaraan Fasiliti')}
             </h1>
             <span
               className={`hidden md:inline-flex items-center text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
@@ -40,11 +42,11 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
                   : 'bg-[#C9A55C]/20 text-[#0B1F3F] border-[#C9A55C]/50 dark:text-[#C9A55C]'
               }`}
             >
-              {user?.role || 'Guest'}
+              {formatRole(user?.role)}
             </span>
           </div>
           {subtitle && (
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1">{subtitle}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1">{tr(subtitle)}</p>
           )}
         </div>
       </div>
@@ -72,7 +74,7 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
               {user?.full_name?.replace('[DEMO] ', '') || 'Kakitangan FMMS'}
             </div>
             <div className="text-[10px] text-slate-600 dark:text-slate-400 font-mono uppercase mt-1">
-              Role: {user?.role || 'Guest'}
+              {t('Role', 'Peranan')}: {formatRole(user?.role)}
             </div>
           </div>
         </div>

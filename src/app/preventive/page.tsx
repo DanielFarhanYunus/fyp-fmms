@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo, Suspense } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { PreventiveSchedule, Equipment } from '@/types';
 import {
@@ -28,7 +29,8 @@ type ListTab = 'active' | 'completed';
 type UrgencyFilter = 'all' | 'overdue' | 'due_soon';
 
 const PAGE_SIZE = 10;
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_MS = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 
 function toDateKey(d: Date) {
   const y = d.getFullYear();
@@ -48,6 +50,7 @@ function PreventiveScheduleContent() {
   const initialParam = searchParams.get('status') || 'all';
 
   const { user, isSupervisor } = useAuth();
+  const { lang, t, formatFrequency } = useLanguage();
   const [schedules, setSchedules] = useState<PreventiveSchedule[]>([]);
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
 
@@ -94,7 +97,10 @@ function PreventiveScheduleContent() {
     if (!user) return;
     if (
       confirm(
-        `Mark "${schedule.title}" as Completed? This will log a record in equipment maintenance history.`
+        t(
+          `Mark "${schedule.title}" as Completed? This will log a record in equipment maintenance history.`,
+          `Tandakan "${schedule.title}" sebagai Selesai? Rekod ini akan disimpan dalam sejarah penyelenggaraan peralatan.`
+        )
       )
     ) {
       await dataProvider.updatePreventiveSchedule(
@@ -247,7 +253,7 @@ function PreventiveScheduleContent() {
 
     if (isCompleted) {
       return {
-        label: 'Completed',
+        label: t('Completed', 'Selesai'),
         dotClass: 'bg-emerald-500',
         chipClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300',
         pillClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
@@ -257,7 +263,10 @@ function PreventiveScheduleContent() {
     }
     if (overdue) {
       return {
-        label: days < 0 ? `${Math.abs(days)}d Overdue` : 'Overdue',
+        label:
+          days < 0
+            ? t(`${Math.abs(days)}d Overdue`, `${Math.abs(days)}h Lewat`)
+            : t('Overdue', 'Lewat Tempoh'),
         dotClass: 'bg-rose-600',
         chipClass: 'bg-rose-600 text-white',
         pillClass: 'bg-rose-600 text-white',
@@ -267,7 +276,12 @@ function PreventiveScheduleContent() {
     }
     if (dueSoon) {
       return {
-        label: days === 0 ? 'Due Today' : days === 1 ? 'Due Tomorrow' : `In ${days}d`,
+        label:
+          days === 0
+            ? t('Due Today', 'Hari Ini')
+            : days === 1
+            ? t('Due Tomorrow', 'Esok')
+            : t(`In ${days}d`, `Dalam ${days}h`),
         dotClass: 'bg-amber-500',
         chipClass: 'bg-amber-400 text-slate-950',
         pillClass: 'bg-amber-500 text-slate-950',
@@ -276,7 +290,7 @@ function PreventiveScheduleContent() {
       };
     }
     return {
-      label: `In ${days} Days`,
+      label: t(`In ${days} Days`, `Dalam ${days} Hari`),
       dotClass: 'bg-[#0B1F3F] dark:bg-[#C9A55C]',
       chipClass: 'bg-[#0B1F3F]/10 text-[#0B1F3F] dark:bg-[#C9A55C]/20 dark:text-[#F9F6EF]',
       pillClass: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
@@ -285,10 +299,11 @@ function PreventiveScheduleContent() {
     };
   };
 
-  const monthLabel = calendarMonth.toLocaleDateString('en-MY', {
+  const monthLabel = calendarMonth.toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-MY', {
     month: 'long',
     year: 'numeric',
   });
+  const weekdays = lang === 'ms' ? WEEKDAYS_MS : WEEKDAYS_EN;
 
   const jumpToDate = (key: string) => {
     const [y, m] = key.split('-').map(Number);
@@ -299,8 +314,11 @@ function PreventiveScheduleContent() {
   return (
     <Shell>
       <Header
-        title="Preventive Maintenance Schedules"
-        subtitle="Switch between interactive Calendar Month and clean List views for all recurring plant routines"
+        title={t('Preventive Maintenance Schedules', 'Jadual Penyelenggaraan Pencegahan')}
+        subtitle={t(
+          'Switch between interactive Calendar Month and clean List views for all recurring plant routines',
+          'Tukar antara paparan Kalendar Bulanan interaktif dan Senarai kemas untuk semua rutin kilang berkala'
+        )}
         actions={
           isSupervisor ? (
             <button
@@ -309,7 +327,7 @@ function PreventiveScheduleContent() {
               className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-xl hover:bg-[#B69147] transition shadow-xs"
             >
               <PlusCircle className="w-4 h-4" aria-hidden="true" />
-              New PM Schedule
+              {t('New PM Schedule', 'Jadual PM Baharu')}
             </button>
           ) : undefined
         }
@@ -332,7 +350,7 @@ function PreventiveScheduleContent() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
-                Overdue
+                {t('Overdue', 'Lewat Tempoh')}
               </span>
               <AlertTriangle className="w-4 h-4 text-rose-500" aria-hidden="true" />
             </div>
@@ -340,7 +358,9 @@ function PreventiveScheduleContent() {
               <span className="text-2xl font-mono font-bold text-rose-700 dark:text-rose-300">
                 {overdueCount}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Immediate action</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {t('Immediate action', 'Tindakan segera')}
+              </span>
             </div>
           </button>
 
@@ -358,7 +378,7 @@ function PreventiveScheduleContent() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                Due Soon (&le; 3d)
+                {t('Due Soon (≤ 3d)', 'Hampir Tamat (≤ 3h)')}
               </span>
               <Clock className="w-4 h-4 text-amber-500" aria-hidden="true" />
             </div>
@@ -366,7 +386,9 @@ function PreventiveScheduleContent() {
               <span className="text-2xl font-mono font-bold text-amber-700 dark:text-amber-300">
                 {dueSoonCount}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Approaching due</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {t('Approaching due', 'Hampir tarikh akhir')}
+              </span>
             </div>
           </button>
 
@@ -384,7 +406,7 @@ function PreventiveScheduleContent() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-300">
-                Active Routines
+                {t('Active Routines', 'Rutin Aktif')}
               </span>
               <CalendarClock className="w-4 h-4 text-[#0B1F3F] dark:text-[#C9A55C]" aria-hidden="true" />
             </div>
@@ -392,7 +414,9 @@ function PreventiveScheduleContent() {
               <span className="text-2xl font-mono font-bold text-[#0B1F3F] dark:text-white">
                 {activeCount}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Pending &amp; scheduled</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {t('Pending & scheduled', 'Menunggu & dijadualkan')}
+              </span>
             </div>
           </button>
 
@@ -411,7 +435,7 @@ function PreventiveScheduleContent() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Completed
+                {t('Completed', 'Selesai')}
               </span>
               <CheckCircle2 className="w-4 h-4 text-emerald-500" aria-hidden="true" />
             </div>
@@ -420,7 +444,7 @@ function PreventiveScheduleContent() {
                 {completedCount}
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                {complianceRate}% compliant
+                {complianceRate}% {t('compliant', 'patuh')}
               </span>
             </div>
           </button>
@@ -449,7 +473,7 @@ function PreventiveScheduleContent() {
                   }`}
                 >
                   <CalendarIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                  Calendar View
+                  {t('Calendar View', 'Paparan Kalendar')}
                 </button>
                 <button
                   type="button"
@@ -463,7 +487,7 @@ function PreventiveScheduleContent() {
                   }`}
                 >
                   <List className="w-3.5 h-3.5" aria-hidden="true" />
-                  List View
+                  {t('List View', 'Paparan Senarai')}
                 </button>
               </div>
 
@@ -478,7 +502,7 @@ function PreventiveScheduleContent() {
                         : 'text-slate-500 hover:text-slate-800'
                     }`}
                   >
-                    Active ({activeCount})
+                    {t('Active', 'Aktif')} ({activeCount})
                   </button>
                   <button
                     type="button"
@@ -492,7 +516,7 @@ function PreventiveScheduleContent() {
                         : 'text-slate-500 hover:text-slate-800'
                     }`}
                   >
-                    Completed ({completedCount})
+                    {t('Completed', 'Selesai')} ({completedCount})
                   </button>
                 </div>
               )}
@@ -507,7 +531,7 @@ function PreventiveScheduleContent() {
                 />
                 <input
                   type="text"
-                  placeholder="Search routine, equipment..."
+                  placeholder={t('Search routine, equipment...', 'Cari rutin, peralatan...')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF8F4] dark:bg-[#1E293B] border border-[#E4DDD0] dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:ring-2 focus:ring-[#C9A55C] outline-none"
@@ -517,23 +541,23 @@ function PreventiveScheduleContent() {
               <select
                 value={frequencyFilter}
                 onChange={(e) => setFrequencyFilter(e.target.value)}
-                aria-label="Filter by Frequency"
+                aria-label={t('Filter by Frequency', 'Tapis mengikut Kekerapan')}
                 className="text-xs border border-[#E4DDD0] dark:border-slate-700 rounded-xl px-3 py-2 bg-[#FAF8F4] dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All Frequencies</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-                <option value="quarterly">Quarterly</option>
-                <option value="yearly">Yearly</option>
+                <option value="all">{t('All Frequencies', 'Semua Kekerapan')}</option>
+                <option value="weekly">{t('Weekly', 'Mingguan')}</option>
+                <option value="monthly">{t('Monthly', 'Bulanan')}</option>
+                <option value="quarterly">{t('Quarterly', 'Suku Tahun')}</option>
+                <option value="yearly">{t('Yearly', 'Tahunan')}</option>
               </select>
 
               <select
                 value={equipmentFilter}
                 onChange={(e) => setEquipmentFilter(e.target.value)}
-                aria-label="Filter by Equipment"
+                aria-label={t('Filter by Equipment', 'Tapis mengikut Peralatan')}
                 className="text-xs border border-[#E4DDD0] dark:border-slate-700 rounded-xl px-3 py-2 bg-[#FAF8F4] dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All Equipment</option>
+                <option value="all">{t('All Equipment', 'Semua Peralatan')}</option>
                 {equipmentList.map((eq) => (
                   <option key={eq.id} value={eq.id}>
                     {eq.name}
@@ -548,7 +572,7 @@ function PreventiveScheduleContent() {
                   className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-[#E4DDD0] dark:border-slate-700 transition"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  Reset
+                  {t('Reset', 'Set Semula')}
                 </button>
               )}
             </div>
@@ -556,7 +580,7 @@ function PreventiveScheduleContent() {
 
           {loading ? (
             <div className="py-16 text-center text-xs text-slate-500">
-              Loading preventive maintenance schedules...
+              {t('Loading preventive maintenance schedules...', 'Memuatkan jadual penyelenggaraan pencegahan...')}
             </div>
           ) : viewMode === 'calendar' ? (
             /* ==================== CALENDAR MONTH VIEW ==================== */
@@ -569,7 +593,7 @@ function PreventiveScheduleContent() {
                       {monthLabel}
                     </h3>
                     <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#F4F0E6] dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                      {monthScheduleCount} due this month
+                      {monthScheduleCount} {t('due this month', 'tamat bulan ini')}
                     </span>
                   </div>
 
@@ -580,7 +604,7 @@ function PreventiveScheduleContent() {
                         onClick={() => jumpToDate(nextAvailableDate)}
                         className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#C9A55C]/25 text-[#0B1F3F] dark:text-[#C9A55C] hover:bg-[#C9A55C]/40 transition"
                       >
-                        Jump to next due &rarr;
+                        {t('Jump to next due', 'Lompat ke tarikh seterusnya')} &rarr;
                       </button>
                     )}
                     <button
@@ -592,7 +616,7 @@ function PreventiveScheduleContent() {
                       }}
                       className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#E4DDD0] dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-[#FAF8F4] dark:hover:bg-slate-800 transition"
                     >
-                      Today
+                      {t('Today', 'Hari Ini')}
                     </button>
                     <button
                       type="button"
@@ -623,7 +647,7 @@ function PreventiveScheduleContent() {
 
                 {/* Weekday Headers */}
                 <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                  {WEEKDAYS.map((day) => (
+                  {weekdays.map((day) => (
                     <div key={day} className="py-1">
                       {day}
                     </div>
@@ -697,16 +721,16 @@ function PreventiveScheduleContent() {
                 {/* Compact Legend */}
                 <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-600" /> Overdue
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-600" /> {t('Overdue', 'Lewat Tempoh')}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Due &le; 3 Days
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> {t('Due ≤ 3 Days', 'Tamat ≤ 3 Hari')}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3F] dark:bg-[#C9A55C]" /> Scheduled
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#0B1F3F] dark:bg-[#C9A55C]" /> {t('Scheduled', 'Dijadualkan')}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Completed
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> {t('Completed', 'Selesai')}
                   </span>
                 </div>
               </div>
@@ -716,14 +740,14 @@ function PreventiveScheduleContent() {
                 <div className="pb-3 border-b border-[#EFEAE0] dark:border-slate-800 flex items-center justify-between">
                   <div>
                     <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                      Selected Date
+                      {t('Selected Date', 'Tarikh Dipilih')}
                     </div>
                     <h4 className="text-base font-bold text-[#0B1F3F] dark:text-white mt-0.5">
                       {formatDate(selectedDayKey)}
                     </h4>
                   </div>
                   <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-[#E4DDD0] dark:border-slate-700 text-[#0B1F3F] dark:text-slate-200">
-                    {selectedDayItems.length} routine{selectedDayItems.length === 1 ? '' : 's'}
+                    {selectedDayItems.length} {t(selectedDayItems.length === 1 ? 'routine' : 'routines', 'rutin')}
                   </span>
                 </div>
 
@@ -732,10 +756,13 @@ function PreventiveScheduleContent() {
                     <div className="py-10 text-center space-y-2">
                       <CalendarIcon className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto" aria-hidden="true" />
                       <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                        No PM routines due on this date
+                        {t('No PM routines due on this date', 'Tiada rutin PM tamat pada tarikh ini')}
                       </p>
                       <p className="text-[11px] text-slate-400">
-                        Click any highlighted date on the calendar to inspect its routines.
+                        {t(
+                          'Click any highlighted date on the calendar to inspect its routines.',
+                          'Klik mana-mana tarikh bertanda pada kalendar untuk melihat rutinnya.'
+                        )}
                       </p>
                     </div>
                   ) : (
@@ -749,7 +776,7 @@ function PreventiveScheduleContent() {
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-[#0B1F3F]/8 dark:bg-[#C9A55C]/15 text-[#0B1F3F] dark:text-[#C9A55C]">
-                              {ps.frequency}
+                              {formatFrequency(ps.frequency)}
                             </span>
                             <span
                               className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full ${meta.pillClass}`}
@@ -770,8 +797,8 @@ function PreventiveScheduleContent() {
 
                           <div className="text-xs text-slate-600 dark:text-slate-300 pt-1 border-t border-[#F1ECE2] dark:border-slate-800 flex items-center justify-between gap-2">
                             <div className="min-w-0 truncate">
-                              <strong>{ps.equipment?.name || 'Equipment'}</strong> &bull;{' '}
-                              {ps.assignee?.full_name || 'Unassigned'}
+                              <strong>{ps.equipment?.name || t('Equipment', 'Peralatan')}</strong> &bull;{' '}
+                              {ps.assignee?.full_name || t('Unassigned', 'Belum Ditugaskan')}
                             </div>
                           </div>
 
@@ -782,7 +809,7 @@ function PreventiveScheduleContent() {
                               className="w-full mt-1 py-2 rounded-lg bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold transition inline-flex items-center justify-center gap-1.5"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              Mark Completed
+                              {t('Mark Completed', 'Tandakan Selesai')}
                             </button>
                           )}
                         </div>
@@ -797,7 +824,7 @@ function PreventiveScheduleContent() {
             <>
               {pagedList.length === 0 ? (
                 <div className="py-16 text-center text-xs text-slate-500">
-                  No preventive schedules match your filters.
+                  {t('No preventive schedules match your filters.', 'Tiada jadual pencegahan yang sepadan dengan penapis anda.')}
                 </div>
               ) : (
                 <>
@@ -805,12 +832,12 @@ function PreventiveScheduleContent() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-[#FAF8F4] dark:bg-[#0B1120]/60 border-b border-[#EFEAE0] dark:border-slate-800 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                          <th className="py-3 pl-5 pr-4">Routine &amp; Equipment</th>
-                          <th className="py-3 px-4 w-28">Frequency</th>
-                          <th className="py-3 px-4 w-48">Assignee</th>
-                          <th className="py-3 px-4 w-56">Next Due Date</th>
+                          <th className="py-3 pl-5 pr-4">{t('Routine & Equipment', 'Rutin & Peralatan')}</th>
+                          <th className="py-3 px-4 w-28">{t('Frequency', 'Kekerapan')}</th>
+                          <th className="py-3 px-4 w-48">{t('Assignee', 'Jurutera')}</th>
+                          <th className="py-3 px-4 w-56">{t('Next Due Date', 'Tarikh Akhir Seterusnya')}</th>
                           {listTab === 'active' && isSupervisor && (
-                            <th className="py-3 pl-4 pr-5 w-36 text-right">Action</th>
+                            <th className="py-3 pl-4 pr-5 w-36 text-right">{t('Action', 'Tindakan')}</th>
                           )}
                         </tr>
                       </thead>
@@ -828,18 +855,18 @@ function PreventiveScheduleContent() {
                                 </div>
                                 <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                   <span className="font-semibold text-slate-700 dark:text-slate-300">
-                                    {ps.equipment?.name || 'Facilities Equipment'}
+                                    {ps.equipment?.name || t('Facilities Equipment', 'Peralatan Fasiliti')}
                                   </span>
                                   {ps.description && ` • ${ps.description}`}
                                 </div>
                               </td>
                               <td className="py-3.5 px-4">
                                 <span className="inline-block text-[11px] font-mono font-bold uppercase px-2.5 py-1 rounded-lg bg-[#0B1F3F]/8 dark:bg-[#C9A55C]/15 text-[#0B1F3F] dark:text-[#C9A55C]">
-                                  {ps.frequency}
+                                  {formatFrequency(ps.frequency)}
                                 </span>
                               </td>
                               <td className="py-3.5 px-4 text-xs font-medium text-slate-700 dark:text-slate-200">
-                                {ps.assignee?.full_name || 'Unassigned'}
+                                {ps.assignee?.full_name || t('Unassigned', 'Belum Ditugaskan')}
                               </td>
                               <td className="py-3.5 px-4">
                                 <div className="flex items-center gap-2">
@@ -861,7 +888,7 @@ function PreventiveScheduleContent() {
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold transition shadow-xs whitespace-nowrap"
                                   >
                                     <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                                    Mark Done
+                                    {t('Mark Done', 'Tanda Selesai')}
                                   </button>
                                 </td>
                               )}
@@ -884,12 +911,12 @@ function PreventiveScheduleContent() {
                                 {ps.title}
                               </h4>
                               <p className="text-xs text-slate-500 mt-0.5">
-                                {ps.equipment?.name || 'Equipment'} &bull;{' '}
-                                {ps.assignee?.full_name || 'Unassigned'}
+                                {ps.equipment?.name || t('Equipment', 'Peralatan')} &bull;{' '}
+                                {ps.assignee?.full_name || t('Unassigned', 'Belum Ditugaskan')}
                               </p>
                             </div>
                             <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-[#0B1F3F]/10 text-[#0B1F3F] dark:text-[#C9A55C]">
-                              {ps.frequency}
+                              {formatFrequency(ps.frequency)}
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-2 pt-1">
@@ -909,7 +936,7 @@ function PreventiveScheduleContent() {
                                 onClick={() => handleMarkComplete(ps)}
                                 className="px-3 py-1.5 rounded-lg bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold"
                               >
-                                Done
+                                {t('Done', 'Selesai')}
                               </button>
                             )}
                           </div>
@@ -921,8 +948,8 @@ function PreventiveScheduleContent() {
                   {/* Pagination */}
                   <div className="px-5 py-3 bg-[#FAF8F4] dark:bg-[#0B1120]/60 border-t border-[#EFEAE0] dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
                     <span>
-                      Showing {(safePage - 1) * PAGE_SIZE + 1}&ndash;
-                      {Math.min(safePage * PAGE_SIZE, listItems.length)} of{' '}
+                      {t('Showing', 'Memaparkan')} {(safePage - 1) * PAGE_SIZE + 1}&ndash;
+                      {Math.min(safePage * PAGE_SIZE, listItems.length)} {t('of', 'daripada')}{' '}
                       <strong className="text-slate-800 dark:text-slate-200">{listItems.length}</strong>
                     </span>
                     {totalPages > 1 && (

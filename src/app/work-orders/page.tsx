@@ -4,6 +4,7 @@ import React, { useEffect, useState, Suspense } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { WorkOrder, Equipment, User, WorkOrderStatus } from '@/types';
 import Link from 'next/link';
@@ -28,6 +29,7 @@ function WorkOrdersContent() {
   const initialParam = searchParams.get('status') || 'all';
 
   const { user, isSupervisor } = useAuth();
+  const { t } = useLanguage();
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
   const [engineers, setEngineers] = useState<User[]>([]);
@@ -174,8 +176,8 @@ function WorkOrdersContent() {
   }[] = [
     {
       key: 'pending',
-      title: 'Pending',
-      subtitle: 'Awaiting commencement or technician pickup',
+      title: t('Pending', 'Menunggu'),
+      subtitle: t('Awaiting commencement or technician pickup', 'Menunggu permulaan atau tindakan jurutera'),
       icon: <Clock className="w-4 h-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />,
       headerBg: 'bg-rose-50/85 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/60',
       badgeBg: 'bg-rose-600 text-white',
@@ -183,8 +185,8 @@ function WorkOrdersContent() {
     },
     {
       key: 'in_progress',
-      title: 'In Progress',
-      subtitle: 'Active repairs currently underway on-site',
+      title: t('In Progress', 'Dalam Proses'),
+      subtitle: t('Active repairs currently underway on-site', 'Pembaikan aktif sedang dijalankan di tapak'),
       icon: <Activity className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />,
       headerBg: 'bg-amber-50/85 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/60',
       badgeBg: 'bg-amber-500 text-slate-950',
@@ -192,8 +194,11 @@ function WorkOrdersContent() {
     },
     {
       key: 'completed',
-      title: 'Completed',
-      subtitle: 'Resolved work orders with logged audit history (collapsed by default)',
+      title: t('Completed', 'Selesai'),
+      subtitle: t(
+        'Resolved work orders with logged audit history (collapsed by default)',
+        'Pesanan kerja selesai dengan sejarah audit direkodkan (ditutup secara lalai)'
+      ),
       icon: <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />,
       headerBg: 'bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-900/60',
       badgeBg: 'bg-emerald-600 text-white',
@@ -209,8 +214,11 @@ function WorkOrdersContent() {
   return (
     <Shell>
       <Header
-        title="Corrective Work Orders"
-        subtitle="Grouped by status (Pending, In Progress, Completed) — reversible transitions with permanent audit trail"
+        title={t('Corrective Work Orders', 'Pesanan Kerja Pembetulan')}
+        subtitle={t(
+          'Grouped by status (Pending, In Progress, Completed) — reversible transitions with permanent audit trail',
+          'Dikumpulkan mengikut status (Menunggu, Dalam Proses, Selesai) — pertukaran fleksibel dengan jejak audit kekal'
+        )}
         actions={
           isSupervisor ? (
             <button
@@ -219,7 +227,7 @@ function WorkOrdersContent() {
               className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-xl hover:bg-[#B69147] transition shadow-xs"
             >
               <PlusCircle className="w-4 h-4" aria-hidden="true" />
-              Create Work Order
+              {t('Create Work Order', 'Cipta Pesanan Kerja')}
             </button>
           ) : undefined
         }
@@ -239,7 +247,7 @@ function WorkOrdersContent() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Total Work Orders
+                {t('Total Work Orders', 'Jumlah Pesanan Kerja')}
               </span>
               <Wrench className="w-4 h-4 text-[#0B1F3F] dark:text-[#C9A55C]" aria-hidden="true" />
             </div>
@@ -247,7 +255,9 @@ function WorkOrdersContent() {
               <span className="text-2xl font-mono font-bold text-[#0B1F3F] dark:text-white">
                 {totalOrders}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">All corrective</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {t('All corrective', 'Semua pembetulan')}
+              </span>
             </div>
           </button>
 
@@ -262,7 +272,7 @@ function WorkOrdersContent() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
-                Pending Action
+                {t('Pending Action', 'Menunggu Tindakan')}
               </span>
               <Clock className="w-4 h-4 text-rose-500" aria-hidden="true" />
             </div>
@@ -271,7 +281,7 @@ function WorkOrdersContent() {
                 {pendingCount}
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                Awaiting start
+                {t('Awaiting start', 'Menunggu mula')}
               </span>
             </div>
           </button>
@@ -287,7 +297,7 @@ function WorkOrdersContent() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                In Progress
+                {t('In Progress', 'Dalam Proses')}
               </span>
               <Activity className="w-4 h-4 text-amber-500" aria-hidden="true" />
             </div>
@@ -296,7 +306,7 @@ function WorkOrdersContent() {
                 {inProgressCount}
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                Active repair
+                {t('Active repair', 'Pembaikan aktif')}
               </span>
             </div>
           </button>
@@ -312,7 +322,7 @@ function WorkOrdersContent() {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Completed
+                {t('Completed', 'Selesai')}
               </span>
               <CheckCircle2 className="w-4 h-4 text-emerald-500" aria-hidden="true" />
             </div>
@@ -321,7 +331,7 @@ function WorkOrdersContent() {
                 {completedCount}
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                Passed inspection
+                {t('Passed inspection', 'Lulus pemeriksaan')}
               </span>
             </div>
           </button>
@@ -336,7 +346,10 @@ function WorkOrdersContent() {
             />
             <input
               type="text"
-              placeholder="Search work orders by title, description, equipment..."
+              placeholder={t(
+                'Search work orders by title, description, equipment...',
+                'Cari pesanan kerja mengikut tajuk, penerangan, peralatan...'
+              )}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF8F4] dark:bg-[#1E293B] border border-[#E4DDD0] dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:ring-2 focus:ring-[#C9A55C] outline-none"
@@ -347,10 +360,10 @@ function WorkOrdersContent() {
             <select
               value={equipmentFilter}
               onChange={(e) => setEquipmentFilter(e.target.value)}
-              aria-label="Filter by Equipment"
+              aria-label={t('Filter by Equipment', 'Tapis mengikut Peralatan')}
               className="text-xs border border-[#E4DDD0] dark:border-slate-700 rounded-xl px-3 py-2 bg-[#FAF8F4] dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
             >
-              <option value="all">All Equipment</option>
+              <option value="all">{t('All Equipment', 'Semua Peralatan')}</option>
               {equipmentList.map((eq) => (
                 <option key={eq.id} value={eq.id}>
                   {eq.name}
@@ -362,10 +375,10 @@ function WorkOrdersContent() {
               <select
                 value={assigneeFilter}
                 onChange={(e) => setAssigneeFilter(e.target.value)}
-                aria-label="Filter by Assignee"
+                aria-label={t('Filter by Assignee', 'Tapis mengikut Jurutera')}
                 className="text-xs border border-[#E4DDD0] dark:border-slate-700 rounded-xl px-3 py-2 bg-[#FAF8F4] dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All Assignees</option>
+                <option value="all">{t('All Assignees', 'Semua Jurutera')}</option>
                 {engineers.map((eng) => (
                   <option key={eng.id} value={eng.id}>
                     {eng.full_name}
@@ -382,7 +395,7 @@ function WorkOrdersContent() {
                   onChange={(e) => setOnlyMine(e.target.checked)}
                   className="rounded border-slate-300 dark:border-slate-600 text-[#0B1F3F] focus:ring-[#C9A55C]"
                 />
-                Mine only
+                {t('Mine only', 'Tugasan saya sahaja')}
               </label>
             )}
 
@@ -398,7 +411,9 @@ function WorkOrdersContent() {
               }}
               className="px-3 py-2 rounded-xl text-xs font-semibold text-[#0B1F3F] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-[#E4DDD0] dark:border-slate-700 transition"
             >
-              {Object.values(openGroups).every(Boolean) ? 'Collapse All' : 'Expand All'}
+              {Object.values(openGroups).every(Boolean)
+                ? t('Collapse All', 'Tutup Semua')
+                : t('Expand All', 'Buka Semua')}
             </button>
 
             {hasFilters && (
@@ -408,7 +423,7 @@ function WorkOrdersContent() {
                 className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900 transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                Reset
+                {t('Reset', 'Set Semula')}
               </button>
             )}
           </div>
@@ -417,7 +432,7 @@ function WorkOrdersContent() {
         {/* 3 Clean Collapsible Status Sections: Pending -> In Progress -> Completed */}
         {loading ? (
           <div className="bg-white dark:bg-[#111827] rounded-2xl border border-[#E8E2D5] dark:border-slate-800 py-16 text-center text-xs text-slate-500">
-            Loading corrective work orders...
+            {t('Loading corrective work orders...', 'Memuatkan pesanan kerja pembetulan...')}
           </div>
         ) : (
           <div className="space-y-4">
@@ -463,7 +478,7 @@ function WorkOrdersContent() {
                     </div>
 
                     <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 hidden sm:inline">
-                      {isOpen ? 'Hide' : 'Show'}
+                      {isOpen ? t('Hide', 'Tutup') : t('Show', 'Papar')}
                     </span>
                   </button>
 
@@ -471,7 +486,10 @@ function WorkOrdersContent() {
                     <div className="divide-y divide-[#F1ECE2] dark:divide-slate-800">
                       {items.length === 0 ? (
                         <div className="px-5 py-6 text-xs text-slate-400 italic">
-                          No {sec.title.toLowerCase()} work orders found.
+                          {t(
+                            `No ${sec.title.toLowerCase()} work orders found.`,
+                            `Tiada pesanan kerja ${sec.title.toLowerCase()} ditemui.`
+                          )}
                         </div>
                       ) : (
                         items.map((wo) => {
@@ -491,7 +509,7 @@ function WorkOrdersContent() {
                                   </Link>
                                   {wo.status_logs && wo.status_logs.length > 1 && (
                                     <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-[#FAF8F4] dark:bg-slate-800/70 border border-[#E4DDD0] dark:border-slate-700 px-1.5 py-0.5 rounded">
-                                      {wo.status_logs.length} transitions logged
+                                      {wo.status_logs.length} {t('transitions logged', 'perubahan direkod')}
                                     </span>
                                   )}
                                 </div>
@@ -504,20 +522,22 @@ function WorkOrdersContent() {
 
                                 <div className="flex flex-wrap items-center gap-2.5 text-[11.5px] text-slate-500 dark:text-slate-400">
                                   <span className="font-semibold text-slate-700 dark:text-slate-200">
-                                    {wo.equipment?.name || 'Facilities Equipment'}
+                                    {wo.equipment?.name || t('Facilities Equipment', 'Peralatan Fasiliti')}
                                   </span>
                                   {wo.equipment?.location && (
                                     <>
                                       <span>&bull;</span>
-                                      <span>Location: {wo.equipment.location}</span>
+                                      <span>{t('Location', 'Lokasi')}: {wo.equipment.location}</span>
                                     </>
                                   )}
                                   <span>&bull;</span>
-                                  <span>Assignee: {wo.assignee?.full_name || 'Unassigned'}</span>
+                                  <span>
+                                    {t('Assignee', 'Jurutera')}: {wo.assignee?.full_name || t('Unassigned', 'Belum Ditugaskan')}
+                                  </span>
                                   {wo.due_date && (
                                     <>
                                       <span>&bull;</span>
-                                      <span className="font-mono">Due: {formatDate(wo.due_date)}</span>
+                                      <span className="font-mono">{t('Due', 'Tarikh Akhir')}: {formatDate(wo.due_date)}</span>
                                     </>
                                   )}
                                 </div>
@@ -528,7 +548,7 @@ function WorkOrdersContent() {
                                   href={`/work-orders/${wo.id}`}
                                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FAF8F4] hover:bg-[#0B1F3F] hover:text-white dark:bg-[#1E293B] dark:hover:bg-[#C9A55C] dark:hover:text-[#0B1F3F] border border-[#E4DDD0] dark:border-slate-700 text-[#0B1F3F] dark:text-slate-100 text-xs font-semibold transition whitespace-nowrap"
                                 >
-                                  {canEdit ? 'Update / View' : 'View Details'}
+                                  {canEdit ? t('Update / View', 'Kemas Kini / Lihat') : t('View Details', 'Lihat Butiran')}
                                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                                 </Link>
                               </div>

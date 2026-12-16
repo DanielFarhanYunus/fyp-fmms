@@ -11,6 +11,7 @@ import {
   Legend,
 } from 'recharts';
 import { PreventiveComplianceSlice } from '@/types';
+import { useLanguage } from '@/lib/language-context';
 import { CalendarCheck2, ArrowUpRight, AlertCircle, ShieldCheck } from 'lucide-react';
 
 interface Props {
@@ -21,6 +22,7 @@ interface Props {
 
 export function ChartPreventiveCompliance({ data, complianceRate, total }: Props) {
   const router = useRouter();
+  const { t, formatStatus } = useLanguage();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -45,6 +47,7 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
 
   const styledData = data.map((item) => ({
     ...item,
+    name: formatStatus(item.status || item.name),
     color: compliancePalette[item.status] || item.color,
   }));
 
@@ -70,11 +73,11 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
             <span className="font-bold">{item.name}</span>
           </div>
           <div className="mt-1 flex items-baseline justify-between gap-3 font-mono text-[11px] text-slate-300">
-            <span>Routines: <strong>{item.count}</strong></span>
+            <span>{t('Routines', 'Rutin')}: <strong>{item.count}</strong></span>
             <span>({pct}%)</span>
           </div>
           <p className="text-[10px] text-[#C9A55C] mt-1 flex items-center gap-0.5">
-            Click to view preventive schedule <ArrowUpRight className="w-3 h-3" />
+            {t('Click to view preventive schedule', 'Klik untuk lihat jadual pencegahan')} <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
       );
@@ -101,10 +104,10 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
             </span>
             <div className="min-w-0">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
-                Preventive Compliance
+                {t('Preventive Compliance', 'Pematuhan Pencegahan')}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Green (Completed) / Amber (Scheduled) / Red (Overdue)
+                {t('Green (Completed) / Amber (Scheduled) / Red (Overdue)', 'Hijau (Selesai) / Kuning (Dijadualkan) / Merah (Lewat Tempoh)')}
               </p>
             </div>
           </div>
@@ -114,7 +117,7 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
             )}`}
           >
             <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-            {complianceRate}% Rate
+            {complianceRate}% {t('Rate', 'Kadar')}
           </span>
         </div>
       </div>
@@ -123,7 +126,7 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
             <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
-            <span>No maintenance records yet</span>
+            <span>{t('No maintenance records yet', 'Tiada rekod penyelenggaraan lagi')}</span>
           </div>
         ) : (
           <>
@@ -168,7 +171,7 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
                 {complianceRate}%
               </span>
               <span className="block text-[9px] font-bold uppercase text-slate-400 -mt-0.5">
-                Compliant
+                {t('Compliant', 'Patuh')}
               </span>
             </div>
           </>
@@ -176,13 +179,13 @@ export function ChartPreventiveCompliance({ data, complianceRate, total }: Props
       </div>
 
       <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-        <span>Click any slice to open PM schedule</span>
+        <span>{t('Click any slice to open PM schedule', 'Klik mana-mana segmen untuk buka jadual PM')}</span>
         <button
           type="button"
           onClick={() => router.push('/preventive')}
           className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
-          PM schedules &rarr;
+          {t('PM schedules', 'Jadual PM')} &rarr;
         </button>
       </div>
     </div>

@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { DowntimeEquipment } from '@/types';
 import { useTheme } from '@/lib/theme-context';
+import { useLanguage } from '@/lib/language-context';
 import { Cpu, ArrowUpRight, AlertCircle, Info } from 'lucide-react';
 
 interface Props {
@@ -23,6 +24,7 @@ interface Props {
 export function ChartEquipmentDowntime({ data }: Props) {
   const router = useRouter();
   const { theme } = useTheme();
+  const { t, formatCondition } = useLanguage();
   const [mounted, setMounted] = useState(false);
 
   const isDark = theme === 'dark';
@@ -53,19 +55,19 @@ export function ChartEquipmentDowntime({ data }: Props) {
           <div className="font-bold text-slate-100 flex items-center justify-between gap-3 border-b border-slate-700 pb-1 mb-2">
             <span>{item.name}</span>
             <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-slate-800 text-emerald-400">
-              {item.condition}
+              {formatCondition(item.condition)}
             </span>
           </div>
           <div className="space-y-1 font-mono text-[11px] text-slate-300">
-            <div>Type: <strong className="text-white">{item.equipmentType}</strong></div>
-            <div>Location: <strong className="text-white">{item.location}</strong></div>
+            <div>{t('Type', 'Jenis')}: <strong className="text-white">{item.equipmentType}</strong></div>
+            <div>{t('Location', 'Lokasi')}: <strong className="text-white">{item.location}</strong></div>
             <div className="pt-1 text-amber-400 flex items-center justify-between">
-              <span>Maintenance Records:</span>
+              <span>{t('Maintenance Records', 'Rekod Penyelenggaraan')}:</span>
               <strong className="text-white text-xs">{item.count}</strong>
             </div>
           </div>
           <p className="text-[10px] text-[#C9A55C] mt-2 flex items-center gap-0.5">
-            Click to view equipment lifecycle history <ArrowUpRight className="w-3 h-3" />
+            {t('Click to view equipment lifecycle history', 'Klik untuk lihat sejarah kitaran hayat peralatan')} <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
       );
@@ -92,15 +94,15 @@ export function ChartEquipmentDowntime({ data }: Props) {
             </span>
             <div className="min-w-0">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-100 truncate">
-                Equipment Downtime &amp; Activity
+                {t('Equipment Downtime & Activity', 'Masa Henti & Aktiviti Peralatan')}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Top 5 facilities equipment by maintenance records
+                {t('Top 5 facilities equipment by maintenance records', '5 peralatan fasiliti teratas mengikut rekod penyelenggaraan')}
               </p>
             </div>
           </div>
           <span className="text-[10px] font-bold text-[#0B1F3F] dark:text-[#C9A55C] bg-[#F9F6EF] dark:bg-[#C9A55C]/15 border border-[#C9A55C]/50 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
-            High &rarr; Low
+            {t('High → Low', 'Tinggi → Rendah')}
           </span>
         </div>
 
@@ -108,7 +110,10 @@ export function ChartEquipmentDowntime({ data }: Props) {
         <div className="mt-2.5 glass-control rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300">
           <Info className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" aria-hidden="true" />
           <span>
-            Based on <strong>maintenance records only</strong> (work orders &amp; service logs). No IoT/sensor data.
+            {t(
+              'Based on maintenance records only (work orders & service logs). No IoT/sensor data.',
+              'Berdasarkan rekod penyelenggaraan sahaja (pesanan kerja & log servis). Tiada data IoT/sensor.'
+            )}
           </span>
         </div>
       </div>
@@ -117,7 +122,7 @@ export function ChartEquipmentDowntime({ data }: Props) {
         {!hasData ? (
           <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
             <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
-            <span>No maintenance records yet</span>
+            <span>{t('No maintenance records yet', 'Tiada rekod penyelenggaraan lagi')}</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -163,13 +168,13 @@ export function ChartEquipmentDowntime({ data }: Props) {
       </div>
 
       <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-        <span>Click any bar to inspect service history</span>
+        <span>{t('Click any bar to inspect service history', 'Klik mana-mana bar untuk semak sejarah servis')}</span>
         <button
           type="button"
           onClick={() => router.push('/equipment')}
           className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
         >
-          Equipment &rarr;
+          {t('Equipment', 'Peralatan')} &rarr;
         </button>
       </div>
     </div>

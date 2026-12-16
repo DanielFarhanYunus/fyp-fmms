@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { useSidebar } from './shell';
 import {
@@ -31,6 +32,7 @@ interface SidebarNavItem {
 export function Sidebar() {
   const pathname = usePathname();
   const { user, isSupervisor, logout } = useAuth();
+  const { t, formatRole } = useLanguage();
   const { isOpen, close, pendingHref, startNavigation } = useSidebar();
   const [unreadCount, setUnreadCount] = useState<number>(0);
 
@@ -74,46 +76,46 @@ export function Sidebar() {
   // Exact 7 FMMS menu items in required order; Supervisor-only items are omitted completely for Engineer
   const allNavItems: SidebarNavItem[] = [
     {
-      label: 'Dashboard',
+      label: t('Dashboard', 'Papan Pemuka'),
       href: dashboardHref,
       matchPrefix: '/dashboard',
       icon: LayoutDashboard,
     },
     {
-      label: 'Equipment',
+      label: t('Equipment', 'Peralatan'),
       href: '/equipment',
       matchPrefix: '/equipment',
       icon: Cpu,
     },
     {
-      label: 'Work Orders',
+      label: t('Work Orders', 'Pesanan Kerja'),
       href: '/work-orders',
       matchPrefix: '/work-orders',
       icon: Wrench,
     },
     {
-      label: 'PM Schedule',
+      label: t('PM Schedule', 'Jadual PM'),
       href: '/preventive',
       matchPrefix: '/preventive',
       icon: CalendarClock,
       supervisorOnly: true,
     },
     {
-      label: 'Notifications',
+      label: t('Notifications', 'Notifikasi'),
       href: '/notifications',
       matchPrefix: '/notifications',
       icon: Bell,
       showUnreadBadge: true,
     },
     {
-      label: 'Reports',
+      label: t('Reports', 'Laporan'),
       href: '/reports',
       matchPrefix: '/reports',
       icon: FileSpreadsheet,
       supervisorOnly: true,
     },
     {
-      label: 'My Profile',
+      label: t('My Profile', 'Profil Saya'),
       href: '/profile',
       matchPrefix: '/profile',
       icon: UserCircle2,
@@ -189,7 +191,7 @@ export function Sidebar() {
               FMMS
             </span>
             <span className="text-[10px] font-medium text-blue-100/80 truncate">
-              Facilities Dept.
+              {t('Facilities Dept.', 'Jabatan Fasiliti')}
             </span>
           </div>
         </Link>
@@ -329,7 +331,7 @@ export function Sidebar() {
                     : 'bg-white/15 text-[#F9F6EF] border-white/25'
                 }`}
               >
-                {user?.role || 'Guest'}
+                {formatRole(user?.role)}
               </span>
             </div>
           </div>
@@ -338,12 +340,12 @@ export function Sidebar() {
         <button
           type="button"
           onClick={logout}
-          title="Log Out"
-          aria-label="Log Out"
+          title={t('Log Out', 'Log Keluar')}
+          aria-label={t('Log Out', 'Log Keluar')}
           className="w-full flex items-center justify-center gap-2 text-xs text-white hover:text-white font-semibold rounded-xl bg-white/10 hover:bg-rose-600/80 border border-white/20 hover:border-rose-400/60 transition-colors duration-150 min-h-[44px] px-3"
         >
           <LogOut className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-          <span>Log Out</span>
+          <span>{t('Log Out', 'Log Keluar')}</span>
         </button>
       </div>
     </aside>

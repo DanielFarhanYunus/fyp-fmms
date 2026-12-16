@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { User, UserRole } from '@/types';
 import {
@@ -22,6 +23,7 @@ import { FormModal } from '@/components/modals/form-modal';
 
 export default function UserManagementPage() {
   const { user: currentUser } = useAuth();
+  const { t, formatRole } = useLanguage();
   const [users, setUsers] = useState<User[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
@@ -153,8 +155,11 @@ export default function UserManagementPage() {
   return (
     <Shell requiredRole="supervisor">
       <Header
-        title="User & RBAC Account Management"
-        subtitle="Provision and manage AMKOR staff accounts. Exactly 2 roles: Supervisor & Engineer."
+        title={t('User & RBAC Account Management', 'Pengurusan Pengguna & Akaun RBAC')}
+        subtitle={t(
+          'Provision and manage AMKOR staff accounts. Exactly 2 roles: Supervisor & Engineer.',
+          'Daftar dan urus akaun kakitangan AMKOR. Tepat 2 peranan: Penyelia & Jurutera.'
+        )}
         actions={
           <button
             type="button"
@@ -162,7 +167,7 @@ export default function UserManagementPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C9A55C] text-[#0B1F3F] text-xs font-bold rounded-lg hover:bg-[#B69147] transition shadow-xs"
           >
             <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
-            Provision New User
+            {t('Provision New User', 'Daftar Pengguna Baharu')}
           </button>
         }
       />
@@ -176,15 +181,18 @@ export default function UserManagementPage() {
             </div>
             <div>
               <h3 className="text-sm font-bold text-white tracking-wide">
-                Role-Based Access Control Specification (PRD v1.3)
+                {t('Role-Based Access Control Specification (PRD v1.3)', 'Spesifikasi Kawalan Akses Berasaskan Peranan (PRD v1.3)')}
               </h3>
               <p className="text-xs text-blue-100/80 mt-0.5">
-                Public registration is disabled. Only 2 valid roles exist: <strong>Supervisor (Admin)</strong> and <strong>Engineer (Maintenance Staff + Engineer merged)</strong>.
+                {t(
+                  'Public registration is disabled. Only 2 valid roles exist: Supervisor (Admin) and Engineer (Maintenance Staff + Engineer merged).',
+                  'Pendaftaran awam dinyahaktifkan. Hanya 2 peranan sah wujud: Penyelia (Pentadbir) dan Jurutera (Staf Penyelenggaraan + Jurutera digabungkan).'
+                )}
               </p>
             </div>
           </div>
           <span className="bg-[#C9A55C] text-[#0B1F3F] text-[10px] font-bold px-2.5 py-1 rounded-md tracking-wide font-mono">
-            SECURITY ENFORCED
+            {t('SECURITY ENFORCED', 'KESELAMATAN DIKUATKUASA')}
           </span>
         </div>
 
@@ -195,7 +203,7 @@ export default function UserManagementPage() {
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" aria-hidden="true" />
               <input
                 type="text"
-                placeholder="Search staff by name or work email..."
+                placeholder={t('Search staff by name or work email...', 'Cari kakitangan mengikut nama atau e-mel kerja...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#1E293B] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:ring-2 focus:ring-[#C9A55C] outline-none"
@@ -206,12 +214,12 @@ export default function UserManagementPage() {
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                aria-label="Filter by Role"
+                aria-label={t('Filter by Role', 'Tapis mengikut Peranan')}
                 className="text-xs border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-100 font-medium"
               >
-                <option value="all">All Roles</option>
-                <option value="supervisor">Supervisor Only</option>
-                <option value="engineer">Engineer Only</option>
+                <option value="all">{t('All Roles', 'Semua Peranan')}</option>
+                <option value="supervisor">{t('Supervisor Only', 'Penyelia Sahaja')}</option>
+                <option value="engineer">{t('Engineer Only', 'Jurutera Sahaja')}</option>
               </select>
             </div>
           </div>
@@ -220,19 +228,21 @@ export default function UserManagementPage() {
         {/* User Table */}
         <div className="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
           <div className="p-4 bg-slate-50 dark:bg-[#0B1120]/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 font-semibold">
-            <span>Registered Staff ({filteredUsers.length})</span>
-            <span className="text-[11px] text-slate-400 font-mono">AMKOR Technology Malaysia Directory</span>
+            <span>{t('Registered Staff', 'Kakitangan Berdaftar')} ({filteredUsers.length})</span>
+            <span className="text-[11px] text-slate-400 font-mono">
+              {t('AMKOR Technology Malaysia Directory', 'Direktori AMKOR Technology Malaysia')}
+            </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
               <thead className="bg-slate-100 dark:bg-[#0B1120] text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                 <tr>
-                  <th className="py-3 px-4">Staff Member</th>
-                  <th className="py-3 px-4">Role</th>
-                  <th className="py-3 px-4">Account Status</th>
-                  <th className="py-3 px-4">Created Date</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{t('Staff Member', 'Kakitangan')}</th>
+                  <th className="py-3 px-4">{t('Role', 'Peranan')}</th>
+                  <th className="py-3 px-4">{t('Account Status', 'Status Akaun')}</th>
+                  <th className="py-3 px-4">{t('Created Date', 'Tarikh Dicipta')}</th>
+                  <th className="py-3 px-4 text-right">{t('Actions', 'Tindakan')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -255,17 +265,17 @@ export default function UserManagementPage() {
                         ) : (
                           <Wrench className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                         )}
-                        {u.role}
+                        {formatRole(u.role)}
                       </span>
                     </td>
                     <td className="py-3 px-4">
                       {u.is_active ? (
                         <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold text-[11px]">
-                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Active
+                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> {t('Active', 'Aktif')}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-slate-400 font-semibold text-[11px]">
-                          <XCircle className="w-3.5 h-3.5" aria-hidden="true" /> Deactivated
+                          <XCircle className="w-3.5 h-3.5" aria-hidden="true" /> {t('Deactivated', 'Dinyahaktifkan')}
                         </span>
                       )}
                     </td>
@@ -278,7 +288,7 @@ export default function UserManagementPage() {
                         onClick={() => handleOpenEdit(u)}
                         className="px-2.5 py-1 text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded font-semibold transition"
                       >
-                        Edit
+                        {t('Edit', 'Sunting')}
                       </button>
                       <button
                         type="button"
@@ -289,7 +299,7 @@ export default function UserManagementPage() {
                             : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700'
                         }`}
                       >
-                        {u.is_active ? 'Deactivate' : 'Reactivate'}
+                        {u.is_active ? t('Deactivate', 'Nyahaktif') : t('Reactivate', 'Aktifkan Semula')}
                       </button>
                     </td>
                   </tr>
@@ -306,8 +316,11 @@ export default function UserManagementPage() {
         onClose={() => setModalOpen(false)}
         disableClose={submitting}
         maxWidth="md"
-        title={editingUser ? 'Update Staff Member' : 'Provision New Staff Member'}
-        subtitle="Configure name, email, and strictly enforce the supervisor or engineer role."
+        title={editingUser ? t('Update Staff Member', 'Kemas Kini Kakitangan') : t('Provision New Staff Member', 'Daftar Kakitangan Baharu')}
+        subtitle={t(
+          'Configure name, email, and strictly enforce the supervisor or engineer role.',
+          'Tetapkan nama, e-mel, dan kuatkuasakan peranan penyelia atau jurutera secara ketat.'
+        )}
         icon={<UsersIcon className="w-4 h-4" aria-hidden="true" />}
       >
         {error && (
@@ -319,7 +332,7 @@ export default function UserManagementPage() {
         <form onSubmit={handleSaveUser} className="space-y-4">
           <div>
             <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Full Name *
+              {t('Full Name *', 'Nama Penuh *')}
             </label>
             <input
               type="text"
@@ -333,7 +346,7 @@ export default function UserManagementPage() {
 
           <div>
             <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Work Email *
+              {t('Work Email *', 'E-mel Kerja *')}
             </label>
             <input
               type="email"
@@ -347,11 +360,17 @@ export default function UserManagementPage() {
 
           <div>
             <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              {editingUser ? 'Reset Password (Optional)' : 'Initial Password * (Min 8 chars)'}
+              {editingUser
+                ? t('Reset Password (Optional)', 'Tetapkan Semula Kata Laluan (Pilihan)')
+                : t('Initial Password * (Min 8 chars)', 'Kata Laluan Awal * (Min 8 aksara)')}
             </label>
             <input
               type="password"
-              placeholder={editingUser ? 'Leave blank to keep existing password' : 'Minimum 8 characters'}
+              placeholder={
+                editingUser
+                  ? t('Leave blank to keep existing password', 'Biarkan kosong untuk kekalkan kata laluan sedia ada')
+                  : t('Minimum 8 characters', 'Minimum 8 aksara')
+              }
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required={!editingUser}
@@ -363,7 +382,7 @@ export default function UserManagementPage() {
 
           <div>
             <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              System Role * (Exactly 2 Roles)
+              {t('System Role * (Exactly 2 Roles)', 'Peranan Sistem * (Tepat 2 Peranan)')}
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label
@@ -382,7 +401,7 @@ export default function UserManagementPage() {
                   className="sr-only"
                 />
                 <Shield className="w-4 h-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-                <span>Supervisor (Admin)</span>
+                <span>{t('Supervisor (Admin)', 'Penyelia (Pentadbir)')}</span>
               </label>
 
               <label
@@ -401,7 +420,7 @@ export default function UserManagementPage() {
                   className="sr-only"
                 />
                 <Wrench className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                <span>Engineer (Staff)</span>
+                <span>{t('Engineer (Staff)', 'Jurutera (Kakitangan)')}</span>
               </label>
             </div>
           </div>
@@ -415,7 +434,7 @@ export default function UserManagementPage() {
               className="rounded border-slate-300 dark:border-slate-600 text-[#0B1F3F] focus:ring-[#C9A55C]"
             />
             <label htmlFor="activeCheck" className="text-xs text-slate-700 dark:text-slate-300 font-medium cursor-pointer">
-              Account is active and authorized to log in
+              {t('Account is active and authorized to log in', 'Akaun aktif dan dibenarkan untuk log masuk')}
             </label>
           </div>
 
@@ -426,14 +445,18 @@ export default function UserManagementPage() {
               disabled={submitting}
               className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
             >
-              Cancel
+              {t('Cancel', 'Batal')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="px-5 py-2 bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
             >
-              {submitting ? 'Saving...' : editingUser ? 'Update Account' : 'Provision User'}
+              {submitting
+                ? t('Saving...', 'Menyimpan...')
+                : editingUser
+                ? t('Update Account', 'Kemas Kini Akaun')
+                : t('Provision User', 'Daftar Pengguna')}
             </button>
           </div>
         </form>

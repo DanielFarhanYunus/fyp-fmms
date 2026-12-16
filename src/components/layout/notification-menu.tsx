@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { Notification } from '@/types';
 import { Bell, CheckCheck, Clock, ExternalLink } from 'lucide-react';
@@ -10,6 +11,7 @@ import { formatDateTime } from '@/lib/utils';
 
 export function NotificationMenu() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -44,10 +46,10 @@ export function NotificationMenu() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="In-app Notifications"
+        aria-label={t('In-app Notifications', 'Notifikasi Dalam Aplikasi')}
         aria-expanded={isOpen}
         className="relative inline-flex items-center justify-center w-11 h-11 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white glass-control hover:bg-white dark:hover:bg-slate-800 rounded-xl transition-all duration-150"
-        title="In-app Notifications"
+        title={t('In-app Notifications', 'Notifikasi Dalam Aplikasi')}
       >
         <Bell className="w-4 h-4" aria-hidden="true" />
         {unreadCount > 0 && (
@@ -66,10 +68,12 @@ export function NotificationMenu() {
           <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl border border-white/80 dark:border-slate-700/80 ring-1 ring-slate-200/80 dark:ring-slate-800 z-50 overflow-hidden">
             <div className="px-4 py-3 bg-slate-50 dark:bg-[#0B1120] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-800 dark:text-slate-100 text-sm">Notifications</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-100 text-sm">
+                  {t('Notifications', 'Notifikasi')}
+                </span>
                 {unreadCount > 0 && (
                   <span className="bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold">
-                    {unreadCount} unread
+                    {unreadCount} {t('unread', 'belum dibaca')}
                   </span>
                 )}
               </div>
@@ -80,7 +84,7 @@ export function NotificationMenu() {
                   className="text-xs text-emerald-700 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1"
                 >
                   <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                  Mark all read
+                  {t('Mark all read', 'Tanda semua dibaca')}
                 </button>
               )}
             </div>
@@ -88,7 +92,7 @@ export function NotificationMenu() {
             <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
               {notifications.length === 0 ? (
                 <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                  No notifications recorded yet.
+                  {t('No notifications recorded yet.', 'Tiada notifikasi direkodkan lagi.')}
                 </div>
               ) : (
                 notifications.slice(0, 8).map((n) => (
@@ -128,7 +132,7 @@ export function NotificationMenu() {
                           onClick={() => setIsOpen(false)}
                           className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-0.5"
                         >
-                          View Work Order <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
+                          {t('View Work Order', 'Lihat Pesanan Kerja')} <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                         </Link>
                       )}
                       {n.related_schedule_id && (
@@ -137,7 +141,7 @@ export function NotificationMenu() {
                           onClick={() => setIsOpen(false)}
                           className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-0.5"
                         >
-                          View PM Schedule <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
+                          {t('View PM Schedule', 'Lihat Jadual PM')} <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                         </Link>
                       )}
                     </div>
@@ -152,7 +156,7 @@ export function NotificationMenu() {
                 onClick={() => setIsOpen(false)}
                 className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline block py-1"
               >
-                View all notifications &rarr;
+                {t('View all notifications', 'Lihat semua notifikasi')} &rarr;
               </Link>
             </div>
           </div>

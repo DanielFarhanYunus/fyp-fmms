@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { dataProvider } from '@/lib/data-provider';
 import { EngineerAnalyticsData } from '@/types';
 import { useTheme } from '@/lib/theme-context';
+import { useLanguage } from '@/lib/language-context';
 import {
   ResponsiveContainer,
   PieChart,
@@ -36,6 +37,7 @@ interface Props {
 export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
   const router = useRouter();
   const { theme } = useTheme();
+  const { t, formatStatus } = useLanguage();
   const [data, setData] = useState<EngineerAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -85,13 +87,13 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
               className="w-2.5 h-2.5 rounded-full"
               style={{ backgroundColor: item.color }}
             />
-            <span className="font-bold">{item.name}</span>
+            <span className="font-bold">{formatStatus(item.status || item.name)}</span>
           </div>
           <div className="mt-1 font-mono text-[11px] text-slate-300">
-            Work Orders: <strong>{item.count}</strong> ({item.percentage}%)
+            {t('Work Orders', 'Pesanan Kerja')}: <strong>{item.count}</strong> ({item.percentage}%)
           </div>
           <p className="text-[10px] text-emerald-300 mt-1 flex items-center gap-0.5">
-            Click to view work orders <ArrowUpRight className="w-3 h-3" />
+            {t('Click to view work orders', 'Klik untuk lihat pesanan kerja')} <ArrowUpRight className="w-3 h-3" />
           </p>
         </div>
       );
@@ -109,11 +111,11 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
           </div>
           <div className="font-mono text-[11px] space-y-1">
             <div className="flex items-center justify-between gap-3 text-emerald-400">
-              <span>Completed by Me:</span>
+              <span>{t('Completed by Me', 'Diselesaikan Oleh Saya')}:</span>
               <strong className="text-white">{item.completed}</strong>
             </div>
             <div className="flex items-center justify-between gap-3 text-slate-400">
-              <span>Total Assigned:</span>
+              <span>{t('Total Assigned', 'Jumlah Ditugaskan')}:</span>
               <strong className="text-white">{item.total}</strong>
             </div>
           </div>
@@ -132,17 +134,20 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
           </div>
           <div>
             <h2 className="text-base font-bold text-[#0B1F3F] dark:text-white tracking-tight">
-              My Performance &amp; Maintenance Analytics
+              {t('My Performance & Maintenance Analytics', 'Prestasi & Analitik Penyelenggaraan Saya')}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Scoped exclusively to work assigned to {engineerName || 'your account'}
+              {t(
+                `Scoped exclusively to work assigned to ${engineerName || 'your account'}`,
+                `Khusus untuk tugasan yang diberikan kepada ${engineerName || 'akaun anda'}`
+              )}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 bg-[#0B1F3F]/10 border border-[#C9A55C]/50 dark:bg-[#C9A55C]/15 px-3 py-1.5 rounded-full text-xs font-semibold text-[#0B1F3F] dark:text-[#C9A55C] self-start sm:self-center font-mono">
           <Award className="w-3.5 h-3.5 text-[#C9A55C]" aria-hidden="true" />
-          <span>My Completion Rate: {data?.completionRate ?? 0}%</span>
+          <span>{t('My Completion Rate', 'Kadar Penyelesaian Saya')}: {data?.completionRate ?? 0}%</span>
         </div>
       </div>
 
@@ -156,15 +161,15 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
               </span>
               <div className="min-w-0">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
-                  My Completed Work Trend
+                  {t('My Completed Work Trend', 'Trend Kerja Selesai Saya')}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Your monthly work order closures (Last 6 Months)
+                  {t('Your monthly work order closures (Last 6 Months)', 'Penutupan pesanan kerja bulanan anda (6 Bulan Terakhir)')}
                 </p>
               </div>
             </div>
             <span className="text-[10px] font-bold text-[#0B1F3F] dark:text-[#C9A55C] bg-[#F9F6EF] dark:bg-[#C9A55C]/15 border border-[#C9A55C]/50 px-2.5 py-1 rounded-full font-mono flex-shrink-0">
-              {data?.completedCount ?? 0} Completed
+              {data?.completedCount ?? 0} {t('Completed', 'Selesai')}
             </span>
           </div>
 
@@ -172,7 +177,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
             {!hasTrendData ? (
               <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
                 <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
-                <span>No maintenance records yet</span>
+                <span>{t('No maintenance records yet', 'Tiada rekod penyelenggaraan lagi')}</span>
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -208,13 +213,13 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
           </div>
 
           <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-            <span>Personal maintenance closures over time</span>
+            <span>{t('Personal maintenance closures over time', 'Penutupan penyelenggaraan peribadi mengikut masa')}</span>
             <button
               type="button"
               onClick={() => router.push('/work-orders')}
               className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
             >
-              Completed log &rarr;
+              {t('Completed log', 'Log selesai')} &rarr;
             </button>
           </div>
         </div>
@@ -228,15 +233,15 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
               </span>
               <div className="min-w-0">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">
-                  My Work Orders by Status
+                  {t('My Work Orders by Status', 'Pesanan Kerja Saya Mengikut Status')}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Green (Completed) / Amber (In Progress) / Red (Pending)
+                  {t('Green (Completed) / Amber (In Progress) / Red (Pending)', 'Hijau (Selesai) / Kuning (Dalam Proses) / Merah (Menunggu)')}
                 </p>
               </div>
             </div>
             <span className="text-[10px] font-bold text-slate-700 dark:text-slate-200 glass-control px-2.5 py-1 rounded-full font-mono flex-shrink-0">
-              {data?.totalAssignedWorkOrders ?? 0} Orders
+              {data?.totalAssignedWorkOrders ?? 0} {t('Orders', 'Pesanan')}
             </span>
           </div>
 
@@ -244,7 +249,7 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
             {!hasStatusData ? (
               <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
                 <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-600 mb-1.5" aria-hidden="true" />
-                <span>No maintenance records yet</span>
+                <span>{t('No maintenance records yet', 'Tiada rekod penyelenggaraan lagi')}</span>
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -299,13 +304,13 @@ export function EngineerAnalyticsSection({ engineerId, engineerName }: Props) {
           </div>
 
           <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-            <span>Click chart to manage your work orders</span>
+            <span>{t('Click chart to manage your work orders', 'Klik carta untuk mengurus pesanan kerja anda')}</span>
             <button
               type="button"
               onClick={() => router.push('/work-orders')}
               className="text-[#0B4A8B] dark:text-[#C9A55C] font-semibold hover:underline flex items-center gap-0.5 py-1"
             >
-              My work orders &rarr;
+              {t('My work orders', 'Pesanan kerja saya')} &rarr;
             </button>
           </div>
         </div>

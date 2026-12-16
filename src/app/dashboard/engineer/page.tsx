@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Shell } from '@/components/layout/shell';
 import { Header } from '@/components/layout/header';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { dataProvider } from '@/lib/data-provider';
 import { WorkOrder, PreventiveSchedule, Notification } from '@/types';
 import Link from 'next/link';
@@ -25,6 +26,7 @@ import { SubmitRequestModal } from '@/components/modals/request-modal';
 
 export default function EngineerDashboardPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [myWorkOrders, setMyWorkOrders] = useState<WorkOrder[]>([]);
   const [mySchedules, setMySchedules] = useState<PreventiveSchedule[]>([]);
   const [myNotifications, setMyNotifications] = useState<Notification[]>([]);
@@ -103,9 +105,9 @@ export default function EngineerDashboardPage() {
   }> = [
     {
       key: 'pending',
-      label: 'My Pending Orders',
+      label: t('My Pending Orders', 'Pesanan Menunggu Saya'),
       value: counts.pending,
-      hint: 'Assigned & awaiting start',
+      hint: t('Assigned & awaiting start', 'Ditugaskan & menunggu permulaan'),
       icon: Clock,
       accentBg: 'bg-rose-500/15 border-rose-500/30',
       accentText: 'text-rose-700 dark:text-rose-400',
@@ -114,12 +116,15 @@ export default function EngineerDashboardPage() {
     },
     {
       key: 'in_progress',
-      label: 'My In Progress',
+      label: t('My In Progress', 'Dalam Proses Saya'),
       value: counts.inProgress,
       hint:
         counts.approachingSoon > 0
-          ? `${counts.approachingSoon} approaching deadline`
-          : 'Under active repair',
+          ? t(
+              `${counts.approachingSoon} approaching deadline`,
+              `${counts.approachingSoon} hampir tarikh akhir`
+            )
+          : t('Under active repair', 'Sedang dalam pembaikan aktif'),
       icon: Activity,
       accentBg: 'bg-amber-500/15 border-amber-500/35',
       accentText: 'text-amber-800 dark:text-amber-300',
@@ -128,9 +133,9 @@ export default function EngineerDashboardPage() {
     },
     {
       key: 'completed',
-      label: 'My Completed Orders',
+      label: t('My Completed Orders', 'Pesanan Selesai Saya'),
       value: counts.completed,
-      hint: 'Completed & audit-logged',
+      hint: t('Completed & audit-logged', 'Selesai & direkod audit'),
       icon: CheckCircle2,
       accentBg: 'bg-emerald-500/15 border-emerald-500/35',
       accentText: 'text-emerald-800 dark:text-emerald-300',
@@ -139,9 +144,12 @@ export default function EngineerDashboardPage() {
     },
     {
       key: 'overdue',
-      label: 'My Overdue Alerts',
+      label: t('My Overdue Alerts', 'Amaran Lewat Tempoh Saya'),
       value: counts.overdueTotal,
-      hint: `${counts.overdueWO} corrective • ${counts.overduePM} PM due`,
+      hint: t(
+        `${counts.overdueWO} corrective • ${counts.overduePM} PM due`,
+        `${counts.overdueWO} pembetulan • ${counts.overduePM} PM tamat tempoh`
+      ),
       icon: AlertTriangle,
       accentBg: 'bg-rose-500/15 border-rose-500/40',
       accentText: 'text-rose-800 dark:text-rose-300',
@@ -153,8 +161,11 @@ export default function EngineerDashboardPage() {
   return (
     <Shell requiredRole="engineer">
       <Header
-        title="Engineer Maintenance Workspace"
-        subtitle={`Assigned Facilities Operations for ${user?.full_name || 'Engineer'} (Own Records Only)`}
+        title={t('Engineer Maintenance Workspace', 'Ruang Kerja Penyelenggaraan Jurutera')}
+        subtitle={t(
+          `Assigned Facilities Operations for ${user?.full_name || 'Engineer'} (Own Records Only)`,
+          `Operasi Fasiliti Ditugaskan untuk ${user?.full_name || 'Jurutera'} (Rekod Sendiri Sahaja)`
+        )}
         actions={
           <button
             type="button"
@@ -162,7 +173,7 @@ export default function EngineerDashboardPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] bg-[#C9A55C] hover:bg-[#B69147] text-[#0B1F3F] text-xs font-bold rounded-xl shadow-sm transition-colors duration-150"
           >
             <PlusCircle className="w-4 h-4" aria-hidden="true" />
-            Submit Incident Report
+            {t('Submit Incident Report', 'Hantar Laporan Kerosakan')}
           </button>
         }
       />
@@ -205,7 +216,7 @@ export default function EngineerDashboardPage() {
                     </div>
                     {isActive && (
                       <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex-shrink-0">
-                        Filtered
+                        {t('Filtered', 'Ditapis')}
                       </span>
                     )}
                   </div>
@@ -230,8 +241,14 @@ export default function EngineerDashboardPage() {
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
           canExport={false}
-          title="My Assigned Maintenance (Corrective Work Orders + PM Schedules)"
-          subtitle="Showing exclusively your assigned work orders and preventive schedules — click any card above to filter"
+          title={t(
+            'My Assigned Maintenance (Corrective Work Orders + PM Schedules)',
+            'Penyelenggaraan Ditugaskan Saya (Pesanan Kerja Pembetulan + Jadual PM)'
+          )}
+          subtitle={t(
+            'Showing exclusively your assigned work orders and preventive schedules — click any card above to filter',
+            'Memaparkan hanya pesanan kerja dan jadual pencegahan yang ditugaskan kepada anda — klik mana-mana kad di atas untuk menapis'
+          )}
         />
 
         {/* My In-App Notifications (Strictly Own Notifications Only) */}
@@ -242,20 +259,20 @@ export default function EngineerDashboardPage() {
                 <Bell className="w-4 h-4" aria-hidden="true" />
               </span>
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F3F] dark:text-slate-100">
-                My In-App Maintenance Notifications
+                {t('My In-App Maintenance Notifications', 'Notifikasi Penyelenggaraan Dalam Aplikasi Saya')}
               </h3>
             </div>
             <Link
               href="/notifications"
               className="text-xs font-semibold text-[#0B4A8B] dark:text-[#C9A55C] hover:underline py-1"
             >
-              View all notifications &rarr;
+              {t('View all notifications', 'Lihat semua notifikasi')} &rarr;
             </Link>
           </div>
 
           {myNotifications.length === 0 ? (
             <p className="text-xs text-slate-600 dark:text-slate-400 py-4 text-center">
-              No in-app notifications yet.
+              {t('No in-app notifications yet.', 'Tiada notifikasi dalam aplikasi lagi.')}
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
